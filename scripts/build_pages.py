@@ -180,8 +180,16 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
       <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="{REL}">{VERSION}</a>, {RELEASED}. Linux x86_64 or WSL2. <a href="/how.html">How it works</a> · <a href="/status.html">Status</a></span></p>
     </section>
 
+    <section id="problems" class="section" aria-labelledby="problems-title">
+      <div class="section-heading"><p class="eyebrow">What it solves</p><h2 id="problems-title">Two problems, one set of files in Git</h2></div>
+      <div class="two-up">
+        <div class="capability"><h2><a href="#deterministic">Runs that come out the same</a></h2><p>An agent&rsquo;s run is a graph of steps, each owing checks you define. Where the run stands is folded from files that are only ever added, so the same files give the same answer on every machine, never a model&rsquo;s guess. The fold is proved in Lean and its file protocol model-checked in TLA+.</p></div>
+        <div class="capability"><h2><a href="#ladder">A project that speaks its own words</a></h2><p>The ontology ladder: declare your kinds of thing, how they relate and change, and the rules that hold them. The knowledge base is then read, queried and guarded in those words: a record that does not fit is flagged, a write that would not fit is refused, and a rule is a gate.</p></div>
+      </div>
+    </section>
+
     <section id="deterministic" class="section" aria-labelledby="deterministic-title">
-      <div class="section-heading"><p class="eyebrow">Deterministic</p><h2 id="deterministic-title">A plan the agent walks, with checks that leave receipts</h2><p>What the agent writes is its own; what Writfold says about it is derived from the records, never from a model.</p><p>Each task is a run with a plan. Each step names its gates: checks you define, such as your tests. <code>writfold watch</code> shows the plan in your terminal.</p></div>
+      <div class="section-heading"><p class="eyebrow">Run determinism</p><h2 id="deterministic-title">A plan the agent walks, with checks that leave receipts</h2><p>What the agent writes is its own; what Writfold says about it is derived from the records, never from a model.</p><p>Each task is a run with a plan: a graph of steps, spliced from templates and from the skills the agent loads. Each step names its gates: checks you define, such as your tests. The run&rsquo;s files are only ever added, and every read folds them into the same plan, on any machine, in any order Git lists them. <code>writfold watch</code> shows the plan in your terminal.</p></div>
       <figure class="example"><figcaption><span class="chip chip-today">Captured</span> <code>writfold watch</code> on a demo project.</figcaption>{frame("home")}</figure>
       <dl class="callouts">
         <div><dt><code>✓</code> Done, and its checks still hold</dt><dd>A step is recorded done only when every gate it owes is met. A gate met by a statement or a waiver is shown as attested or waived, never as passed, and a step whose checked bytes have since changed is flagged stale.</dd></div>
@@ -191,6 +199,17 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
       <p>A finished plan says how it finished: <code>complete</code>, <code>complete-with-exceptions</code>, <code>policy-moved</code>.</p>
       <p class="fine-print">Gates report; they block nothing by themselves. A guard rule you add can deny a command such as <code>git commit</code> until they are met, and <a href="/how.html#policy">your policy</a> says which outcomes meet a gate.</p>
       {more('<a href="/how.html">a short example, and the files and commands behind this</a>')}
+    </section>
+
+    <section id="ladder" class="section" aria-labelledby="ladder-title">
+      <div class="section-heading"><p class="eyebrow">The ontology ladder</p><h2 id="ladder-title">Taxonomy, ontology, knowledge base, guardrails</h2><p>Your team&rsquo;s words, in four rungs, each built on the one below: the kinds of thing there are, how they relate and change, the records that are instances of both, and the rules that hold all three. Declaring is optional at every rung; a knowledge base with no vocabulary behaves as it always did.</p></div>
+      <figure class="diagram-figure">{diagrams.ladder()}<figcaption><span class="chip chip-parts">Drawing</span> Each rung declares its words in TOML under <code>.writfold/vocabulary/</code>, flags the records that do not fit when it reads, and refuses the writes that would not fit.</figcaption></figure>
+      <dl class="callouts">
+        <div><dt><code>is_a</code> Declared</dt><dd>Kinds in a tree with required and typed fields, relations with their ends and counts, lifecycles whose states change only along declared edges. A mistake is reported at the line where it was made.</dd></div>
+        <div><dt><code>find --where</code> Asked</dt><dd>Records by kind, state, field and link, paths between them, and what a record may do next. Every row cites the declaration and the link behind it, and &ldquo;none&rdquo; is said only after every record was read.</dd></div>
+        <div><dt><code>[needs]</code> Held</dt><dd>A query is a gate (<code>--expect none</code>), and a lifecycle edge can need that gate passed for the very record that crosses it. A receipt goes stale when anything it read moves.</dd></div>
+      </dl>
+      {more('<a href="/how.html#ladder">the four rungs on a demo, with real output</a>', guide("ontology-ladder", "the ladder guide"))}
     </section>
 
     <section id="resumable" class="section" aria-labelledby="resumable-title">
@@ -284,8 +303,10 @@ HOW = "".join([
                   ("See where every gate stands.", "writfold kb gate status"),
                   ("Some gates are a statement, not a command. Make one.", 'writfold kb gate attest wording \\\n    --statement "README unchanged" --by agent')),
          more(guide("gates", "the gates guide"), lead="Every key and gate kind")),
-    pair("plan", "A plan", "A plan is a list of steps and the gates each one owes",
-         "Each line is a step name, then its gates. Writfold records the steps. The agent does the work.",
+    drawn("plan", "A plan", "A plan is a graph of steps and the gates each one owes",
+         "Each line is a step name, then its gates. Writfold records the steps. The agent does the work. A skill or a template can splice more steps under the current one, and the run&rsquo;s files say where each came from.",
+         diagrams.rungraph(),
+         "How a run&rsquo;s plan is read, drawn from a real run. Which step is current and what is done are proved kernels; the files, merges between clones and a crash between any two writes are model-checked in TLA+.",
          [file_panel(".writfold/plans/fix.toml", "fix.toml", "toml")],
          commands(("Give the current run this plan.", "writfold kb plan set fix"),
                   ("See each step and what it owes.", "writfold kb plan status"),
@@ -319,6 +340,40 @@ plan complete-with-exceptions 4 steps: 1 passed, 1 attested, 0 waived, 2 skipped
          commands(("Ask what each rule would decide right now.", "writfold kb guard status"),
                   ("A denial names what is owed and the command that meets it. For example:", "writfold kb gate run unit")),
          more(guide("hooks", "the hooks guide"), lead="Every key and requirement")),
+    drawn("ladder", "The ontology ladder", "Your words, declared, asked in, and held",
+          "Three of the files behind a small estate: a kind of service, the lifecycle a service moves along, and a gate that is a query. The run is on a demo knowledge base with two services and a database; <code>harbor-api</code> depends on <code>harbor-worker</code>, which depends on <code>harbor-db</code>.",
+          diagrams.ladder(),
+          "The four rungs. Each one only withholds: a declaration takes admissions away and never makes one, and a word that cannot be told is <code>untyped</code>, never a misfit. Proved in Lean.",
+          [file_panel(".writfold/vocabulary/kinds/service.toml", "service-kind.toml", "toml"),
+           file_panel(".writfold/vocabulary/lifecycles/service.toml", "service-lifecycle.toml", "toml"),
+           file_panel(".writfold/gates/decommission.toml", "decommission.toml", "toml")],
+          sessions(("Rung 1, the taxonomy, refuses a record its kind does not allow.", """$ writfold kb record asset harbor-cron \\
+    --kind service --name "Harbor cron" \\
+    --owner team-harbor
+writfold kb: refused: kind service requires locator, and this asset has none (.writfold/vocabulary/kinds/service.toml:2)"""),
+                   ("Rung 3 asks in those words: every workload something depends on. Each row cites the declaration and the link that put it there; <code>path</code> gives the chain.", """$ writfold kb find --where 'is:workload in:depends-on'
+asset harbor-db [active] Harbor ledger @inventory/assets/harbor-db.json:6
+  via: database is a workload @.writfold/vocabulary/kinds/database.toml:2
+  via: harbor-worker depends-on harbor-db @inventory/relationships/depends-on__harbor-worker__harbor-db.json:6
+asset harbor-worker [deprecated] Harbor worker @inventory/assets/harbor-worker.json:6
+  via: service is a workload @.writfold/vocabulary/kinds/service.toml:2
+  via: harbor-api depends-on harbor-worker @inventory/relationships/depends-on__harbor-api__harbor-worker.json:6
+# coverage=complete records=8/8 shown=2 omitted=0 matched=2 undecided=0 …
+$ writfold kb path harbor-api harbor-db
+hop harbor-api depends-on harbor-worker @inventory/relationships/depends-on__harbor-api__harbor-worker.json:6
+hop harbor-worker depends-on harbor-db @inventory/relationships/depends-on__harbor-worker__harbor-db.json:6
+# note: a shortest path of 2 hop(s) from harbor-api to harbor-db
+…"""),
+                   ("Rung 4, a guardrail: retiring the worker needs the decommission gate passed for it. The gate&rsquo;s query, run for this record, finds a service still depending on it.", """$ writfold kb status harbor-worker --set retired
+writfold kb: refused: deprecated -> retired of harbor-worker needs gate decommission passed for it: no receipt of this run is about it; next: writfold kb gate run decommission --record harbor-worker
+$ writfold kb gate run decommission --record harbor-worker
+gate decommission [fail] mechanical fail exit=2 record=harbor-worker@08160fd77c3c @runs/run-…/gates/decommission-….json:1
+…
+$ writfold kb find --where 'out:depends-on=harbor-worker !state:retired'
+asset harbor-api [planned] Harbor billing API @inventory/assets/harbor-api.json:6
+  via: harbor-api depends-on harbor-worker @inventory/relationships/depends-on__harbor-api__harbor-worker.json:6
+# coverage=complete records=9/9 shown=1 omitted=0 matched=1 undecided=0 …""")),
+          more(guide("ontology-ladder", "the ladder guide"), guide("vocabulary", "the vocabulary guide"), lead="Every file, key and query")),
     drawn("sessions", "Several sessions", "Each agent session works in its own run",
           "Run two agents on one machine, in two repositories, and each one&rsquo;s commits are judged against its own run. A session reads its own pointer first, then its work tree&rsquo;s, then the clone&rsquo;s shared one. Nothing to set up: the plugin hands the session its ID.",
           diagrams.sessions(),
@@ -388,7 +443,7 @@ how = f'''  <main id="main" class="wrap" tabindex="-1">
       <p class="eyebrow">How it works</p>
       <h1 id="how-title">Small files.<br><span>A few commands.</span></h1>
       <p class="lede">You describe your checks, plans and rules in small files, kept in Git. The agent runs a few commands against them. Here is one short example, then the files, each beside the commands that use it.</p>
-      <nav class="actions" aria-label="Page sections"><a href="#example">Example</a><a href="#gates">Gate</a><a href="#plan">Plan</a><a href="#policy">Policy</a><a href="#skill">Skill</a><a href="#guard">Guard rule</a><a href="#sessions">Sessions</a><a href="#store">Store</a><a href="#deliver">Delivery mode</a><a href="#resume">Checkpoint</a></nav>
+      <nav class="actions" aria-label="Page sections"><a href="#example">Example</a><a href="#gates">Gate</a><a href="#plan">Plan</a><a href="#policy">Policy</a><a href="#skill">Skill</a><a href="#guard">Guard rule</a><a href="#ladder">Ontology ladder</a><a href="#sessions">Sessions</a><a href="#store">Store</a><a href="#deliver">Delivery mode</a><a href="#resume">Checkpoint</a></nav>
     </section>
     <section id="example" class="section" aria-labelledby="example-title">
       <div class="section-heading"><p class="eyebrow">An example</p><h2 id="example-title">Stop on one machine, resume on another</h2><p>Six commands, run on a demo repository whose <code>unit</code> gate covers <code>src/**</code>. The output is real and trimmed: <code>…</code> stands for a run ID, a path or lines left out.</p></div>
@@ -401,7 +456,7 @@ how = f'''  <main id="main" class="wrap" tabindex="-1">
   </main>
 '''
 page("how.html", "How it works — Writfold",
-     "How Writfold works: one short example of stopping and resuming, then seven small files (a gate, a plan, a policy, a skill, a guard rule, a delivery mode, a checkpoint), each beside the commands that use it.",
+     "How Writfold works: one short example of stopping and resuming, then the small files behind it (a gate, a plan, a policy, a skill, a guard rule, the ontology ladder, a store, a delivery mode, a checkpoint), each beside the commands that use it.",
      "/how.html", how)
 
 # ---------------------------------------------------------------- status
@@ -417,6 +472,7 @@ TODAY = "".join([
     row(GUIDE + "stores.md", "Attached stores", "A Git repository of probes, reproducers and review notes, declared once and found on every machine. Citations into it are judged at the commit they name, so tidying it never makes evidence stale. <code>checkpoint --artifact</code> records what a run made there; <code>resume</code> shows each with its standing. A store directory that names a record in its README is listed by <code>context</code> and <code>uses</code>, and <code>observe --snapshot</code> keeps the bytes an agent looked at. A store can let its pinned verdicts be recorded (<code>recorded_max_age</code>), so a clone without it reads them instead of &ldquo;unverifiable&rdquo;"),
     row(GUIDE + "gates.md", "Gates", "<code>gate run | status | verify | lines | attest | waive | cover</code>. Receipts tied to exact bytes; a timeout or crash is never a pass. A gate can keep the report its checker wrote with its receipt (<code>retain</code>), and a clone without that report never reads the gate as met A scope can name paths in another repository (<code>repo:docs/adr/**</code>), and a gate about outside state can age (<code>ages_as</code>)"),
     row(GUIDE + "gates.md#which-item-the-evidence-was-for-built-in-v060-dev9", "Evidence that answers its item", "A checklist item can require evidence of its own (<code>own_evidence</code>) or from named gates (<code>evidence_from</code>); <code>gate status</code> notes a look made for another item and evidence shared across items. A look that found nothing ages and can pin what it searched"),
+    row(GUIDE + "ontology-ladder.md", "The ontology ladder", "Kinds, relations and lifecycles declared in <code>.writfold/vocabulary/</code>; reads flag what does not fit and writes refuse it; <code>find --where</code>, <code>path</code> and <code>vocab next</code> ask in those words; a query or a lifecycle edge can be a gate"),
     row(GUIDE + "run-graph.md", "Plans", "<code>plan set | use | status | advance | skip | repin</code>. Templates, skills that add steps, steps you require in every plan, and a recorded way to adopt a gate edited mid-run"),
     row(GUIDE + "policy.md", "Your policy", "A gate&rsquo;s <code>accept</code> says which outcomes meet it; a checklist says which items may be <code>not-applicable</code> or <code>none-found</code>; a required step can be <code>unskippable</code>. Each run pins the policy it started under and says when it moved. <code>init</code> starts a knowledge base; <code>policy</code> shows the policy"),
     row(GUIDE + "hooks.md#guard-rules", "Guard rules", "A rule denies or asks about a command or tool until the run&rsquo;s gates are met; a Stop rule can hold the end of a turn a stated number of times. <code>guard check</code> gives the same decision to any harness or wrapper, and a declared posture says what a call the guard cannot decide gets. A guard, not a lock"),

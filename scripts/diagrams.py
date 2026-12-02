@@ -113,3 +113,80 @@ def store():
     ])
     return (_svg("store", "fd-wide", 880, 324, STORE_LABEL, wide)
             + _svg("store", "fd-tall", 420, 488, STORE_LABEL, tall))
+
+
+LADDER_LABEL = ("The ontology ladder: four rungs, each built on the one below. A taxonomy of kinds, an ontology "
+                "of relations and lifecycles, a knowledge base of records that are instances of both, and "
+                "guardrails that hold all three. Each rung is declared in files, flags the records that do not "
+                "fit when it reads, and refuses the writes that would not fit.")
+
+_RUNGS = [
+    ("4  Guardrails", "gates/*.toml, [needs]", "a receipt that went stale", "status --set, gated edge"),
+    ("3  Knowledge base", "inventory/: records, links", "find --where, vocab check", "record asset | link"),
+    ("2  Ontology", "relations/, lifecycles/", "vocab check, kb context", "record link, status --set"),
+    ("1  Taxonomy", "kinds/: is_a, required", "vocab check, kb context", "record asset"),
+]
+
+
+def ladder():
+    wide = ['<text class="fd-lane" x="226" y="22">DECLARED IN</text>',
+            '<text class="fd-lane" x="444" y="22">FLAGGED BY</text>',
+            '<text class="fd-lane" x="662" y="22">REFUSED BY</text>']
+    for n, (title, declared, flagged, refused) in enumerate(_RUNGS):
+        y = 34 + n * 66
+        cls = "fd-kb" if n == 0 else "fd-box"
+        wide += [f'<rect class="{cls}" x="16" y="{y}" width="848" height="54" rx="8"/>',
+                 f'<text class="fd-item" x="32" y="{y + 32}">{title}</text>',
+                 f'<text class="fd-cmd" x="226" y="{y + 32}">{declared}</text>',
+                 f'<text class="fd-cmd" x="444" y="{y + 32}">{flagged}</text>',
+                 f'<text class="fd-cmd" x="662" y="{y + 32}">{refused}</text>']
+        if n:
+            wide.append(_arrow(120, y - 1, 120, y - 11))
+    wide.append('<text class="fd-read" x="16" y="314">A rung only withholds: &#8220;none&#8221; is said only after every record was read. '
+                'Proved in Lean.</text>')
+    tall = []
+    for n, (title, declared, flagged, refused) in enumerate(_RUNGS):
+        y = 10 + n * 104
+        tall.append(_box(10, y, 400, 92, title, [
+            ("declared: " + declared, "fd-cmd"), ("flagged: " + flagged, "fd-cmd"),
+            ("refused: " + refused, "fd-cmd")], cls="fd-kb" if n == 0 else "fd-box"))
+    tall.append('<text class="fd-read" x="10" y="436">A rung only withholds. Proved in Lean.</text>')
+    return (_svg("ladder", "fd-wide", 880, 326, LADDER_LABEL, "".join(wide))
+            + _svg("ladder", "fd-tall", 420, 448, LADDER_LABEL, "".join(tall)))
+
+
+RUNGRAPH_LABEL = ("A run's plan is a set of files that are only ever added: a snapshot of each template, the "
+                  "splices that place its steps, and a done or skip record per step. Every read folds that set into "
+                  "the same graph of steps, with the step to pick up next, whatever order the files are listed in.")
+
+
+def rungraph():
+    files = [("templates/85ed9e40….toml", None), ("templates/8678165d….toml", None),
+             ("splice-change.1.json", None), ("done-change.1~research.json", None),
+             ("splice-change.1~implement~review.1.json", None),
+             ("done-change.1~implement~review.1~read.json", None)]
+    steps = [(0, "✓ research", "done: backfilled attested"),
+             (1, "✓ review#1/read", "done: spliced by a skill"),
+             (1, "▶ review#1/sign-off", "current: owes review"),
+             (0, "  implement", "later: its children first"), (0, "  reflect", "later")]
+    wide = [_box(16, 20, 340, 236, "runs/&lt;run&gt;/plan/", [], cls="fd-box"),
+            '<text class="fd-lane" x="30" y="66">ADDED, NEVER EDITED</text>']
+    wide += [f'<text class="fd-cmd" x="30" y="{90 + n * 26}">{f}</text>' for n, (f, _) in enumerate(files)]
+    wide += [_box(430, 20, 434, 236, "The plan, as every read derives it", [], cls="fd-kb")]
+    for n, (ind, s, note) in enumerate(steps):
+        wide += [f'<text class="fd-cmd" x="{446 + ind * 22}" y="{70 + n * 34}">{s}</text>',
+                 f'<text class="fd-note" x="642" y="{70 + n * 34}">{note}</text>']
+    wide += [_arrow(358, 138, 428, 138, read=True),
+             '<text class="fd-read" x="372" y="128">fold</text>',
+             '<text class="fd-read" x="16" y="290">Same files, same plan, on any machine and in any listing order. '
+             'Proved in Lean; the protocol model-checked in TLA+.</text>']
+    tall = [_box(10, 10, 400, 190, "runs/&lt;run&gt;/plan/", [], cls="fd-box")]
+    tall += [f'<text class="fd-cmd" x="24" y="{58 + n * 24}">{f}</text>' for n, (f, _) in enumerate(files)]
+    tall += [_arrow(210, 202, 210, 226, read=True), '<text class="fd-read" x="222" y="218">fold</text>',
+             _box(10, 228, 400, 200, "The plan, derived on every read", [], cls="fd-kb")]
+    for n, (ind, s, note) in enumerate(steps):
+        tall += [f'<text class="fd-cmd" x="{24 + ind * 22}" y="{274 + n * 30}">{s}</text>',
+                 f'<text class="fd-note" x="230" y="{274 + n * 30}">{note.split(":")[0]}</text>']
+    tall.append('<text class="fd-read" x="10" y="456">Same files, same plan. Proved in Lean.</text>')
+    return (_svg("rungraph", "fd-wide", 880, 304, RUNGRAPH_LABEL, "".join(wide))
+            + _svg("rungraph", "fd-tall", 420, 468, RUNGRAPH_LABEL, "".join(tall)))
