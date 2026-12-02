@@ -9,6 +9,7 @@ import sys
 from html import escape
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
+import json
 import re
 from html import unescape
 from highlight import highlight
@@ -82,7 +83,10 @@ FOOTER = '''  <footer class="site-footer wrap">
 
 def page(name, title, desc, current, main):
     frames = 'class="term-frame' in main
-    (SITE / name).write_text(head(title, desc, "" if name == "index.html" else name, frames) + header(current) + main + FOOTER, encoding="utf-8")
+    chrome = header(current) + main + FOOTER
+    if 'class="docs wrap wide"' in main:  # the rail pages are wider; their header and footer follow
+        chrome = chrome.replace('site-header wrap"', 'site-header wrap wide"').replace('site-footer wrap"', 'site-footer wrap wide"')
+    (SITE / name).write_text(head(title, desc, "" if name == "index.html" else name, frames) + chrome, encoding="utf-8")
 
 def pre(label, text, lang="session"):
     return (f'<pre class="code-panel lang-{lang}" tabindex="0" aria-label="{label}"><code>'
@@ -197,7 +201,7 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
         <div><dt><code>▶</code> Next</dt><dd>The step to pick up.</dd></div>
       </dl>
       <p>A finished plan says how it finished: <code>complete</code>, <code>complete-with-exceptions</code>, <code>policy-moved</code>.</p>
-      <p class="fine-print">Gates report; they block nothing by themselves. A guard rule you add can deny a command such as <code>git commit</code> until they are met, and <a href="/how.html#policy">your policy</a> says which outcomes meet a gate.</p>
+      <p class="fine-print">Gates report; they block nothing by themselves. A guard rule you add can deny a command such as <code>git commit</code> until they are met, and <a href="/how/policy.html">your policy</a> says which outcomes meet a gate.</p>
       {more('<a href="/how.html">a short example, and the files and commands behind this</a>')}
     </section>
 
@@ -209,7 +213,7 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
         <div><dt><code>find --where</code> Asked</dt><dd>Records by kind, state, field and link, paths between them, and what a record may do next. Every row cites the declaration and the link behind it, and &ldquo;none&rdquo; is said only after every record was read.</dd></div>
         <div><dt><code>[needs]</code> Held</dt><dd>A query is a gate (<code>--expect none</code>), and a lifecycle edge can need that gate passed for the very record that crosses it. A receipt goes stale when anything it read moves.</dd></div>
       </dl>
-      {more('<a href="/how.html#ladder">the four rungs on a demo, with real output</a>', guide("ontology-ladder", "the ladder guide"))}
+      {more('<a href="/how/ladder.html">the four rungs on a demo, with real output</a>', guide("ontology-ladder", "the ladder guide"))}
     </section>
 
     <section id="resumable" class="section" aria-labelledby="resumable-title">
@@ -438,26 +442,107 @@ checkpoint 2026-11-17T00:42:26Z entry 1 of 1 @runs/run-…/checkpoint.md:2
 …"""),
 ]) + "</ol>"
 
-how = f'''  <main id="main" class="wrap" tabindex="-1">
-    <section class="hero" aria-labelledby="how-title">
-      <p class="eyebrow">How it works</p>
-      <h1 id="how-title">Small files.<br><span>A few commands.</span></h1>
-      <p class="lede">You describe your checks, plans and rules in small files, kept in Git. The agent runs a few commands against them. Here is one short example, then the files, each beside the commands that use it.</p>
-      <nav class="actions" aria-label="Page sections"><a href="#example">Example</a><a href="#gates">Gate</a><a href="#plan">Plan</a><a href="#policy">Policy</a><a href="#skill">Skill</a><a href="#guard">Guard rule</a><a href="#ladder">Ontology ladder</a><a href="#sessions">Sessions</a><a href="#store">Store</a><a href="#deliver">Delivery mode</a><a href="#resume">Checkpoint</a></nav>
-    </section>
-    <section id="example" class="section" aria-labelledby="example-title">
-      <div class="section-heading"><p class="eyebrow">An example</p><h2 id="example-title">Stop on one machine, resume on another</h2><p>Six commands, run on a demo repository whose <code>unit</code> gate covers <code>src/**</code>. The output is real and trimmed: <code>…</code> stands for a run ID, a path or lines left out.</p></div>
-      {EXAMPLE}
-    </section>
-{HOW}
-    <section class="section" aria-labelledby="next-title">
-      <div class="section-heading"><h2 id="next-title">Try it</h2><p><a href="/#try">Install the preview</a>, read the <a href="{GUIDE}README.md">guides</a>, or see <a href="/status.html">what runs today and what is next</a>.</p></div>
-    </section>
-  </main>
+# How it works is a set of pages under one rail, grouped by the problem each part solves
+# (README, "Pages"). Each entry: (group, slug, rail label, section id in HOW, description).
+# The overview is how.html; the others are how/<slug>.html, one section each.
+HOW_PAGES = [
+    ("Start", None, "Overview", "example", None),
+    ("Run determinism", "gates", "Gates", "gates", "A gate is a check that leaves a receipt tied to the files it covers."),
+    ("Run determinism", "plans", "Plans", "plan", "A plan is a graph of steps, spliced from templates and skills, each owing its gates."),
+    ("Run determinism", "policy", "Policy", "policy", "Your policy says what counts: which outcomes meet a gate, and which steps cannot be skipped."),
+    ("Run determinism", "skills", "Skills", "skill", "A Claude Code skill can add its own steps to the plan when it loads."),
+    ("Run determinism", "guards", "Guard rules", "guard", "A guard rule holds a command such as git commit until the run&rsquo;s gates are met."),
+    ("Run determinism", "delivery", "Delivery modes", "deliver", "A delivery mode checks a draft, such as a commit message, before you send it."),
+    ("The ontology ladder", "ladder", "The four rungs", "ladder", "Your project&rsquo;s words declared, asked in and held, on a demo with real output."),
+    ("Continuity", "sessions", "Sessions", "sessions", "Each agent session works in its own run, and a run can be handed to another session."),
+    ("Continuity", "stores", "Attached stores", "store", "Disposable evidence kept in a store of its own, cited for good."),
+    ("Continuity", "checkpoints", "Checkpoints", "resume", "A note for the next session, read back with resume."),
+]
+
+def how_href(slug):
+    return "/how.html" if slug is None else f"/how/{slug}.html"
+
+def how_rail(current):
+    items, group = [], None
+    for g, slug, label, _, _ in HOW_PAGES:
+        if g != group:
+            items.append(f'<span class="rail-group">{g}</span>')
+            group = g
+        here = ' class="active" aria-current="page"' if slug == current else ""
+        items.append(f'<a{here} href="{how_href(slug)}">{label}</a>')
+    # Open by default so the rail shows without JavaScript; rail.js folds it on narrow screens.
+    return f'''<aside class="rail">
+        <details class="rail-menu" open>
+          <summary>How it works <span aria-hidden="true">↕</span></summary>
+          <nav aria-label="How it works">{"".join(items)}</nav>
+        </details>
+      </aside>'''
+
+def how_turn(current):
+    '''Previous and next page, in rail order.'''
+    slugs = [p[1] for p in HOW_PAGES]
+    i = slugs.index(current)
+    def link(j, rel):
+        if not 0 <= j < len(HOW_PAGES):
+            return "<span></span>"
+        _, slug, label, _, _ = HOW_PAGES[j]
+        word, arrow = ("Previous", "← ") if rel == "prev" else ("Next", "")
+        tail = "" if rel == "prev" else " →"
+        return f'<a class="turn-{rel}" rel="{rel}" href="{how_href(slug)}"><small>{word}</small>{arrow}{label}{tail}</a>'
+    return f'<nav class="turn" aria-label="Previous and next page">{link(i - 1, "prev")}{link(i + 1, "next")}</nav>'
+
+def how_shell(current, body):
+    return f'''  <div class="docs wrap wide">
+      {how_rail(current)}
+      <main id="main" class="docs-main" tabindex="-1">
+{body}
+        {how_turn(current)}
+      </main>
+    </div>
+    <script src="/assets/rail.js" defer></script>
 '''
-page("how.html", "How it works — Writfold",
-     "How Writfold works: one short example of stopping and resuming, then the small files behind it (a gate, a plan, a policy, a skill, a guard rule, the ontology ladder, a store, a delivery mode, a checkpoint), each beside the commands that use it.",
-     "/how.html", how)
+
+def as_page(sid, html):
+    '''A HOW section as the page's own: its title becomes the h1.'''
+    html = html.replace(f'<h2 id="{sid}-title">', f'<h1 class="page-title" id="{sid}-title">', 1)
+    head, _, tail = html.partition("</h2>")
+    return head + "</h1>" + tail
+
+SECTIONS = {}
+for chunk in re.split(r"(?=\n    <section id=)", HOW):
+    m = re.match(r'\n    <section id="([^"]+)"', chunk)
+    if m:
+        SECTIONS[m.group(1)] = chunk.replace('class="section"', 'class="section doc-section"', 1)
+
+# Addresses on the single page this set replaced (how.html#ladder and the like) still land.
+OLD_ANCHORS = {sid: how_href(slug) for _, slug, _, sid, _ in HOW_PAGES[1:]}
+REDIRECT = ('<script>(function(){var m=' + json.dumps(OLD_ANCHORS)
+            + ';var t=m[location.hash.slice(1)];if(t)location.replace(t);})();</script>')
+
+def build_how():
+    groups = {}
+    for g, slug, label, _, desc in HOW_PAGES[1:]:
+        groups.setdefault(g, []).append(row(how_href(slug), label, desc))
+    parts = "".join(f'<h3 class="subhead">{g}</h3><div class="doc-links">{"".join(rows)}</div>' for g, rows in groups.items())
+    overview = f'''        {REDIRECT}
+        <p class="doc-eyebrow">How it works</p>
+        <h1 class="page-title" id="how-title">Small files.<br><span>A few commands.</span></h1>
+        <p class="lede">You describe your checks, plans and rules in small files, kept in Git. The agent runs a few commands against them. Here is one short example; each page after it shows one file beside the commands that use it.</p>
+        <section id="example" class="section doc-section" aria-labelledby="example-title">
+          <div class="section-heading"><p class="eyebrow">An example</p><h2 id="example-title">Stop on one machine, resume on another</h2><p>Six commands, run on a demo repository whose <code>unit</code> gate covers <code>src/**</code>. The output is real and trimmed: <code>…</code> stands for a run ID, a path or lines left out.</p></div>
+          {EXAMPLE}
+        </section>
+        <section id="parts" class="section doc-section" aria-labelledby="parts-title">
+          <div class="section-heading"><h2 id="parts-title">The parts</h2><p>Grouped by the problem each one solves. <a href="/#try">Install the preview</a>, read the <a href="{GUIDE}README.md">guides</a>, or see <a href="/status.html">what runs today and what is next</a>.</p></div>
+          {parts}
+        </section>'''
+    page("how.html", "How it works — Writfold",
+         "How Writfold works: one short example of stopping and resuming, then the small files behind it, grouped by the problem each solves: run determinism (gates, plans, policy, skills, guard rules, delivery modes), the ontology ladder, and continuity (sessions, stores, checkpoints).",
+         "/how.html", how_shell(None, overview))
+    (SITE / "how").mkdir(exist_ok=True)
+    for g, slug, label, sid, desc in HOW_PAGES[1:]:
+        body = f'        <p class="doc-eyebrow">How it works / {g}</p>' + as_page(sid, SECTIONS[sid])
+        page(f"how/{slug}.html", f"{label} — How it works — Writfold", desc, "/how.html", how_shell(slug, body))
 
 # ---------------------------------------------------------------- status
 README = "https://github.com/writfold-dev/writfold#readme"
@@ -668,6 +753,8 @@ status = f'''  <main id="main" class="wrap" tabindex="-1">
 '''
 page("status.html", "Status — Writfold",
      f"What runs in the Writfold preview {VERSION}, what is next, a short changelog and FAQ.", "/status.html", status)
+
+build_how()
 
 # ---------------------------------------------------------------- 404 and redirects
 page("404.html", "Page not found — Writfold", "This page is not part of writfold.dev.", None,

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Plans — How it works — Writfold</title>
+  <meta name="description" content="A plan is a graph of steps, spliced from templates and skills, each owing its gates.">
+  <link rel="canonical" href="https://writfold.dev/how/plans.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Writfold">
+  <meta property="og:title" content="Plans — How it works — Writfold">
+  <meta property="og:description" content="A plan is a graph of steps, spliced from templates and skills, each owing its gates.">
+  <meta property="og:url" content="https://writfold.dev/how/plans.html">
+  <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.52.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap wide">
+    <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
+    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/how.html" aria-current="page">How it works</a><a href="/status.html">Status</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
+    <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
+  </header>
+  <div class="docs wrap wide">
+      <aside class="rail">
+        <details class="rail-menu" open>
+          <summary>How it works <span aria-hidden="true">↕</span></summary>
+          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/how.html">Overview</a><span class="rail-group">Run determinism</span><a href="/how/gates.html">Gates</a><a class="active" aria-current="page" href="/how/plans.html">Plans</a><a href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a href="/how/sessions.html">Sessions</a><a href="/how/stores.html">Attached stores</a><a href="/how/checkpoints.html">Checkpoints</a></nav>
+        </details>
+      </aside>
+      <main id="main" class="docs-main" tabindex="-1">
+        <p class="doc-eyebrow">How it works / Run determinism</p>
+    <section id="plan" class="section doc-section" aria-labelledby="plan-title">
+      <div class="section-heading"><p class="eyebrow">A plan</p><h1 class="page-title" id="plan-title">A plan is a graph of steps and the gates each one owes</h1><p>Each line is a step name, then its gates. Writfold records the steps. The agent does the work. A skill or a template can splice more steps under the current one, and the run&rsquo;s files say where each came from.</p></div>
+      <figure class="diagram-figure"><svg class="fd fd-wide" viewBox="0 0 880 304" role="img" aria-label="A run's plan is a set of files that are only ever added: a snapshot of each template, the splices that place its steps, and a done or skip record per step. Every read folds that set into the same graph of steps, with the step to pick up next, whatever order the files are listed in."><defs><marker id="fd-head-rungraph-fd-wide" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="fd-box" x="16" y="20" width="340" height="236" rx="8"/><text class="fd-item" x="30" y="44">runs/&lt;run&gt;/plan/</text><text class="fd-lane" x="30" y="66">ADDED, NEVER EDITED</text><text class="fd-cmd" x="30" y="90">templates/85ed9e40….toml</text><text class="fd-cmd" x="30" y="116">templates/8678165d….toml</text><text class="fd-cmd" x="30" y="142">splice-change.1.json</text><text class="fd-cmd" x="30" y="168">done-change.1~research.json</text><text class="fd-cmd" x="30" y="194">splice-change.1~implement~review.1.json</text><text class="fd-cmd" x="30" y="220">done-change.1~implement~review.1~read.json</text><rect class="fd-kb" x="430" y="20" width="434" height="236" rx="8"/><text class="fd-item" x="444" y="44">The plan, as every read derives it</text><text class="fd-cmd" x="446" y="70">✓ research</text><text class="fd-note" x="642" y="70">done: backfilled attested</text><text class="fd-cmd" x="468" y="104">✓ review#1/read</text><text class="fd-note" x="642" y="104">done: spliced by a skill</text><text class="fd-cmd" x="468" y="138">▶ review#1/sign-off</text><text class="fd-note" x="642" y="138">current: owes review</text><text class="fd-cmd" x="446" y="172">  implement</text><text class="fd-note" x="642" y="172">later: its children first</text><text class="fd-cmd" x="446" y="206">  reflect</text><text class="fd-note" x="642" y="206">later</text><path class="fd-arrow fd-arrow-read" d="M358 138 L428 138" marker-end="url(#fd-head-rungraph-fd-wide)"/><text class="fd-read" x="372" y="128">fold</text><text class="fd-read" x="16" y="290">Same files, same plan, on any machine and in any listing order. Proved in Lean; the protocol model-checked in TLA+.</text></svg><svg class="fd fd-tall" viewBox="0 0 420 468" role="img" aria-label="A run's plan is a set of files that are only ever added: a snapshot of each template, the splices that place its steps, and a done or skip record per step. Every read folds that set into the same graph of steps, with the step to pick up next, whatever order the files are listed in."><defs><marker id="fd-head-rungraph-fd-tall" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="fd-box" x="10" y="10" width="400" height="190" rx="8"/><text class="fd-item" x="24" y="34">runs/&lt;run&gt;/plan/</text><text class="fd-cmd" x="24" y="58">templates/85ed9e40….toml</text><text class="fd-cmd" x="24" y="82">templates/8678165d….toml</text><text class="fd-cmd" x="24" y="106">splice-change.1.json</text><text class="fd-cmd" x="24" y="130">done-change.1~research.json</text><text class="fd-cmd" x="24" y="154">splice-change.1~implement~review.1.json</text><text class="fd-cmd" x="24" y="178">done-change.1~implement~review.1~read.json</text><path class="fd-arrow fd-arrow-read" d="M210 202 L210 226" marker-end="url(#fd-head-rungraph-fd-tall)"/><text class="fd-read" x="222" y="218">fold</text><rect class="fd-kb" x="10" y="228" width="400" height="200" rx="8"/><text class="fd-item" x="24" y="252">The plan, derived on every read</text><text class="fd-cmd" x="24" y="274">✓ research</text><text class="fd-note" x="230" y="274">done</text><text class="fd-cmd" x="46" y="304">✓ review#1/read</text><text class="fd-note" x="230" y="304">done</text><text class="fd-cmd" x="46" y="334">▶ review#1/sign-off</text><text class="fd-note" x="230" y="334">current</text><text class="fd-cmd" x="24" y="364">  implement</text><text class="fd-note" x="230" y="364">later</text><text class="fd-cmd" x="24" y="394">  reflect</text><text class="fd-note" x="230" y="394">later</text><text class="fd-read" x="10" y="456">Same files, same plan. Proved in Lean.</text></svg><figcaption><span class="chip chip-parts">Drawing</span> How a run&rsquo;s plan is read, drawn from a real run. Which step is current and what is done are proved kernels; the files, merges between clones and a crash between any two writes are model-checked in TLA+.</figcaption></figure>
+      <div class="pair"><div class="pair-files"><figure class="file"><figcaption>.writfold/plans/fix.toml</figcaption><pre class="code-panel lang-toml" tabindex="0" aria-label="The file .writfold/plans/fix.toml"><code><span class="syntax-keyword">schema</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"writfold-plan/1"</span>
+<span class="syntax-keyword">name</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"fix"</span>
+<span class="syntax-keyword">description</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"change the code, then ship it"</span>
+<span class="syntax-keyword">steps</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span>
+  <span class="syntax-string">"implement: unit"</span><span class="syntax-punctuation">,</span>
+  <span class="syntax-string">"ship: wording"</span><span class="syntax-punctuation">,</span>
+<span class="syntax-punctuation">]</span></code></pre></figure></div><ol class="cmds"><li><p>Give the current run this plan.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan set fix</code></pre></li><li><p>See each step and what it owes.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan status</code></pre></li><li><p>Record the current step as done. Refused while a gate is owed.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan advance</code></pre></li></ol></div>
+      <p class="guide-link"><span aria-hidden="true">→</span> Templates, skipping and required steps: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/run-graph.md">the plan guide</a></p>
+    </section>
+
+        <nav class="turn" aria-label="Previous and next page"><a class="turn-prev" rel="prev" href="/how/gates.html"><small>Previous</small>← Gates</a><a class="turn-next" rel="next" href="/how/policy.html"><small>Next</small>Policy →</a></nav>
+      </main>
+    </div>
+    <script src="/assets/rail.js" defer></script>
+  <footer class="site-footer wrap wide">
+    <div class="footer-line">
+      <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
+      <a href="/how.html">How it works</a><a href="/status.html">Status</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <span class="footer-state">Pre-release</span>
+    </div>
+    <p class="footer-note">No accounts, no analytics.</p>
+  </footer>
+</body>
+</html>

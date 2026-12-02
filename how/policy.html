@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Policy — How it works — Writfold</title>
+  <meta name="description" content="Your policy says what counts: which outcomes meet a gate, and which steps cannot be skipped.">
+  <link rel="canonical" href="https://writfold.dev/how/policy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Writfold">
+  <meta property="og:title" content="Policy — How it works — Writfold">
+  <meta property="og:description" content="Your policy says what counts: which outcomes meet a gate, and which steps cannot be skipped.">
+  <meta property="og:url" content="https://writfold.dev/how/policy.html">
+  <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.52.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap wide">
+    <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
+    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/how.html" aria-current="page">How it works</a><a href="/status.html">Status</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
+    <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
+  </header>
+  <div class="docs wrap wide">
+      <aside class="rail">
+        <details class="rail-menu" open>
+          <summary>How it works <span aria-hidden="true">↕</span></summary>
+          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/how.html">Overview</a><span class="rail-group">Run determinism</span><a href="/how/gates.html">Gates</a><a href="/how/plans.html">Plans</a><a class="active" aria-current="page" href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a href="/how/sessions.html">Sessions</a><a href="/how/stores.html">Attached stores</a><a href="/how/checkpoints.html">Checkpoints</a></nav>
+        </details>
+      </aside>
+      <main id="main" class="docs-main" tabindex="-1">
+        <p class="doc-eyebrow">How it works / Run determinism</p>
+    <section id="policy" class="section doc-section" aria-labelledby="policy-title">
+      <div class="section-heading"><p class="eyebrow">Your policy</p><h1 class="page-title" id="policy-title">Your policy says what counts</h1><p>You decide what adequate work means; Writfold holds no opinion of its own. Here the research gate takes a statement and no waiver, and every plan starts with a research step that cannot be skipped.</p></div>
+      <div class="pair"><div class="pair-files"><figure class="file"><figcaption>.writfold/gates/research.toml</figcaption><pre class="code-panel lang-toml" tabindex="0" aria-label="The file .writfold/gates/research.toml"><code><span class="syntax-keyword">schema</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"writfold-gate/1"</span>
+<span class="syntax-keyword">id</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"research"</span>
+<span class="syntax-keyword">version</span> <span class="syntax-punctuation">=</span> <span class="syntax-number">1</span>
+<span class="syntax-keyword">class</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"attested"</span>
+<span class="syntax-keyword">scope</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"docs/research/**"</span><span class="syntax-punctuation">]</span>
+<span class="syntax-keyword">description</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"the research note was read"</span>
+<span class="syntax-keyword">accept</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"attested"</span><span class="syntax-punctuation">]</span></code></pre></figure><figure class="file"><figcaption>.writfold/plans/required.toml</figcaption><pre class="code-panel lang-toml" tabindex="0" aria-label="The file .writfold/plans/required.toml"><code><span class="syntax-keyword">schema</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"writfold-plan-required/1"</span>
+<span class="syntax-keyword">start</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"research"</span><span class="syntax-punctuation">]</span>
+<span class="syntax-keyword">unskippable</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"research"</span><span class="syntax-punctuation">]</span></code></pre></figure></div><ol class="cmds wrap"><li><p>A waiver is refused.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb gate waive research <span class="syntax-operator">\</span>
+    <span class="syntax-flag">--reason</span> <span class="syntax-string">"no time"</span> <span class="syntax-flag">--by</span> agent
+writfold kb: refused: gate research does not accept a waiver (accept = ["attested"] <span class="syntax-path">@.writfold/gates/research.toml:7</span>); meet it: writfold kb gate attest research --statement TEXT --by WHO</code></pre></li><li><p>So is skipping the step.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan skip <span class="syntax-operator">\</span>
+    <span class="syntax-flag">--reason</span> <span class="syntax-string">"no time"</span> <span class="syntax-flag">--by</span> agent
+<span class="syntax-keyword">step</span> research#1/research <span class="syntax-badge">[current]</span> owes: research <span class="syntax-warn">[open]</span> <span class="syntax-path">@runs/run-…/plan/splice-research.1.json:1</span> <span class="syntax-stale">!locked</span>
+<span class="syntax-function">  next:</span> writfold kb gate attest research --statement TEXT --by WHO
+<span class="syntax-comment"># note: not skipped: research#1/research is a required step this run cannot skip (unskippable = ["research"] @.writfold/plans/required.toml:3, pinned @runs/run-…/policy/pin-1-….json:1); nothing written</span>
+<span class="syntax-comment">…</span></code></pre></li><li><p>A finished plan says how it finished. This one closed its research on a statement and skipped two steps.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan status
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">plan</span> complete-with-exceptions 4 steps: 1 passed, 1 attested, 0 waived, 2 skipped; policy=same <span class="syntax-path">@runs/run-…/plan/</span>
+<span class="syntax-comment">…</span></code></pre></li></ol></div>
+      <p class="guide-link"><span aria-hidden="true">→</span> Checklists, pinned policy and an example to start from: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/policy.md">the policy guide</a></p>
+    </section>
+
+        <nav class="turn" aria-label="Previous and next page"><a class="turn-prev" rel="prev" href="/how/plans.html"><small>Previous</small>← Plans</a><a class="turn-next" rel="next" href="/how/skills.html"><small>Next</small>Skills →</a></nav>
+      </main>
+    </div>
+    <script src="/assets/rail.js" defer></script>
+  <footer class="site-footer wrap wide">
+    <div class="footer-line">
+      <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
+      <a href="/how.html">How it works</a><a href="/status.html">Status</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <span class="footer-state">Pre-release</span>
+    </div>
+    <p class="footer-note">No accounts, no analytics.</p>
+  </footer>
+</body>
+</html>

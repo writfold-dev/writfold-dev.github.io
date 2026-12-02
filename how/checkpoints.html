@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Checkpoints — How it works — Writfold</title>
+  <meta name="description" content="A note for the next session, read back with resume.">
+  <link rel="canonical" href="https://writfold.dev/how/checkpoints.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Writfold">
+  <meta property="og:title" content="Checkpoints — How it works — Writfold">
+  <meta property="og:description" content="A note for the next session, read back with resume.">
+  <meta property="og:url" content="https://writfold.dev/how/checkpoints.html">
+  <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.52.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap wide">
+    <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
+    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/how.html" aria-current="page">How it works</a><a href="/status.html">Status</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
+    <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
+  </header>
+  <div class="docs wrap wide">
+      <aside class="rail">
+        <details class="rail-menu" open>
+          <summary>How it works <span aria-hidden="true">↕</span></summary>
+          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/how.html">Overview</a><span class="rail-group">Run determinism</span><a href="/how/gates.html">Gates</a><a href="/how/plans.html">Plans</a><a href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a href="/how/sessions.html">Sessions</a><a href="/how/stores.html">Attached stores</a><a class="active" aria-current="page" href="/how/checkpoints.html">Checkpoints</a></nav>
+        </details>
+      </aside>
+      <main id="main" class="docs-main" tabindex="-1">
+        <p class="doc-eyebrow">How it works / Continuity</p>
+    <section id="resume" class="section doc-section" aria-labelledby="resume-title">
+      <div class="section-heading"><p class="eyebrow">A checkpoint</p><h1 class="page-title" id="resume-title">A checkpoint is a note for the next session</h1><p>Each run keeps its notes in one Markdown file. The next session reads the last ones instead of the whole history.</p></div>
+      <div class="pair"><div class="pair-files"><figure class="file"><figcaption>runs/&lt;run&gt;/checkpoint.md</figcaption><pre class="code-panel lang-md" tabindex="0" aria-label="The file runs/&lt;run&gt;/checkpoint.md"><code><span class="syntax-keyword">## 2026-11-15T23:47:31Z</span>
+
+Plan: wrap opens in with_retry
+
+<span class="syntax-keyword">## 2026-11-15T23:50:05Z</span>
+
+unit passes. Next: attest wording, then commit.</code></pre></figure></div><ol class="cmds"><li><p>Write a note into the current run.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb checkpoint <span class="syntax-flag">--note</span> <span class="syntax-operator">\</span>
+    <span class="syntax-string">"unit passes. Next: attest wording, then commit."</span></code></pre></li><li><p>See where the run stopped: its last notes, plan step and owed gates.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb resume</code></pre></li><li><p>See where the project stands. The plugin adds this at session start.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb brief</code></pre></li></ol></div>
+      <p class="guide-link"><span aria-hidden="true">→</span> Every record and where it lives: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/kb-layout.md">the knowledge base layout</a></p>
+    </section>
+
+        <nav class="turn" aria-label="Previous and next page"><a class="turn-prev" rel="prev" href="/how/stores.html"><small>Previous</small>← Attached stores</a><span></span></nav>
+      </main>
+    </div>
+    <script src="/assets/rail.js" defer></script>
+  <footer class="site-footer wrap wide">
+    <div class="footer-line">
+      <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
+      <a href="/how.html">How it works</a><a href="/status.html">Status</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <span class="footer-state">Pre-release</span>
+    </div>
+    <p class="footer-note">No accounts, no analytics.</p>
+  </footer>
+</body>
+</html>

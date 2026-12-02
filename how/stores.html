@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Attached stores — How it works — Writfold</title>
+  <meta name="description" content="Disposable evidence kept in a store of its own, cited for good.">
+  <link rel="canonical" href="https://writfold.dev/how/stores.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Writfold">
+  <meta property="og:title" content="Attached stores — How it works — Writfold">
+  <meta property="og:description" content="Disposable evidence kept in a store of its own, cited for good.">
+  <meta property="og:url" content="https://writfold.dev/how/stores.html">
+  <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.52.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap wide">
+    <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
+    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/how.html" aria-current="page">How it works</a><a href="/status.html">Status</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
+    <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
+  </header>
+  <div class="docs wrap wide">
+      <aside class="rail">
+        <details class="rail-menu" open>
+          <summary>How it works <span aria-hidden="true">↕</span></summary>
+          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/how.html">Overview</a><span class="rail-group">Run determinism</span><a href="/how/gates.html">Gates</a><a href="/how/plans.html">Plans</a><a href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a href="/how/sessions.html">Sessions</a><a class="active" aria-current="page" href="/how/stores.html">Attached stores</a><a href="/how/checkpoints.html">Checkpoints</a></nav>
+        </details>
+      </aside>
+      <main id="main" class="docs-main" tabindex="-1">
+        <p class="doc-eyebrow">How it works / Continuity</p>
+    <section id="store" class="section doc-section" aria-labelledby="store-title">
+      <div class="section-heading"><p class="eyebrow">An attached store</p><h1 class="page-title" id="store-title">Disposable evidence, cited for good</h1><p>Probe scripts, reproducers, data pulls and review notes are worth citing and not worth curating. Keep them in a Git repository of their own and declare it once. A citation into it is judged at the commit it names, so tidying the store never makes evidence stale.</p></div>
+      <figure class="diagram-figure"><svg class="fd fd-wide" viewBox="0 0 880 324" role="img" aria-label="A decision in the knowledge base, or a run recording its artifacts, cites a reproducer in an attached store at the commit where it was written. The store was tidied later and the file moved; the citation is still judged at its pinned commit, so it stays fresh. The store's declaration says where every machine finds the clone."><defs><marker id="fd-head-store-fd-wide" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="fd-kb" x="16" y="20" width="300" height="112" rx="8"/><text class="fd-item" x="30" y="44">A decision, or a run&#8217;s artifact</text><text class="fd-cmd" x="30" y="66">cites repo=scratch rev=a1b2…</text><text class="fd-cmd" x="30" y="85">path=work/fuzz/repro.py blob=…</text><text class="fd-note" x="30" y="104">in the KB, tracked</text><rect class="fd-box" x="16" y="168" width="300" height="112" rx="8"/><text class="fd-item" x="30" y="192">.writfold/stores/scratch.toml</text><text class="fd-cmd" x="30" y="214">url = git@host:me/scratch.git</text><text class="fd-cmd" x="30" y="233">role = attached (pinned)</text><text class="fd-note" x="30" y="252">committed once, read on every machine</text><rect class="fd-box" x="392" y="20" width="472" height="260" rx="8"/><text class="fd-item" x="406" y="44">scratch: an attached store</text><rect class="fd-new-box" x="412" y="60" width="432" height="74" rx="8"/><text class="fd-item" x="426" y="84">commit a1b2</text><text class="fd-cmd" x="426" y="106">work/fuzz/repro.py  ← the cited bytes</text><rect class="fd-box" x="412" y="156" width="432" height="74" rx="8"/><text class="fd-item" x="426" y="180">head, tidied later</text><text class="fd-cmd" x="426" y="202">archive/fuzz/repro.py  (moved)</text><text class="fd-read" x="412" y="262">judged at a1b2: fresh. The head is never read.</text><path class="fd-arrow fd-arrow-read" d="M318 76 L410 97" marker-end="url(#fd-head-store-fd-wide)"/><path class="fd-arrow" d="M318 224 L390 224" marker-end="url(#fd-head-store-fd-wide)"/><text class="fd-note" x="16" y="312">Each machine finds the clone: its own map, then a search root or path hint whose origin is the declared URL.</text></svg><svg class="fd fd-tall" viewBox="0 0 420 488" role="img" aria-label="A decision in the knowledge base, or a run recording its artifacts, cites a reproducer in an attached store at the commit where it was written. The store was tidied later and the file moved; the citation is still judged at its pinned commit, so it stays fresh. The store's declaration says where every machine finds the clone."><defs><marker id="fd-head-store-fd-tall" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="fd-kb" x="10" y="10" width="400" height="100" rx="8"/><text class="fd-item" x="24" y="34">A decision, or a run&#8217;s artifact</text><text class="fd-cmd" x="24" y="56">cites repo=scratch rev=a1b2…</text><text class="fd-cmd" x="24" y="75">path=work/fuzz/repro.py</text><rect class="fd-box" x="10" y="140" width="400" height="210" rx="8"/><text class="fd-item" x="24" y="164">scratch: an attached store</text><rect class="fd-new-box" x="26" y="178" width="368" height="70" rx="8"/><text class="fd-item" x="40" y="202">commit a1b2</text><text class="fd-cmd" x="40" y="224">work/fuzz/repro.py</text><rect class="fd-box" x="26" y="262" width="368" height="70" rx="8"/><text class="fd-item" x="40" y="286">head, tidied later</text><text class="fd-cmd" x="40" y="308">archive/fuzz/repro.py</text><path class="fd-arrow fd-arrow-read" d="M210 112 L210 176" marker-end="url(#fd-head-store-fd-tall)"/><text class="fd-read" x="10" y="378">Judged at a1b2: fresh.</text><rect class="fd-box" x="10" y="396" width="400" height="82" rx="8"/><text class="fd-item" x="24" y="420">.writfold/stores/scratch.toml</text><text class="fd-cmd" x="24" y="442">url, role = attached (pinned)</text></svg><figcaption><span class="chip chip-parts">Drawing</span> How a citation into a store is judged. The rule is proved in Lean: fresh exactly when the cited commit is still reachable and holds the cited bytes; a clone that is only behind is never read as a loss.</figcaption></figure>
+      <div class="pair"><div class="pair-files"><figure class="file"><figcaption>.writfold/stores/scratch.toml</figcaption><pre class="code-panel lang-toml" tabindex="0" aria-label="The file .writfold/stores/scratch.toml"><code><span class="syntax-keyword">schema</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"writfold-store/1"</span>
+<span class="syntax-keyword">name</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"scratch"</span>
+<span class="syntax-keyword">url</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"git@example.org:me/scratch.git"</span>
+<span class="syntax-keyword">role</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"attached"</span>
+<span class="syntax-keyword">paths</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"~/src/scratch"</span><span class="syntax-punctuation">]</span>
+<span class="syntax-keyword">description</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"probes, reproducers and review notes"</span></code></pre></figure></div><ol class="cmds"><li><p>See where each machine finds the store, or the command to clone it.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb repos</code></pre></li><li><p>Record what the run made in the store on its checkpoint. Refused unless it would read fresh: committed, reachable, a file.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb checkpoint <span class="syntax-flag">--note</span> <span class="syntax-string">"reproducer saved"</span> <span class="syntax-operator">\</span>
+    <span class="syntax-flag">--artifact</span> scratch@4f0c…:work/fuzz-parser/crash-01.bin</code></pre></li><li><p>Check every citation. Ones into the store are judged at their pin.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb stale</code></pre></li></ol></div>
+      <p class="guide-link"><span aria-hidden="true">→</span> Declaring a store and laying it out: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/stores.md">the stores guide</a></p>
+    </section>
+
+        <nav class="turn" aria-label="Previous and next page"><a class="turn-prev" rel="prev" href="/how/sessions.html"><small>Previous</small>← Sessions</a><a class="turn-next" rel="next" href="/how/checkpoints.html"><small>Next</small>Checkpoints →</a></nav>
+      </main>
+    </div>
+    <script src="/assets/rail.js" defer></script>
+  <footer class="site-footer wrap wide">
+    <div class="footer-line">
+      <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
+      <a href="/how.html">How it works</a><a href="/status.html">Status</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <span class="footer-state">Pre-release</span>
+    </div>
+    <p class="footer-note">No accounts, no analytics.</p>
+  </footer>
+</body>
+</html>

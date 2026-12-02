@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Gates — How it works — Writfold</title>
+  <meta name="description" content="A gate is a check that leaves a receipt tied to the files it covers.">
+  <link rel="canonical" href="https://writfold.dev/how/gates.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Writfold">
+  <meta property="og:title" content="Gates — How it works — Writfold">
+  <meta property="og:description" content="A gate is a check that leaves a receipt tied to the files it covers.">
+  <meta property="og:url" content="https://writfold.dev/how/gates.html">
+  <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.52.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap wide">
+    <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
+    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/how.html" aria-current="page">How it works</a><a href="/status.html">Status</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
+    <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
+  </header>
+  <div class="docs wrap wide">
+      <aside class="rail">
+        <details class="rail-menu" open>
+          <summary>How it works <span aria-hidden="true">↕</span></summary>
+          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/how.html">Overview</a><span class="rail-group">Run determinism</span><a class="active" aria-current="page" href="/how/gates.html">Gates</a><a href="/how/plans.html">Plans</a><a href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a href="/how/sessions.html">Sessions</a><a href="/how/stores.html">Attached stores</a><a href="/how/checkpoints.html">Checkpoints</a></nav>
+        </details>
+      </aside>
+      <main id="main" class="docs-main" tabindex="-1">
+        <p class="doc-eyebrow">How it works / Run determinism</p>
+    <section id="gates" class="section doc-section" aria-labelledby="gates-title">
+      <div class="section-heading"><p class="eyebrow">A gate</p><h1 class="page-title" id="gates-title">A gate is a check that leaves a receipt</h1><p>This gate runs the unit tests. Its receipt is tied to the files in <code>scope</code>: edit one of them, and the gate is owed again.</p></div>
+      <div class="pair"><div class="pair-files"><figure class="file"><figcaption>.writfold/gates/unit.toml</figcaption><pre class="code-panel lang-toml" tabindex="0" aria-label="The file .writfold/gates/unit.toml"><code><span class="syntax-keyword">schema</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"writfold-gate/1"</span>
+<span class="syntax-keyword">id</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"unit"</span>
+<span class="syntax-keyword">version</span> <span class="syntax-punctuation">=</span> <span class="syntax-number">1</span>
+<span class="syntax-keyword">class</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"mechanical"</span>
+<span class="syntax-keyword">argv</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"cargo"</span><span class="syntax-punctuation">,</span> <span class="syntax-string">"test"</span><span class="syntax-punctuation">,</span> <span class="syntax-string">"--locked"</span><span class="syntax-punctuation">]</span>
+<span class="syntax-keyword">workdir</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"."</span>
+<span class="syntax-keyword">timeout_seconds</span> <span class="syntax-punctuation">=</span> <span class="syntax-number">600</span>
+<span class="syntax-keyword">scope</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"src/**"</span><span class="syntax-punctuation">,</span> <span class="syntax-string">"Cargo.toml"</span><span class="syntax-punctuation">,</span> <span class="syntax-string">"!src/**/*.md"</span><span class="syntax-punctuation">]</span>
+<span class="syntax-keyword">description</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"the unit tests"</span></code></pre></figure></div><ol class="cmds"><li><p>Run the check and keep a receipt.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb gate run unit</code></pre></li><li><p>See where every gate stands.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb gate status</code></pre></li><li><p>Some gates are a statement, not a command. Make one.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb gate attest wording <span class="syntax-operator">\</span>
+    <span class="syntax-flag">--statement</span> <span class="syntax-string">"README unchanged"</span> <span class="syntax-flag">--by</span> agent</code></pre></li></ol></div>
+      <p class="guide-link"><span aria-hidden="true">→</span> Every key and gate kind: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/gates.md">the gates guide</a></p>
+    </section>
+
+        <nav class="turn" aria-label="Previous and next page"><a class="turn-prev" rel="prev" href="/how.html"><small>Previous</small>← Overview</a><a class="turn-next" rel="next" href="/how/plans.html"><small>Next</small>Plans →</a></nav>
+      </main>
+    </div>
+    <script src="/assets/rail.js" defer></script>
+  <footer class="site-footer wrap wide">
+    <div class="footer-line">
+      <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
+      <a href="/how.html">How it works</a><a href="/status.html">Status</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <span class="footer-state">Pre-release</span>
+    </div>
+    <p class="footer-note">No accounts, no analytics.</p>
+  </footer>
+</body>
+</html>

@@ -9,12 +9,15 @@ import shutil
 ROOT = Path(__file__).resolve().parent.parent
 FILES = (
     ".nojekyll", "404.html", "CNAME", "LICENSE.txt", "index.html", "how.html", "status.html",
+    # How it works, one page per part (scripts/build_pages.py, HOW_PAGES).
+    "how/gates.html", "how/plans.html", "how/policy.html", "how/skills.html", "how/guards.html",
+    "how/delivery.html", "how/ladder.html", "how/sessions.html", "how/stores.html", "how/checkpoints.html",
     # Redirect stubs for addresses that were published earlier; they carry no content.
     "earlier.html", "docs.html", "glossary.html", "tuft.html", "weft.html", "splicery.html",
     # The installer, served as https://writfold.dev/install.sh. GitHub Pages picks the
     # content type from the extension (application/x-sh); `curl … | sh` ignores it.
     "install.sh",
-    "assets/copy.js", "assets/favicon.svg", "assets/og-image.png", "assets/site.css", "assets/theme.js",
+    "assets/copy.js", "assets/rail.js", "assets/favicon.svg", "assets/og-image.png", "assets/site.css", "assets/theme.js",
     # The terminal-capture font (scripts/build_term_font.py) and the licence it ships under.
     "assets/term-Regular.woff2", "assets/term-Bold.woff2", "assets/term-LICENSE.txt",
     "assets/writfold-icon-dark.svg", "assets/writfold-icon.svg",
