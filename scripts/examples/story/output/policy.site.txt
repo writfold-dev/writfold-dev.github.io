@@ -11,7 +11,7 @@ step research#1/research [current] owes: research [open] @runs/run-…/plan/spli
 $ writfold kb gate attest research --by agent \
     --statement "Read docs/research/batch-writes.md: the invoice export is the precedent."
 gate research [attested] attested: statements only, no command, for harbor @.writfold/gates/research.toml:1 !attested
-  attested: Read docs/research/batch-writes.md: the invoice export is the precedent. (by agent in session session-a, 2026-12-02T19:13:58Z) @runs/run-…/statements/research-….json:1
+  attested: Read docs/research/batch-writes.md: the invoice export is the precedent. (by agent in session session-a, 2026-12-02T23:25:01Z) @runs/run-…/statements/research-….json:1
 …
 $ writfold kb plan advance
 step research#1/research [done] research [attested] @runs/run-…/plan/done-research.1~research.json:1

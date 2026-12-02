@@ -40,7 +40,7 @@ plan incomplete step 3/6 open; 6 steps: 1 passed, 1 attested, 0 waived, 0 skippe
 $ writfold kb gate attest findings --by agent \
     --statement "Read the diff: one constant changes; the test covers a partial last batch. No findings."
 gate findings [attested] attested: statements only, no command, for harbor @.writfold/gates/findings.toml:1 !attested
-  attested: Read the diff: one constant changes; the test covers a partial last batch. No findings. (by agent in session session-a, 2026-12-02T19:13:58Z) @runs/run-…/statements/findings-….json:1
+  attested: Read the diff: one constant changes; the test covers a partial last batch. No findings. (by agent in session session-a, 2026-12-02T23:25:01Z) @runs/run-…/statements/findings-….json:1
 …
 $ writfold kb plan advance
 step research#1/research [done] research [attested] @runs/run-…/plan/done-research.1~research.json:1

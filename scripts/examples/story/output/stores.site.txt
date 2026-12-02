@@ -6,12 +6,12 @@ repo scratch [local] tokens=0 !store !pinned
   fetched: none
 …
 $ git -C ~/src/harbor-scratch add -A && git -C ~/src/harbor-scratch commit -qm "replay timing" && git -C ~/src/harbor-scratch rev-parse HEAD
-05fbf18dba2b…
+3a6ac19b8165…
 $ writfold kb checkpoint --note "Replay timed at both batch sizes." \
-    --artifact scratch@05fbf18dba2b…:replay/timing.txt
+    --artifact scratch@3a6ac19b8165…:replay/timing.txt
 run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
 …
-checkpoint 2026-12-02T19:14:00Z entry 2 of 2 @runs/run-…/checkpoint.md:6
+checkpoint 2026-12-02T23:25:02Z entry 2 of 2 @runs/run-…/checkpoint.md:6
   note: Replay timed at both batch sizes. @runs/run-…/checkpoint.md:8
 # note: 1 artifact(s) recorded in runs/run-…/artifacts/….json
 …
@@ -22,18 +22,18 @@ run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
 plan change#2/tidy-up [current] step 6/6 no gates @runs/run-…/plan/splice-change.2.json:1
   next: writfold kb plan advance
 gate findings [attested] attested: statements only, no command, for harbor @.writfold/gates/findings.toml:1 !attested
-  attested: Read the diff: one constant changes; the test covers a partial last batch. No findings. (by agent in session session-a, 2026-12-02T19:13:58Z) @runs/run-…/statements/findings-….json:1
+  attested: Read the diff: one constant changes; the test covers a partial last batch. No findings. (by agent in session session-a, 2026-12-02T23:25:01Z) @runs/run-…/statements/findings-….json:1
 gate research [attested] attested: statements only, no command, for harbor @.writfold/gates/research.toml:1 !attested
-  attested: Read docs/research/batch-writes.md: the invoice export is the precedent. (by agent in session session-a, 2026-12-02T19:13:58Z) @runs/run-…/statements/research-….json:1
-gate unit [satisfied] mechanical pass exit=0 at harbor@78ae350d70a9+dirty:1 scope=73d4165dd7f1 paths=3 @runs/run-…/gates/unit-….json:1
+  attested: Read docs/research/batch-writes.md: the invoice export is the precedent. (by agent in session session-a, 2026-12-02T23:25:01Z) @runs/run-…/statements/research-….json:1
+gate unit [satisfied] mechanical pass exit=0 at harbor@c4aedd5256f9+dirty:1 scope=73d4165dd7f1 paths=3 @runs/run-…/gates/unit-….json:1
 gate decommission [fail] mechanical fail exit=2 record=harbor-worker@cba58636f944 @runs/run-…/gates/decommission-….json:1
 delivery … [ready] commit-message audience=external destination=(unstated) candidate=c1086336d8d6 bytes=219 @runs/run-…/deliveries/…/candidate.md:1 !edited !posted
   check: references.denied [satisfied] mechanical pass for c1086336d8d6 (2 rules for external) @runs/run-…/deliveries/…/checks/references.denied-….json:1
   check: commit-format [satisfied] mechanical pass for c1086336d8d6 (exit=0) @runs/run-…/deliveries/…/checks/commit-format-….json:1
-  posted: by agent: fcce490 (a statement; Writfold sent nothing and saw no post) @runs/run-…/deliveries/…/posts/post-….json:1
+  posted: by agent: 60000a5 (a statement; Writfold sent nothing and saw no post) @runs/run-…/deliveries/…/posts/post-….json:1
   step: bound to change#2/commit [done]
-artifact scratch@05fbf18dba2b:replay/timing.txt [fresh] ⟦cite …⟧ @runs/run-…/artifacts/….json
-  checkpoint: 2026-12-02T19:14:00Z
-checkpoint 2026-12-02T19:14:00Z entry 2 of 2 @runs/run-…/checkpoint.md:6
+artifact scratch@3a6ac19b8165:replay/timing.txt [fresh] ⟦cite …⟧ @runs/run-…/artifacts/….json
+  checkpoint: 2026-12-02T23:25:02Z
+checkpoint 2026-12-02T23:25:02Z entry 2 of 2 @runs/run-…/checkpoint.md:6
   note: Replay timed at both batch sizes. @runs/run-…/checkpoint.md:8
 …
