@@ -26,8 +26,8 @@ set -eu
 
 # The release installed by default. The website's release step rewrites
 # these two lines together (see the release notes for the site).
-WRITFOLD_DEFAULT_VERSION="0.6.0-dev.49"
-WRITFOLD_DEFAULT_SHA256="b304c882c636549861f401c0e98f8dab17c27c81c75df9a86458c19dbc442aff"
+WRITFOLD_DEFAULT_VERSION="0.6.0-dev.50"
+WRITFOLD_DEFAULT_SHA256="924ba08ac140d4eb7cb816875a56d5e937646433143b0097e063fdc7c690427b"
 
 REPO="writfold-dev/writfold"
 ASSET="writfold-x86_64-linux-musl"
