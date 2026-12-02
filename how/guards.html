@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.54.">
+  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.55.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
@@ -55,7 +55,7 @@
       <ol class="cmds wrap steps-run"><li><p>The agent tries to commit. The edit to <code>src/ledger.rs</code> made the <code>unit</code> receipt stale, so the rule denies it and names the command that meets the gate. This asks for the decision the hook makes.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb guard check <span class="syntax-flag">--kind</span> shell <span class="syntax-flag">--command</span> <span class="syntax-string">'git commit -am "batch ledger writes"'</span>
 guard commit-needs-gates <span class="syntax-badge">[deny]</span> git commit -am batch ledger writes owes: gate unit <span class="syntax-warn">[stale]</span>; next: writfold kb gate run unit <span class="syntax-path">@.writfold/guards/commit-needs-gates.toml</span>
 <span class="syntax-comment">…</span></code></pre></li><li><p>Run the gate again, on the changed file.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb gate run unit
-<span class="syntax-keyword">gate</span> unit <span class="syntax-ok">[satisfied]</span> mechanical pass exit=0 at harbor@78ae350d70a9+dirty:1 scope=73d4165dd7f1 paths=3 <span class="syntax-path">@runs/run-…/gates/unit-….json:1</span>
+<span class="syntax-keyword">gate</span> unit <span class="syntax-ok">[satisfied]</span> mechanical pass exit=0 at harbor@c4aedd5256f9+dirty:1 scope=73d4165dd7f1 paths=3 <span class="syntax-path">@runs/run-…/gates/unit-….json:1</span>
 <span class="syntax-comment">…</span></code></pre></li><li><p>Now the commit passes the rule.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb guard check <span class="syntax-flag">--kind</span> shell <span class="syntax-flag">--command</span> <span class="syntax-string">'git commit -am "batch ledger writes"'</span>
 guard commit-needs-gates <span class="syntax-badge">[pass]</span> git commit -am batch ledger writes <span class="syntax-path">@.writfold/guards/commit-needs-gates.toml</span>
 <span class="syntax-comment">…</span></code></pre></li><li><p>And <code>implement</code> closes.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan advance
