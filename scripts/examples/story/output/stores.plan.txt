@@ -1,0 +1,15 @@
+step research#1/research [done] research [attested] @runs/run-20261202T191358Z-ec9f45/plan/done-research.1~research.json:1
+  done: recorded 2026-12-02T19:13:58Z
+step change#2/implement/review#1/read-diff [done] no gates @runs/run-20261202T191358Z-ec9f45/plan/done-change.2~implement~review.1~read-diff.json:1
+  done: recorded 2026-12-02T19:13:58Z
+step change#2/implement/review#1/findings [done] findings [attested] @runs/run-20261202T191358Z-ec9f45/plan/done-change.2~implement~review.1~findings.json:1
+  done: recorded 2026-12-02T19:13:58Z
+step change#2/implement [done] unit [satisfied] @runs/run-20261202T191358Z-ec9f45/plan/done-change.2~implement.json:1
+  done: recorded 2026-12-02T19:13:59Z
+step change#2/commit [done] deliver:commit-message [satisfied] @runs/run-20261202T191358Z-ec9f45/plan/done-change.2~commit.json:1
+  done: recorded 2026-12-02T19:13:59Z
+step change#2/tidy-up [current] no gates @runs/run-20261202T191358Z-ec9f45/plan/splice-change.2.json:1
+  next: writfold kb plan advance
+plan incomplete step 6/6 open; 6 steps: 3 passed, 2 attested, 0 waived, 0 skipped @runs/run-20261202T191358Z-ec9f45/plan/
+# note: plan research @a8978c34409a from .writfold/plans/research.toml, change @22577146fb41 from .writfold/plans/change.toml, review @b574b9c76ff0 under change#2/implement from .writfold/plans/review.toml; steps are derived from runs/run-20261202T191358Z-ec9f45/plan/ on every read, never stored
+# coverage=complete records=35/35 shown=7 omitted=0 steps=6 done=5 skipped=0 stale=0 moved=0 invalid=0 repinned=0 policy=same summary=incomplete kb=fcce490aba8e+dirty:8 index=fresh cursor=none q=7200c32dd3f5

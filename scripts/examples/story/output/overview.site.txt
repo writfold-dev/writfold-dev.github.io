@@ -1,0 +1,43 @@
+$ git ls-files
+.claude/skills/review/SKILL.md
+.gitignore
+.writfold/deliveries/commit-message.toml
+.writfold/deliveries/deny-external.toml
+.writfold/gates/commit-format.toml
+.writfold/gates/commit_format.sh
+.writfold/gates/decommission.toml
+.writfold/gates/findings.toml
+.writfold/gates/research.toml
+.writfold/gates/unit.toml
+.writfold/guards/commit-needs-gates.toml
+.writfold/plans/change.toml
+.writfold/plans/required.toml
+.writfold/plans/research.toml
+.writfold/plans/review.toml
+.writfold/stores/scratch.toml
+.writfold/vocabulary/kinds/database.toml
+.writfold/vocabulary/kinds/service.toml
+.writfold/vocabulary/kinds/workload.toml
+.writfold/vocabulary/lifecycles/service.toml
+.writfold/vocabulary/relations/depends-on.toml
+Cargo.lock
+Cargo.toml
+docs/research/batch-writes.md
+inventory/assets/.gitkeep
+inventory/assets/harbor-api.json
+inventory/assets/harbor-db.json
+inventory/assets/harbor-worker.json
+inventory/relationships/depends-on__harbor-api__harbor-worker.json
+inventory/relationships/depends-on__harbor-worker__harbor-db.json
+src/ledger.rs
+src/lib.rs
+$ writfold kb lint
+…
+$ writfold kb checkpoint --new-run --project harbor \
+    --task "Batch ledger writes" \
+    --note "harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker."
+run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
+…
+checkpoint 2026-12-02T19:13:58Z entry 1 of 1 @runs/run-…/checkpoint.md:2
+  note: harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker. @runs/run-…/checkpoint.md:4
+…

@@ -5,5 +5,5 @@ class = "mechanical"
 argv = ["cargo", "test", "--locked"]
 workdir = "."
 timeout_seconds = 600
-scope = ["src/**", "Cargo.toml", "!src/**/*.md"]
+scope = ["src/**", "Cargo.toml"]
 description = "the unit tests"

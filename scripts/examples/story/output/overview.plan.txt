@@ -1,0 +1,2 @@
+# note: run run-20261202T191358Z-ec9f45 has no plan: writfold kb plan set <template> (templates in .writfold/plans/)
+# coverage=partial records=9/9 shown=0 omitted=0 answer=unknown reason=no-plan steps=0 done=0 skipped=0 stale=0 moved=0 invalid=0 kb=78ae350d70a9+dirty:3 index=fresh cursor=none q=7200c32dd3f5

@@ -1,0 +1,84 @@
+$ writfold kb checkpoint \
+    --note "Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance."
+run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
+…
+checkpoint 2026-12-02T19:14:00Z entry 3 of 3 @runs/run-…/checkpoint.md:10
+  note: Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance. @runs/run-…/checkpoint.md:12
+…
+$ cat runs/run-…/checkpoint.md
+
+## 2026-12-02T19:13:58Z
+
+harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker.
+
+## 2026-12-02T19:14:00Z
+
+Replay timed at both batch sizes.
+
+## 2026-12-02T19:14:00Z
+
+Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance.
+$ git add -A && git commit -qm "batch writes: the run so far" && git push -q
+$ git clone -q …/harbor.git && cd harbor
+$ writfold kb runs --open
+run run-… [open] Rotate the signing key @runs/run-…/manifest.json:8
+…
+  checkpoint: 2026-12-02T19:14:00Z start @runs/run-…/checkpoint.md:2
+run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8
+…
+  checkpoint: 2026-12-02T19:14:00Z Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance. @runs/run-…/checkpoint.md:10
+…
+$ writfold kb resume run-… --here
+run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
+…
+plan change#2/tidy-up [current] step 6/6 no gates @runs/run-…/plan/splice-change.2.json:1
+  next: writfold kb plan advance
+gate findings [attested] attested: statements only, no command, for harbor @.writfold/gates/findings.toml:1 !attested
+  attested: Read the diff: one constant changes; the test covers a partial last batch. No findings. (by agent in session session-a, 2026-12-02T19:13:58Z) @runs/run-…/statements/findings-….json:1
+gate research [attested] attested: statements only, no command, for harbor @.writfold/gates/research.toml:1 !attested
+  attested: Read docs/research/batch-writes.md: the invoice export is the precedent. (by agent in session session-a, 2026-12-02T19:13:58Z) @runs/run-…/statements/research-….json:1
+gate unit [satisfied] mechanical pass exit=0 at harbor@78ae350d70a9+dirty:1 scope=73d4165dd7f1 paths=3 @runs/run-…/gates/unit-….json:1
+gate decommission [fail] mechanical fail exit=2 record=harbor-worker@cba58636f944 @runs/run-…/gates/decommission-….json:1
+delivery … [ready] commit-message audience=external destination=(unstated) candidate=c1086336d8d6 bytes=219 @runs/run-…/deliveries/…/candidate.md:1 !edited !posted
+  check: references.denied [satisfied] mechanical pass for c1086336d8d6 (2 rules for external) @runs/run-…/deliveries/…/checks/references.denied-….json:1
+  check: commit-format [satisfied] mechanical pass for c1086336d8d6 (exit=0) @runs/run-…/deliveries/…/checks/commit-format-….json:1
+  posted: by agent: fcce490 (a statement; Writfold sent nothing and saw no post) @runs/run-…/deliveries/…/posts/post-….json:1
+  step: bound to change#2/commit [done]
+artifact scratch@05fbf18dba2b:replay/timing.txt [unverifiable] ⟦cite …⟧ @runs/run-…/artifacts/….json !store-not-local: declared in .writfold/stores/scratch.toml; clone git@example.org:harbor/scratch.git and map it
+  checkpoint: 2026-12-02T19:14:00Z
+checkpoint 2026-12-02T19:14:00Z entry 3 of 3 @runs/run-…/checkpoint.md:10
+  note: Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance. @runs/run-…/checkpoint.md:12
+# note: run-… is now the current run here (session session-d, the shared pointer); local pointers only, nothing to commit
+…
+$ writfold kb repos
+repo scratch [missing] tokens=0 !store !pinned
+  store: git@example.org:harbor/scratch.git @.writfold/stores/scratch.toml
+  clone: git clone git@example.org:harbor/scratch.git
+# note: a missing repository's citations are unverifiable: name its clone in <git dir>/writfold/repos or clone it under a $WRITFOLD_KB_REPOS root
+…
+$ git rm -q inventory/relationships/depends-on__harbor-api__harbor-worker.json
+$ writfold kb record link depends-on harbor-api harbor-db
+relationship rel:depends-on__harbor-api__harbor-db [explicit] harbor-api depends-on harbor-db @inventory/relationships/depends-on__harbor-api__harbor-db.json:4
+…
+$ writfold kb gate run decommission --record harbor-worker
+gate decommission [pass] mechanical pass exit=0 record=harbor-worker@cba58636f944 @runs/run-…/gates/decommission-….json:1
+…
+$ writfold kb status harbor-worker --set retired
+asset harbor-worker [retired] Harbor ledger worker @inventory/assets/harbor-worker.json:6
+…
+$ writfold kb plan advance
+step research#1/research [done] research [attested] @runs/run-…/plan/done-research.1~research.json:1
+…
+step change#2/implement/review#1/read-diff [done] no gates @runs/run-…/plan/done-change.2~implement~review.1~read-diff.json:1
+…
+step change#2/implement/review#1/findings [done] findings [attested] @runs/run-…/plan/done-change.2~implement~review.1~findings.json:1
+…
+step change#2/implement [done] unit [satisfied] @runs/run-…/plan/done-change.2~implement.json:1
+…
+step change#2/commit [done] deliver:commit-message [satisfied] @runs/run-…/plan/done-change.2~commit.json:1
+…
+step change#2/tidy-up [done] no gates @runs/run-…/plan/done-change.2~tidy-up.json:1
+…
+plan complete-with-exceptions 6 steps: 4 passed, 2 attested, 0 waived, 0 skipped; policy=same @runs/run-…/plan/
+…
+$ git add -A && git commit -qm "retire harbor-worker" && git push -q

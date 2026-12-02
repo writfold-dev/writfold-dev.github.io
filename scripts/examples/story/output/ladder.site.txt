@@ -1,0 +1,49 @@
+$ writfold kb vocab
+kind database [declared] A store of records assets=1 is_a=workload required[workload]=owner @.writfold/vocabulary/kinds/database.toml:2
+kind service [declared] A deployed process with an owner and an API assets=2 lifecycle=service required=locator is_a=workload required[workload]=owner @.writfold/vocabulary/kinds/service.toml:2
+kind workload [declared] Anything that runs assets=0 required=owner @.writfold/vocabulary/kinds/workload.toml:2
+relation depends-on [declared] A service needs another workload to work service -> workload links=2 @.writfold/vocabulary/relations/depends-on.toml:2
+relation alerts-on [built-in] any -> any links=0
+relation consumes [built-in] any -> any links=0
+relation defines-contract-for [built-in] any -> any links=0
+relation deploys [built-in] any -> any links=0
+relation documents [built-in] any -> any links=0
+relation implements [built-in] any -> any links=0
+relation monitors [built-in] any -> any links=0
+relation owned-by [built-in] any -> any links=0
+relation produces [built-in] any -> any links=0
+lifecycle service [declared] 4 states, 3 changes, final: retired @.writfold/vocabulary/lifecycles/service.toml:2
+…
+$ writfold kb record link depends-on harbor-db harbor-api
+writfold kb: refused: depends-on takes from = service, and harbor-db is a database (.writfold/vocabulary/relations/depends-on.toml:4)
+…
+$ writfold kb find --where 'is:workload in:depends-on'
+asset harbor-db [active] Harbor ledger database @inventory/assets/harbor-db.json:6
+  via: database is a workload @.writfold/vocabulary/kinds/database.toml:2
+  via: harbor-worker depends-on harbor-db @inventory/relationships/depends-on__harbor-worker__harbor-db.json:6
+asset harbor-worker [deprecated] Harbor ledger worker @inventory/assets/harbor-worker.json:6
+  via: service is a workload @.writfold/vocabulary/kinds/service.toml:2
+  via: harbor-api depends-on harbor-worker @inventory/relationships/depends-on__harbor-api__harbor-worker.json:6
+…
+$ writfold kb path harbor-api harbor-db
+hop harbor-api depends-on harbor-worker @inventory/relationships/depends-on__harbor-api__harbor-worker.json:6
+hop harbor-worker depends-on harbor-db @inventory/relationships/depends-on__harbor-worker__harbor-db.json:6
+# note: a shortest path of 2 hop(s) from harbor-api to harbor-db
+…
+$ writfold kb vocab next harbor-worker
+step harbor-worker [clean] deprecated -> retired @.writfold/vocabulary/lifecycles/service.toml:4
+  needs: gate:decommission [open] for harbor-worker
+  next: writfold kb gate run decommission --record harbor-worker
+  next: writfold kb status harbor-worker --set retired
+# note: harbor-worker is deprecated in lifecycle service (.writfold/vocabulary/lifecycles/service.toml)
+…
+$ writfold kb status harbor-worker --set retired
+writfold kb: refused: deprecated -> retired of harbor-worker needs gate decommission passed for it: no receipt of this run is about it; next: writfold kb gate run decommission --record harbor-worker
+…
+$ writfold kb gate run decommission --record harbor-worker
+gate decommission [fail] mechanical fail exit=2 record=harbor-worker@cba58636f944 @runs/run-…/gates/decommission-….json:1
+…
+$ writfold kb find --where 'out:depends-on=harbor-worker !state:retired'
+asset harbor-api [active] Harbor billing API @inventory/assets/harbor-api.json:6
+  via: harbor-api depends-on harbor-worker @inventory/relationships/depends-on__harbor-api__harbor-worker.json:6
+…

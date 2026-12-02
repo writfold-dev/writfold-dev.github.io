@@ -41,8 +41,9 @@
       <main id="main" class="docs-main" tabindex="-1">
         <p class="doc-eyebrow">How it works / Run determinism</p>
     <section id="skill" class="section doc-section" aria-labelledby="skill-title">
-      <div class="section-heading"><p class="eyebrow">A skill</p><h1 class="page-title" id="skill-title">A skill adds its own steps</h1><p>A Claude Code skill can carry one line that adds steps to the plan when the skill loads. The steps come from a template of their own.</p></div>
-      <div class="pair"><div class="pair-files"><figure class="file"><figcaption>.claude/skills/review/SKILL.md</figcaption><pre class="code-panel lang-md" tabindex="0" aria-label="The file .claude/skills/review/SKILL.md"><code><span class="syntax-punctuation">---</span>
+      <div class="section-heading"><h1 class="page-title" id="skill-title">A skill adds its own steps</h1><p>A Claude Code skill can carry one line that adds steps to the plan when the skill loads. The steps come from a plan file of their own.</p></div>
+      
+      <div class="pair sits"><div class="pair-files"><figure class="file"><figcaption>.claude/skills/review/SKILL.md</figcaption><pre class="code-panel lang-md" tabindex="0" aria-label="The file .claude/skills/review/SKILL.md"><code><span class="syntax-punctuation">---</span>
 <span class="syntax-function">name:</span> review
 <span class="syntax-function">description:</span> Review a change before it is delivered.
 <span class="syntax-function">allowed-tools:</span> Bash(writfold kb plan use *)
@@ -56,10 +57,53 @@
 
 Work the current step shown above, in order. When its gates are met, run
 <span class="syntax-string">`writfold kb plan advance`</span>; report a gate as met only when it shows
-<span class="syntax-string">`[satisfied]`</span> or <span class="syntax-string">`[attested]`</span>.</code></pre></figure><figure class="file"><figcaption>.writfold/plans/review.toml</figcaption><pre class="code-panel lang-toml" tabindex="0" aria-label="The file .writfold/plans/review.toml"><code><span class="syntax-keyword">schema</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"writfold-plan/1"</span>
+<span class="syntax-string">`[satisfied]`</span> or <span class="syntax-string">`[attested]`</span>.</code></pre><div class="names"><p>This file names</p><ul><li><code>writfold kb plan use review</code> <span aria-hidden="true">→</span> the plan <code>.writfold/plans/review.toml</code></li></ul></div></figure><figure class="file"><figcaption>.writfold/plans/review.toml</figcaption><pre class="code-panel lang-toml" tabindex="0" aria-label="The file .writfold/plans/review.toml"><code><span class="syntax-keyword">schema</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"writfold-plan/1"</span>
 <span class="syntax-keyword">name</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"review"</span>
 <span class="syntax-keyword">description</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"read the diff, then record what was found"</span>
-<span class="syntax-keyword">steps</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"read-diff:"</span><span class="syntax-punctuation">,</span> <span class="syntax-string">"findings: findings"</span><span class="syntax-punctuation">]</span></code></pre></figure></div><ol class="cmds"><li><p>The skill&rsquo;s line. It adds the review steps before the current step; running it twice adds them once. The agent then walks them like any other step.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan use review</code></pre></li></ol></div>
+<span class="syntax-keyword">steps</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"read-diff:"</span><span class="syntax-punctuation">,</span> <span class="syntax-string">"findings: findings"</span><span class="syntax-punctuation">]</span></code></pre><div class="names"><p>This file names</p><ul><li><code>findings: findings</code> <span aria-hidden="true">→</span> the gate <code>.writfold/gates/findings.toml</code></li></ul></div></figure><figure class="file"><figcaption>.writfold/gates/findings.toml</figcaption><pre class="code-panel lang-toml" tabindex="0" aria-label="The file .writfold/gates/findings.toml"><code><span class="syntax-keyword">schema</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"writfold-gate/1"</span>
+<span class="syntax-keyword">id</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"findings"</span>
+<span class="syntax-keyword">version</span> <span class="syntax-punctuation">=</span> <span class="syntax-number">1</span>
+<span class="syntax-keyword">class</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"attested"</span>
+<span class="syntax-keyword">scope</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"src/**"</span><span class="syntax-punctuation">]</span>
+<span class="syntax-keyword">description</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"the review's findings were recorded"</span></code></pre></figure></div><figure class="where"><figcaption>Where this sits</figcaption><ul class="tree"><li class="dir"><code>harbor/</code><ul><li class="dir"><code>.claude/skills/review/</code><ul><li class="here"><code>SKILL.md</code> <span class="visually-hidden">(this page)</span> <span>the review skill</span></li></ul></li><li class="dir"><code>.writfold/</code><ul><li class="dir"><code>gates/</code><ul><li class="here"><code>findings.toml</code> <span class="visually-hidden">(this page)</span> <span>gate: a statement of what the review found</span></li></ul></li><li class="dir"><code>plans/</code><ul><li><a href="/how/plans.html"><code>change.toml</code></a> <span>plan: implement, commit, tidy up</span></li><li class="here"><code>review.toml</code> <span class="visually-hidden">(this page)</span> <span>plan: the review steps</span></li></ul></li></ul></li><li><a href="/how/plans.html"><code>runs/run-…/plan/</code></a> <span>the steps and what closed each</span></li><li class="dir"><code>src/</code><ul><li><code>ledger.rs</code> <span>the code the task changes</span></li></ul></li><li class="rest"><a href="/how.html#repository">… the whole repository</a></li></ul></li></ul></figure></div>
+      <h3 class="subhead" id="skill-run">In the run</h3>
+      <ol class="cmds wrap steps-run"><li><p>The agent has made the change: one constant in <code>src/ledger.rs</code>.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">git</span> diff <span class="syntax-flag">--stat</span>
+ src/ledger.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</code></pre></li><li><p>It loads the review skill, which runs its line. The review steps are added under <code>implement</code>, before it.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan use review
+<span class="syntax-keyword">step</span> research#1/research <span class="syntax-ok">[done]</span> research <span class="syntax-badge">[attested]</span> <span class="syntax-path">@runs/run-…/plan/done-research.1</span>~research.json:1
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">step</span> change#2/implement/review#1/read-diff <span class="syntax-badge">[current]</span> no gates <span class="syntax-path">@runs/run-…/plan/splice-change.2</span>~implement~review.1.json:1
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">step</span> change#2/implement/review#1/findings <span class="syntax-badge">[later]</span> gates: findings <span class="syntax-path">@runs/run-…/plan/splice-change.2</span>~implement~review.1.json:1
+<span class="syntax-keyword">step</span> change#2/implement <span class="syntax-badge">[later]</span> gates: unit <span class="syntax-path">@runs/run-…/plan/splice-change.2.json:1</span>
+<span class="syntax-keyword">step</span> change#2/commit <span class="syntax-badge">[later]</span> gates: deliver:commit-message <span class="syntax-path">@runs/run-…/plan/splice-change.2.json:1</span>
+<span class="syntax-keyword">step</span> change#2/tidy-up <span class="syntax-badge">[later]</span> no gates <span class="syntax-path">@runs/run-…/plan/splice-change.2.json:1</span>
+<span class="syntax-keyword">plan</span> incomplete step 2/6 open; 6 steps: 0 passed, 1 attested, 0 waived, 0 skipped <span class="syntax-path">@runs/run-…/plan/</span>
+<span class="syntax-comment"># note: spliced review under change#2/implement as change#2/implement/review#1</span>
+<span class="syntax-comment">…</span></code></pre></li><li><p>Running the line again adds nothing.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan use review
+<span class="syntax-comment">…</span>
+<span class="syntax-comment"># note: review is already spliced under change#2/implement at this digest; nothing written (--again adds another)</span>
+<span class="syntax-comment">…</span></code></pre></li><li><p>The agent walks the new steps like any other: read the diff, then state what it found.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan advance
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">step</span> change#2/implement/review#1/read-diff <span class="syntax-ok">[done]</span> no gates <span class="syntax-path">@runs/run-…/plan/done-change.2</span>~implement~review.1~read-diff.json:1
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">step</span> change#2/implement/review#1/findings <span class="syntax-badge">[current]</span> owes: findings <span class="syntax-warn">[open]</span> <span class="syntax-path">@runs/run-…/plan/splice-change.2</span>~implement~review.1.json:1
+<span class="syntax-function">  next:</span> writfold kb gate attest findings --statement TEXT --by WHO
+<span class="syntax-comment">…</span>
+<span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb gate attest findings <span class="syntax-flag">--by</span> agent <span class="syntax-operator">\</span>
+    <span class="syntax-flag">--statement</span> <span class="syntax-string">"Read the diff: one constant changes; the test covers a partial last batch. No findings."</span>
+<span class="syntax-keyword">gate</span> findings <span class="syntax-badge">[attested]</span> attested: statements only, no command, for harbor <span class="syntax-path">@.writfold/gates/findings.toml:1</span> <span class="syntax-stale">!attested</span>
+<span class="syntax-comment">…</span>
+<span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan advance
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">step</span> change#2/implement/review#1/findings <span class="syntax-ok">[done]</span> findings <span class="syntax-badge">[attested]</span> <span class="syntax-path">@runs/run-…/plan/done-change.2</span>~implement~review.1~findings.json:1
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">step</span> change#2/implement <span class="syntax-badge">[current]</span> owes: unit <span class="syntax-warn">[stale]</span> <span class="syntax-path">@runs/run-…/plan/splice-change.2.json:1</span>
+<span class="syntax-function">  next:</span> writfold kb gate run unit
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">plan</span> incomplete step 4/6 open; 6 steps: 1 passed, 2 attested, 0 waived, 0 skipped <span class="syntax-path">@runs/run-…/plan/</span>
+<span class="syntax-comment">…</span></code></pre></li></ol>
+      <nav class="strip" aria-label="The run so far"><p><span class="chip chip-parts">From real output</span> The run <a href="/how.html#run">Batch ledger writes</a> at the end of this page <span class="strip-word">plan incomplete</span></p><ol><li class="done"><a href="/how/policy.html">research</a> <small>done</small></li><li class="done sub">read-diff <small>done</small></li><li class="done sub">findings <small>done</small></li><li class="current"><a href="/how/guards.html">implement</a> <small>current</small></li><li class="later"><a href="/how/delivery.html">commit</a> <small>later</small></li><li class="later"><a href="/how/ladder.html">tidy-up</a> <small>later</small></li></ol></nav>
       <p class="guide-link"><span aria-hidden="true">→</span> Writing a skill: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/skills.md">the skills guide</a></p>
     </section>
 

@@ -1,0 +1,13 @@
+$ writfold kb plan set change
+step research#1/research [current] owes: research [open] @runs/run-…/plan/splice-research.1.json:1 !locked
+  next: writfold kb gate attest research --statement TEXT --by WHO
+step change#2/implement [later] gates: unit @runs/run-…/plan/splice-change.2.json:1
+step change#2/commit [later] gates: deliver:commit-message @runs/run-…/plan/splice-change.2.json:1
+step change#2/tidy-up [later] no gates @runs/run-…/plan/splice-change.2.json:1
+plan incomplete step 1/4 open; 4 steps: 0 passed @runs/run-…/plan/
+…
+$ writfold kb plan advance
+step research#1/research [current] owes: research [open] @runs/run-…/plan/splice-research.1.json:1
+  next: writfold kb gate attest research --statement TEXT --by WHO
+# note: not advanced: research#1/research owes research [open] (first owed: research); nothing written
+…

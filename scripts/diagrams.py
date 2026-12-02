@@ -27,46 +27,44 @@ def _svg(name, cls, w, h, label, body):
             f'{_defs(marker)}{body.replace("MARKER", marker)}</svg>')
 
 
-SESSIONS_LABEL = ("Two agent sessions on one machine, in two repositories, each reading its own current run "
-                  "from the knowledge base clone's local pointers: its session's pointer first, then its work "
-                  "tree's, then the clone's shared one.")
+SESSIONS_LABEL = ("Two agent sessions in one clone of harbor, each reading its own current run from the "
+                  "clone's local pointers: its session's pointer first, then its work tree's, then the clone's "
+                  "shared one. Drawn from the demo's pointers.")
 
 
 def sessions():
     wide = "".join([
-        _box(16, 30, 214, 74, "Session A", [("in ~/src/api", None)]),
-        _box(16, 176, 214, 74, "Session B", [("in ~/src/web", None)]),
-        _box(296, 16, 300, 248, "KB clone: local pointers", [
-            ("1  session A      → run-1", "fd-cmd"),
-            ("2  tree ~/src/api → run-1", "fd-cmd"),
+        _box(16, 30, 214, 74, "Session A", [("in ~/src/harbor", None)]),
+        _box(16, 176, 214, 74, "Session B", [("in ~/src/harbor", None)]),
+        _box(296, 16, 300, 248, "The clone&#8217;s local pointers", [
+            ("1  session A → ledger run", "fd-cmd"),
+            ("1  session B → signing-key run", "fd-cmd"),
             ("", None),
-            ("1  session B      → run-2", "fd-cmd"),
-            ("2  tree ~/src/web → run-2", "fd-cmd"),
+            ("2  work tree   (not set)", "fd-cmd"),
+            ("3  shared    → ledger run", "fd-cmd"),
             ("", None),
-            ("3  shared         → run-2", "fd-cmd"),
-            ("last made current; read only", "fd-note"),
-            ("when 1 and 2 are not set", "fd-note"),
+            ("the most specific pointer", "fd-note"),
+            ("that is set decides", "fd-note"),
         ], cls="fd-kb"),
-        _box(660, 30, 204, 74, "run-1", [("gates A owes", None)]),
-        _box(660, 176, 204, 74, "run-2", [("gates B owes", None)]),
+        _box(660, 30, 204, 74, "Batch ledger writes", [("its gates are met", None)]),
+        _box(660, 176, 204, 74, "Rotate the signing key", [("no plan: owes every gate", None)]),
         _arrow(230, 67, 294, 60, read=True), _arrow(598, 60, 658, 67, read=True),
-        _arrow(230, 213, 294, 135, read=True), _arrow(598, 135, 658, 213, read=True),
-        '<text class="fd-read" x="16" y="292">A&#8217;s git commit is judged against run-1, whatever B starts.</text>',
+        _arrow(230, 213, 294, 85, read=True), _arrow(598, 85, 658, 213, read=True),
+        '<text class="fd-read" x="16" y="292">A&#8217;s git commit is judged against its own run, whatever B starts.</text>',
     ])
     tall = "".join([
-        _box(10, 10, 190, 64, "Session A", [("in ~/src/api", None)]),
-        _box(220, 10, 190, 64, "Session B", [("in ~/src/web", None)]),
-        _box(10, 104, 400, 196, "KB clone: local pointers", [], cls="fd-kb"),
-        '<text class="fd-cmd" x="24" y="150">1 session A → run-1</text>',
-        '<text class="fd-cmd" x="24" y="169">2 ~/src/api → run-1</text>',
-        '<text class="fd-cmd" x="224" y="150">1 session B → run-2</text>',
-        '<text class="fd-cmd" x="224" y="169">2 ~/src/web → run-2</text>',
-        '<text class="fd-cmd" x="24" y="196">3 shared → run-2</text>',
-        '<text class="fd-note" x="24" y="230">The most specific pointer that is set</text>',
-        '<text class="fd-note" x="24" y="249">decides, even when its run is closed.</text>',
-        '<text class="fd-read" x="24" y="272">Proved in Lean.</text>',
-        _box(10, 330, 190, 64, "run-1", [("gates A owes", None)]),
-        _box(220, 330, 190, 64, "run-2", [("gates B owes", None)]),
+        _box(10, 10, 190, 64, "Session A", [("in ~/src/harbor", None)]),
+        _box(220, 10, 190, 64, "Session B", [("in ~/src/harbor", None)]),
+        _box(10, 104, 400, 196, "The clone&#8217;s local pointers", [], cls="fd-kb"),
+        '<text class="fd-cmd" x="24" y="150">1 session A → ledger run</text>',
+        '<text class="fd-cmd" x="24" y="169">1 session B → signing-key run</text>',
+        '<text class="fd-cmd" x="24" y="188">2 work tree (not set)</text>',
+        '<text class="fd-cmd" x="24" y="207">3 shared → ledger run</text>',
+        '<text class="fd-note" x="24" y="238">The most specific pointer that is set</text>',
+        '<text class="fd-note" x="24" y="257">decides, even when its run is closed.</text>',
+        '<text class="fd-read" x="24" y="282">Proved in Lean.</text>',
+        _box(10, 330, 190, 64, "Ledger run", [("gates met", None)]),
+        _box(220, 330, 190, 64, "Signing-key run", [("owes every gate", None)]),
         _arrow(105, 76, 105, 102, read=True), _arrow(315, 76, 315, 102, read=True),
         _arrow(105, 302, 105, 328, read=True), _arrow(315, 302, 315, 328, read=True),
     ])
@@ -161,32 +159,36 @@ RUNGRAPH_LABEL = ("A run's plan is a set of files that are only ever added: a sn
 
 
 def rungraph():
-    files = [("templates/85ed9e40….toml", None), ("templates/8678165d….toml", None),
-             ("splice-change.1.json", None), ("done-change.1~research.json", None),
-             ("splice-change.1~implement~review.1.json", None),
-             ("done-change.1~implement~review.1~read.json", None)]
-    steps = [(0, "✓ research", "done: backfilled attested"),
-             (1, "✓ review#1/read", "done: spliced by a skill"),
-             (1, "▶ review#1/sign-off", "current: owes review"),
-             (0, "  implement", "later: its children first"), (0, "  reflect", "later")]
-    wide = [_box(16, 20, 340, 236, "runs/&lt;run&gt;/plan/", [], cls="fd-box"),
+    # harbor's run when the review skill has spliced its steps (How it works, Skills).
+    files = [("templates/22577146….toml", None), ("templates/a8978c34….toml", None),
+             ("templates/b574b9c7….toml", None), ("splice-research.1.json", None),
+             ("done-research.1~research.json", None), ("splice-change.2.json", None),
+             ("splice-change.2~implement~review.1.json", None),
+             ("done-change.2~implement~review.1~read-diff.json", None),
+             ("done-change.2~implement~review.1~findings.json", None)]
+    steps = [(0, "✓ research", "done: attested"),
+             (0, "▶ implement", "current: owes unit"),
+             (1, "✓ review#1/read-diff", "done: spliced by a skill"),
+             (1, "✓ review#1/findings", "done: attested"),
+             (0, "  commit", "later: owes the draft"), (0, "  tidy-up", "later")]
+    wide = [_box(16, 20, 380, 270, "runs/&lt;run&gt;/plan/", [], cls="fd-box"),
             '<text class="fd-lane" x="30" y="66">ADDED, NEVER EDITED</text>']
-    wide += [f'<text class="fd-cmd" x="30" y="{90 + n * 26}">{f}</text>' for n, (f, _) in enumerate(files)]
-    wide += [_box(430, 20, 434, 236, "The plan, as every read derives it", [], cls="fd-kb")]
+    wide += [f'<text class="fd-cmd" x="30" y="{90 + n * 23}">{f}</text>' for n, (f, _) in enumerate(files)]
+    wide += [_box(450, 20, 414, 270, "The plan, as every read derives it", [], cls="fd-kb")]
     for n, (ind, s, note) in enumerate(steps):
-        wide += [f'<text class="fd-cmd" x="{446 + ind * 22}" y="{70 + n * 34}">{s}</text>',
-                 f'<text class="fd-note" x="642" y="{70 + n * 34}">{note}</text>']
-    wide += [_arrow(358, 138, 428, 138, read=True),
-             '<text class="fd-read" x="372" y="128">fold</text>',
-             '<text class="fd-read" x="16" y="290">Same files, same plan, on any machine and in any listing order. '
+        wide += [f'<text class="fd-cmd" x="{466 + ind * 22}" y="{72 + n * 38}">{s}</text>',
+                 f'<text class="fd-note" x="668" y="{72 + n * 38}">{note}</text>']
+    wide += [_arrow(398, 155, 448, 155, read=True),
+             '<text class="fd-read" x="404" y="145">fold</text>',
+             '<text class="fd-read" x="16" y="322">Same files, same plan, on any machine and in any listing order. '
              'Proved in Lean; the protocol model-checked in TLA+.</text>']
-    tall = [_box(10, 10, 400, 190, "runs/&lt;run&gt;/plan/", [], cls="fd-box")]
-    tall += [f'<text class="fd-cmd" x="24" y="{58 + n * 24}">{f}</text>' for n, (f, _) in enumerate(files)]
-    tall += [_arrow(210, 202, 210, 226, read=True), '<text class="fd-read" x="222" y="218">fold</text>',
-             _box(10, 228, 400, 200, "The plan, derived on every read", [], cls="fd-kb")]
+    tall = [_box(10, 10, 400, 262, "runs/&lt;run&gt;/plan/", [], cls="fd-box")]
+    tall += [f'<text class="fd-cmd" x="24" y="{58 + n * 24}">{f.replace("done-change.2~implement~", "done-…~")}</text>' for n, (f, _) in enumerate(files)]
+    tall += [_arrow(210, 274, 210, 298, read=True), '<text class="fd-read" x="222" y="290">fold</text>',
+             _box(10, 300, 400, 220, "The plan, derived on every read", [], cls="fd-kb")]
     for n, (ind, s, note) in enumerate(steps):
-        tall += [f'<text class="fd-cmd" x="{24 + ind * 22}" y="{274 + n * 30}">{s}</text>',
-                 f'<text class="fd-note" x="230" y="{274 + n * 30}">{note.split(":")[0]}</text>']
-    tall.append('<text class="fd-read" x="10" y="456">Same files, same plan. Proved in Lean.</text>')
-    return (_svg("rungraph", "fd-wide", 880, 304, RUNGRAPH_LABEL, "".join(wide))
-            + _svg("rungraph", "fd-tall", 420, 468, RUNGRAPH_LABEL, "".join(tall)))
+        tall += [f'<text class="fd-cmd" x="{24 + ind * 22}" y="{346 + n * 30}">{s}</text>',
+                 f'<text class="fd-note" x="250" y="{346 + n * 30}">{note.split(":")[0]}</text>']
+    tall.append('<text class="fd-read" x="10" y="548">Same files, same plan. Proved in Lean.</text>')
+    return (_svg("rungraph", "fd-wide", 880, 336, RUNGRAPH_LABEL, "".join(wide))
+            + _svg("rungraph", "fd-tall", 420, 560, RUNGRAPH_LABEL, "".join(tall)))

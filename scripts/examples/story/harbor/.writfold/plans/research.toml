@@ -1,0 +1,4 @@
+schema = "writfold-plan/1"
+name = "research"
+description = "read the research note before changing anything"
+steps = ["research: research"]

@@ -4,7 +4,3 @@ description = "A deployed process with an owner and an API"
 is_a = "workload"
 lifecycle = "service"
 required = ["locator"]
-
-[field.criticality]
-type = "string"
-enum = ["low", "medium", "high"]

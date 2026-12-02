@@ -1,0 +1,8 @@
+step research#1/research [current] owes: research [open] @runs/run-20261202T191358Z-ec9f45/plan/splice-research.1.json:1 !locked
+  next: writfold kb gate attest research --statement TEXT --by WHO
+step change#2/implement [later] gates: unit @runs/run-20261202T191358Z-ec9f45/plan/splice-change.2.json:1
+step change#2/commit [later] gates: deliver:commit-message @runs/run-20261202T191358Z-ec9f45/plan/splice-change.2.json:1
+step change#2/tidy-up [later] no gates @runs/run-20261202T191358Z-ec9f45/plan/splice-change.2.json:1
+plan incomplete step 1/4 open; 4 steps: 0 passed @runs/run-20261202T191358Z-ec9f45/plan/
+# note: plan research @a8978c34409a from .writfold/plans/research.toml, change @22577146fb41 from .writfold/plans/change.toml; steps are derived from runs/run-20261202T191358Z-ec9f45/plan/ on every read, never stored
+# coverage=complete records=13/13 shown=5 omitted=0 steps=4 done=0 skipped=0 stale=0 moved=0 invalid=0 repinned=0 policy=same summary=incomplete kb=78ae350d70a9+dirty:7 index=fresh cursor=none q=7200c32dd3f5

@@ -41,15 +41,60 @@
       <main id="main" class="docs-main" tabindex="-1">
         <p class="doc-eyebrow">How it works / Continuity</p>
     <section id="resume" class="section doc-section" aria-labelledby="resume-title">
-      <div class="section-heading"><p class="eyebrow">A checkpoint</p><h1 class="page-title" id="resume-title">A checkpoint is a note for the next session</h1><p>Each run keeps its notes in one Markdown file. The next session reads the last ones instead of the whole history.</p></div>
-      <div class="pair"><div class="pair-files"><figure class="file"><figcaption>runs/&lt;run&gt;/checkpoint.md</figcaption><pre class="code-panel lang-md" tabindex="0" aria-label="The file runs/&lt;run&gt;/checkpoint.md"><code><span class="syntax-keyword">## 2026-11-15T23:47:31Z</span>
+      <div class="section-heading"><h1 class="page-title" id="resume-title">A checkpoint is a note for the next session</h1><p>Each run keeps its notes in one Markdown file. The next session, on any machine, reads the last ones instead of the whole history. This is the file as the run left it.</p></div>
+      
+      <div class="pair sits"><div class="pair-files"><figure class="file"><figcaption>runs/run-…/checkpoint.md</figcaption><pre class="code-panel lang-md" tabindex="0" aria-label="The file runs/run-…/checkpoint.md"><code><span class="syntax-keyword">## 2026-12-02T19:13:58Z</span>
 
-Plan: wrap opens in with_retry
+harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker.
 
-<span class="syntax-keyword">## 2026-11-15T23:50:05Z</span>
+<span class="syntax-keyword">## 2026-12-02T19:14:00Z</span>
 
-unit passes. Next: attest wording, then commit.</code></pre></figure></div><ol class="cmds"><li><p>Write a note into the current run.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb checkpoint <span class="syntax-flag">--note</span> <span class="syntax-operator">\</span>
-    <span class="syntax-string">"unit passes. Next: attest wording, then commit."</span></code></pre></li><li><p>See where the run stopped: its last notes, plan step and owed gates.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb resume</code></pre></li><li><p>See where the project stands. The plugin adds this at session start.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb brief</code></pre></li></ol></div>
+Replay timed at both batch sizes.
+
+<span class="syntax-keyword">## 2026-12-02T19:14:00Z</span>
+
+Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance.</code></pre></figure></div><figure class="where"><figcaption>Where this sits</figcaption><ul class="tree"><li class="dir"><code>harbor/</code><ul><li class="dir"><code>inventory/</code> <span class="chip">written by Writfold</span><ul><li class="dir"><code>assets/</code><ul><li><a href="/how/ladder.html"><code>harbor-worker.json</code></a> <span>asset: the ledger worker</span></li></ul></li><li><a href="/how/ladder.html"><code>relationships/</code></a> <span>one file per link between assets</span></li></ul></li><li class="dir"><code>runs/run-…/</code> <span class="chip">written by Writfold</span><ul><li class="here"><code>checkpoint.md</code> <span class="visually-hidden">(this page)</span> <span>the run&rsquo;s notes</span></li><li><a href="/how/gates.html"><code>gates/</code></a> <span>receipts</span></li><li><a href="/how/plans.html"><code>plan/</code></a> <span>the steps and what closed each</span></li><li><a href="/how/stores.html"><code>artifacts/</code></a> <span>pointers into the store</span></li></ul></li><li class="rest"><a href="/how.html#repository">… the whole repository</a></li></ul></li></ul></figure></div>
+      <h3 class="subhead" id="resume-run">In the run</h3>
+      <ol class="cmds wrap steps-run"><li><p>Write a note into the run, then commit and push the run&rsquo;s files with everything else.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb checkpoint <span class="syntax-operator">\</span>
+    <span class="syntax-flag">--note</span> <span class="syntax-string">"Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance."</span>
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">checkpoint</span> 2026-12-02T19:14:00Z entry 3 of 3 <span class="syntax-path">@runs/run-…/checkpoint.md:10</span>
+<span class="syntax-function">  note:</span> Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance. <span class="syntax-path">@runs/run-…/checkpoint.md:12</span>
+<span class="syntax-comment">…</span>
+<span class="syntax-prompt">$ </span><span class="syntax-function">git</span> add <span class="syntax-flag">-A</span> <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-function">git</span> commit <span class="syntax-flag">-qm</span> <span class="syntax-string">"batch writes: the run so far"</span> <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-function">git</span> push <span class="syntax-flag">-q</span></code></pre></li><li><p>Days later, on another machine: clone, and see what is open.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">git</span> clone <span class="syntax-flag">-q</span> …/harbor.git <span class="syntax-operator">&amp;&amp;</span> cd harbor
+<span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb runs <span class="syntax-flag">--open</span>
+<span class="syntax-keyword">run</span> run-… <span class="syntax-warn">[open]</span> Rotate the signing key <span class="syntax-path">@runs/run-…/manifest.json:8</span>
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">run</span> run-… <span class="syntax-warn">[open]</span> Batch ledger writes <span class="syntax-path">@runs/run-…/manifest.json:8</span>
+<span class="syntax-comment">…</span>
+<span class="syntax-function">  checkpoint:</span> 2026-12-02T19:14:00Z Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance. <span class="syntax-path">@runs/run-…/checkpoint.md:10</span>
+<span class="syntax-comment">…</span></code></pre></li><li><p>Resume the run. It says where the plan stands, why it waited, and what the last note asked for. The store is not cloned here, so its pointer reads <code>unverifiable</code>, never fresh.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb resume run-… <span class="syntax-flag">--here</span>
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">plan</span> change#2/tidy-up <span class="syntax-badge">[current]</span> step 6/6 no gates <span class="syntax-path">@runs/run-…/plan/splice-change.2.json:1</span>
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">gate</span> unit <span class="syntax-ok">[satisfied]</span> mechanical pass exit=0 at harbor@78ae350d70a9+dirty:1 scope=73d4165dd7f1 paths=3 <span class="syntax-path">@runs/run-…/gates/unit-….json:1</span>
+<span class="syntax-keyword">gate</span> decommission <span class="syntax-badge">[fail]</span> mechanical fail exit=2 record=harbor-worker@cba58636f944 <span class="syntax-path">@runs/run-…/gates/decommission-….json:1</span>
+<span class="syntax-comment">…</span>
+artifact scratch@05fbf18dba2b:replay/timing.txt <span class="syntax-warn">[unverifiable]</span> <span class="syntax-string">⟦cite …⟧</span> <span class="syntax-path">@runs/run-…/artifacts/….json</span> <span class="syntax-stale">!store-not-local:</span> declared in .writfold/stores/scratch.toml; clone git@example.org:harbor/scratch.git and map it
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">checkpoint</span> 2026-12-02T19:14:00Z entry 3 of 3 <span class="syntax-path">@runs/run-…/checkpoint.md:10</span>
+<span class="syntax-function">  note:</span> Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance. <span class="syntax-path">@runs/run-…/checkpoint.md:12</span>
+<span class="syntax-comment">…</span></code></pre></li><li><p>The rollout is done. Drop the old link, record the new one, and the gate passes for the worker.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">git</span> rm <span class="syntax-flag">-q</span> inventory/relationships/depends-on__harbor-api__harbor-worker.json
+<span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb record link depends-on harbor-api harbor-db
+<span class="syntax-keyword">relationship</span> rel:depends-on__harbor-api__harbor-db <span class="syntax-badge">[explicit]</span> harbor-api depends-on harbor-db <span class="syntax-path">@inventory/relationships/depends-on__harbor-api__harbor-db.json:4</span>
+<span class="syntax-comment">…</span>
+<span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb gate run decommission <span class="syntax-flag">--record</span> harbor-worker
+<span class="syntax-keyword">gate</span> decommission <span class="syntax-badge">[pass]</span> mechanical pass exit=0 record=harbor-worker@cba58636f944 <span class="syntax-path">@runs/run-…/gates/decommission-….json:1</span>
+<span class="syntax-comment">…</span></code></pre></li><li><p>So the worker retires, the last step closes, and the plan says how it finished: two of its steps were closed on a statement.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb status harbor-worker <span class="syntax-flag">--set</span> retired
+<span class="syntax-keyword">asset</span> harbor-worker <span class="syntax-badge">[retired]</span> Harbor ledger worker <span class="syntax-path">@inventory/assets/harbor-worker.json:6</span>
+<span class="syntax-comment">…</span>
+<span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan advance
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">step</span> change#2/tidy-up <span class="syntax-ok">[done]</span> no gates <span class="syntax-path">@runs/run-…/plan/done-change.2</span>~tidy-up.json:1
+<span class="syntax-comment">…</span>
+<span class="syntax-keyword">plan</span> complete-with-exceptions 6 steps: 4 passed, 2 attested, 0 waived, 0 skipped; policy=same <span class="syntax-path">@runs/run-…/plan/</span>
+<span class="syntax-comment">…</span></code></pre></li></ol>
+      <nav class="strip" aria-label="The run so far"><p><span class="chip chip-parts">From real output</span> The run <a href="/how.html#run">Batch ledger writes</a> at the end of this page <span class="strip-word">plan complete-with-exceptions</span></p><ol><li class="done"><a href="/how/policy.html">research</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">read-diff</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">findings</a> <small>done</small></li><li class="done"><a href="/how/guards.html">implement</a> <small>done</small></li><li class="done"><a href="/how/delivery.html">commit</a> <small>done</small></li><li class="done"><a href="/how/ladder.html">tidy-up</a> <small>done</small></li></ol></nav>
       <p class="guide-link"><span aria-hidden="true">→</span> Every record and where it lives: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/kb-layout.md">the knowledge base layout</a></p>
     </section>
 
