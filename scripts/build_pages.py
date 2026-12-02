@@ -17,7 +17,7 @@ from term_glyphs import uncovered
 import diagrams
 
 SITE = Path(__file__).resolve().parent.parent
-VERSION = "v0.6.0-dev.52"
+VERSION = "v0.6.0-dev.53"
 RELEASED = "2 December 2026"
 RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
@@ -863,6 +863,7 @@ ROAD = "".join([
     step("The knowledge base in ontology terms", "Queries by kind, field, state and relation, paths between records, what a record may do next, and citations of vocabulary entries.", "Done"),
     step("Gates stated as queries, and lifecycle invariants", "A gate that passes only when a query finds none (or some), about the record it is run for; rules a team declares on a lifecycle, checked with the path that breaks them.", "Done"),
     step("Premise pins", "A plan step names the knowledge base records it relies on; a done step whose premise changed reads stale, naming the record. Proved in Lean.", "Done"),
+    step("A standard reading of the vocabulary", "<code>kb export</code> writes the kinds, fields and relations as RDFS and SHACL Core, with a list of what they cannot carry.", "Planned"),
     step("Premises on gates", "A gate names the records it relies on, recorded in its receipt.", "Planned"),
     step("Pages past the work limit", "Resumable pages over a large graph answer.", "Planned"),
     step("Lessons in the handover", "An accepted lesson, scoped to a project, shown to a fresh session with its source and freshness.", "Planned"),
@@ -888,7 +889,8 @@ IN_PROGRESS = (f'''    <section id="in-progress" class="section" aria-labelledby
 def rel(version):
     return f'Preview <a href="{RELEASES}tag/{version}">{version}</a>'
 LOG = "".join(f"<li><time>{d}</time><p>{t}</p></li>" for d, t in [
-    ("2 Dec 2026", f'{rel(VERSION)}: premise pins, where the run graph meets the knowledge base. A plan step can name the records it relies on (<code>premise=&lt;ID&gt;</code>); <code>plan advance</code> records their exact revisions, and a done step whose premise later changed or vanished reads <code>!stale</code>, naming the record, while staying done. A step with no premise reads as before. Proved in Lean.'),
+    ("2 Dec 2026", f'{rel(VERSION)}: two fixes and a decision. In a repository that is its own knowledge base, <code>brief</code> at the root now answers for the whole knowledge base instead of refusing; which project a brief is for is proved in Lean. <code>stale</code> now checks the evidence a run cites in an attached store, at the commit it names. And the vocabulary stays Writfold&rsquo;s own TOML: measured against SHACL on 31 cases, the two agree on complete input and differ where Writfold says <em>unknown</em>, so a standard export is planned rather than a standard source.'),
+    ("2 Dec 2026", f'{rel("v0.6.0-dev.52")}: premise pins, where the run graph meets the knowledge base. A plan step can name the records it relies on (<code>premise=&lt;ID&gt;</code>); <code>plan advance</code> records their exact revisions, and a done step whose premise later changed or vanished reads <code>!stale</code>, naming the record, while staying done. A step with no premise reads as before. Proved in Lean.'),
     ("2 Dec 2026", f'{rel("v0.6.0-dev.51")}: two fixes. <code>kb vocab --json</code> lists a lifecycle&rsquo;s invariants, and two index rebuilds in one process no longer share a temporary file, which could end a write with a bare &ldquo;No such file&rdquo; error or publish an empty index.'),
     ("2 Dec 2026", f'{rel("v0.6.0-dev.50")}: guardrails over the vocabulary. A query can be a gate: <code>find --where &hellip; --expect none</code> passes only after a whole scan finds nothing, and <code>@record</code> points it at the record the gate is run for. A lifecycle can declare invariants (<code>never "retired -> active"</code>, every state reaches a final one, every path passes through a state), checked over its table and reported with the path that breaks them. <code>kb lint</code> checks that the gates a lifecycle names exist and see their record. A model of the gated write, checked with TLA+, found a narrow window where receipts were judged against a second read of the record; that is fixed. A guide walks one domain through the whole journey.'),
     ("2 Dec 2026", f'{rel("v0.6.0-dev.49")}: the knowledge base answers in the vocabulary&rsquo;s words. <code>find --where</code> lists the assets of a kind or below it, in a state, with a field value or a link, and says <code>none</code> only after reading every record; <code>delta --where</code> narrows what changed since a revision the same way. <code>kb path</code> prints a path of links between two records only when each hop checks out, <code>context</code> and <code>impact --rel</code> follow chosen relations, and <code>kb vocab next</code> lists the lifecycle steps a record may take now, with the gates each needs and the command to run.'),
