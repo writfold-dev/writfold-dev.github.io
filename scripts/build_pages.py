@@ -16,7 +16,7 @@ from term_glyphs import uncovered
 import diagrams
 
 SITE = Path(__file__).resolve().parent.parent
-VERSION = "v0.6.0-dev.48"
+VERSION = "v0.6.0-dev.49"
 RELEASED = "2 December 2026"
 RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
@@ -488,7 +488,8 @@ ROAD = "".join([
     step("Subkinds, typed fields and namespaces", "<code>is_a</code>, <code>[field.&lt;key&gt;]</code> with types, bounds and allowed values, and namespaces by subdirectory, with vocabulary mistakes reported at the line where they were made.", "Done"),
     step("Counted relations", "Exactly one owner per service, at most one, or at least one: flagged on reads and refused at <code>record link</code>.", "Done"),
     step("Gated lifecycle steps", "Retiring a service only with a current gate receipt for that service: <code>[needs]</code> on a lifecycle and <code>gate run --record</code>.", "Done"),
-    step("The knowledge base in ontology terms", "Queries by kind, field, state and relation, paths between records, what a record may do next, citations of vocabulary entries, and gates stated as queries.", "Planned"),
+    step("The knowledge base in ontology terms", "Queries by kind, field, state and relation, paths between records, what a record may do next, and citations of vocabulary entries.", "Done"),
+    step("Gates stated as queries", "A gate that passes only when a query finds none (or some), about the record it is run for.", "Planned"),
     step("Pages past the work limit", "Resumable pages over a large graph answer.", "Planned"),
     step("Lessons in the handover", "An accepted lesson, scoped to a project, shown to a fresh session with its source and freshness.", "Planned"),
     step("Revising a plan mid-run", "Replace the rest of a run&rsquo;s route without dropping a required step or gate.", "Planned"),
@@ -513,7 +514,8 @@ IN_PROGRESS = (f'''    <section id="in-progress" class="section" aria-labelledby
 def rel(version):
     return f'Preview <a href="{RELEASES}tag/{version}">{version}</a>'
 LOG = "".join(f"<li><time>{d}</time><p>{t}</p></li>" for d, t in [
-    ("2 Dec 2026", f'{rel(VERSION)}: citing the vocabulary. A note or record can cite a kind, relation, lifecycle, field, state or edge with <code>cite make --kind vocab</code>; <code>stale</code> says whether the declaration is unchanged, changed, renamed or gone, and says it cannot tell when the vocabulary was not read whole. <code>kb lint --records</code> reports a reference to a name that does not exist at the line where it is written, with a suggestion, and <code>uses</code> and <code>context</code> show what cites a declaration. Indexes rebuild once after this update.'),
+    ("2 Dec 2026", f'{rel(VERSION)}: the knowledge base answers in the vocabulary&rsquo;s words. <code>find --where</code> lists the assets of a kind or below it, in a state, with a field value or a link, and says <code>none</code> only after reading every record; <code>delta --where</code> narrows what changed since a revision the same way. <code>kb path</code> prints a path of links between two records only when each hop checks out, <code>context</code> and <code>impact --rel</code> follow chosen relations, and <code>kb vocab next</code> lists the lifecycle steps a record may take now, with the gates each needs and the command to run.'),
+    ("2 Dec 2026", f'{rel("v0.6.0-dev.48")}: citing the vocabulary. A note or record can cite a kind, relation, lifecycle, field, state or edge with <code>cite make --kind vocab</code>; <code>stale</code> says whether the declaration is unchanged, changed, renamed or gone, and says it cannot tell when the vocabulary was not read whole. <code>kb lint --records</code> reports a reference to a name that does not exist at the line where it is written, with a suggestion, and <code>uses</code> and <code>context</code> show what cites a declaration. Indexes rebuild once after this update.'),
     ("2 Dec 2026", f'{rel("v0.6.0-dev.47")}: the vocabulary as one model. <code>kb vocab --json</code> prints the whole vocabulary in a normal form: each kind with its ancestors and where each requirement came from, each relation, each lifecycle edge with what it needs. The checks Writfold runs over vocabulary files agree with the Lean model on 28 shared cases, held by the quality gate, and the grammar reference page is held to the reader by a golden corpus. A new guide page walks one domain from taxonomy to guardrails.'),
     ("2 Dec 2026", f'{rel("v0.6.0-dev.46")}: lifecycle steps that need a gate. A lifecycle can say a step needs a gate, such as <code>"deprecated -> retired" = ["gate:decommission"]</code>; <code>status --set</code> along it needs a current receipt of that gate about that record, in its present bytes, and names the command to run when there is none. <code>gate run NAME --record ID</code> takes such a receipt. A step taken by hand across a gated edge is flagged by <code>vocab check --since</code>. The whole vocabulary also gains one model in Lean: when a vocabulary is well formed, a checker proved sound and complete against it, and what it means for a record to fit.'),
     ("2 Dec 2026", f'{rel("v0.6.0-dev.45")}: counted relations. A relation can say how many each record of its kind takes: <code>each_from = "one"</code>, <code>"some"</code> or <code>"at-most-one"</code>. <code>vocab check</code> and <code>context</code> flag a service with no owner or with two; <code>record link</code> refuses the second owner. A count over relationship files that could not all be read is unknown, never a pass, and two different ends are a misfit either way, proved in Lean.'),
