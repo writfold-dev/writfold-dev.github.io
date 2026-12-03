@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>Writfold — Git-native project continuity for coding agents</title>
-  <meta name="description" content="Writfold keeps a coding agent's memory, plans, checks and reflections as plain files in Git, so a fresh session can pick the work up, see what is owed and recheck it. Preview: v0.6.0-dev.62.">
+  <meta name="description" content="Writfold keeps a coding agent's memory, plans, checks and reflections as plain files in Git, so a fresh session can pick the work up, see what is owed and recheck it. Preview: v0.6.0-dev.63.">
   <link rel="canonical" href="https://writfold.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Writfold">
   <meta property="og:title" content="Writfold — Git-native project continuity for coding agents">
-  <meta property="og:description" content="Writfold keeps a coding agent's memory, plans, checks and reflections as plain files in Git, so a fresh session can pick the work up, see what is owed and recheck it. Preview: v0.6.0-dev.62.">
+  <meta property="og:description" content="Writfold keeps a coding agent's memory, plans, checks and reflections as plain files in Git, so a fresh session can pick the work up, see what is owed and recheck it. Preview: v0.6.0-dev.63.">
   <meta property="og:url" content="https://writfold.dev/">
   <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.62.">
+  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.63.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
@@ -29,7 +29,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header wrap">
     <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/" aria-current="page">Overview</a><a href="/how.html">How it works</a><a href="/status.html">Status</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
+    <nav aria-label="Main navigation"><a href="/" aria-current="page">Overview</a><a href="/how.html">How it works</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
     <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
   </header>
   <main id="main" class="wrap" tabindex="-1">
@@ -40,13 +40,13 @@
       <div class="two-up cols-3">
         <div class="capability"><h2>Remember</h2><p>A new session reads a short brief and the run&rsquo;s last checkpoint, not the whole project, and asks why something was decided. Every answer names its source and says when that source has moved. Commit and push the run&rsquo;s files, and it resumes on any machine.</p></div>
         <div class="capability"><h2>Verify</h2><p>Not the model: the process around it. Each check leaves a receipt tied to the exact bytes it checked, and what is done, owed or stale is computed from files in Git, the same on every machine. A receiver can re-judge the required gates itself with <code>handoff check</code>.</p></div>
-        <div class="capability"><h2>Improve</h2><p>A run can end with a recorded reflection and up to three cited proposals for you to accept or drop. That is feedback through records you review: no model is trained, and reuse of past lessons is <a href="/status.html#in-progress">in progress</a>, not claimed.</p></div>
+        <div class="capability"><h2>Improve</h2><p>A run can end with a recorded reflection and up to three cited proposals for you to accept or drop. That is feedback through records you review: no model is trained, and reuse of past lessons is <a href="https://github.com/writfold-dev/writfold/issues/108">planned</a>, not claimed.</p></div>
       </div>
       <div class="hero-install">
         <div class="copy-line"><code aria-label="Install command"><span class="syntax-prompt">$ </span>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" hidden>Copy</button></div>
         <p class="fine-print">Prints its plan first; asks before touching <code>~/.claude</code>. <a href="#try">What it does <span aria-hidden="true">→</span></a></p>
       </div>
-      <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.62">v0.6.0-dev.62</a>, 2 December 2026. Linux x86_64 or WSL2. <a href="/how.html">How it works</a> · <a href="/status.html">Status</a></span></p>
+      <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.63">v0.6.0-dev.63</a>, 2 December 2026. Linux x86_64 or WSL2. <a href="/how.html">How it works</a> · <a href="#preview">Status</a></span></p>
     </section>
 
     <section id="problems" class="section" aria-labelledby="problems-title">
@@ -59,7 +59,7 @@
 
     <section id="deterministic" class="section" aria-labelledby="deterministic-title">
       <div class="section-heading"><p class="eyebrow">Run determinism</p><h2 id="deterministic-title">A plan the agent walks, with checks that leave receipts</h2><p>What the agent writes is its own; what Writfold says about it is derived from the records, never from a model.</p><p>Each task is a run with a plan: a graph of steps, spliced from templates and from the skills the agent loads. Each step names its gates: checks you define, such as your tests. The run&rsquo;s files are only ever added, and every read folds them into the same plan, on any machine, in any order Git lists them. <code>writfold watch</code> shows the plan in your terminal.</p></div>
-      <figure class="example"><figcaption><span class="chip chip-today">Captured</span> <code>writfold watch</code> on a demo project.</figcaption><pre class="term-frame" style="--cols:136" tabindex="0" aria-label="writfold watch in its calm default frame: the runs, the plan map of the selected run, and the inspector for its next step"><code><span style="color:#ececea;background:#21201f"> </span><span style="color:#ececea;background:#21201f;font-weight:700">Add --plan to kb runs</span><span style="color:#ececea;background:#21201f">  </span><span style="color:#b5b3ad;background:#2b2a28"> open </span><span style="color:#ececea;background:#21201f"> </span><span style="color:#d77757;background:#2b2a28;font-weight:700"> current run </span><span style="color:#ececea;background:#21201f"> </span><span style="color:#b5b3ad;background:#2b2a28"> harbor </span><span style="color:#ececea;background:#21201f">                                                                        </span><span style="color:#8f8d88;background:#21201f">run 1 of 3</span>
+      <figure class="example"><figcaption><span class="chip chip-today">Captured</span> <code>writfold watch</code> on a demo project. Drawn in a subset of DejaVu Sans Mono (<a href="/assets/term-LICENSE.txt">licence</a>).</figcaption><pre class="term-frame" style="--cols:136" tabindex="0" aria-label="writfold watch in its calm default frame: the runs, the plan map of the selected run, and the inspector for its next step"><code><span style="color:#ececea;background:#21201f"> </span><span style="color:#ececea;background:#21201f;font-weight:700">Add --plan to kb runs</span><span style="color:#ececea;background:#21201f">  </span><span style="color:#b5b3ad;background:#2b2a28"> open </span><span style="color:#ececea;background:#21201f"> </span><span style="color:#d77757;background:#2b2a28;font-weight:700"> current run </span><span style="color:#ececea;background:#21201f"> </span><span style="color:#b5b3ad;background:#2b2a28"> harbor </span><span style="color:#ececea;background:#21201f">                                                                        </span><span style="color:#8f8d88;background:#21201f">run 1 of 3</span>
 <span style="color:#ececea;background:#21201f"> </span><span style="color:#191918;background:#d77757;font-weight:700"> 1 progress </span><span style="color:#ececea;background:#21201f">  </span><span style="color:#d77757;background:#21201f">2</span><span style="color:#b5b3ad;background:#21201f"> gates</span><span style="color:#ff6b80;background:#21201f;font-weight:700"> 4 not met</span><span style="color:#ececea;background:#21201f">   </span><span style="color:#d77757;background:#21201f">3</span><span style="color:#b5b3ad;background:#21201f"> timeline</span><span style="color:#ececea;background:#21201f">   </span><span style="color:#d77757;background:#21201f">4</span><span style="color:#b5b3ad;background:#21201f"> inbox 3 pending</span><span style="color:#ececea;background:#21201f">   </span><span style="color:#d77757;background:#21201f">5</span><span style="color:#b5b3ad;background:#21201f"> guards</span><span style="color:#ff6b80;background:#21201f;font-weight:700"> 1 would block</span><span style="color:#ececea;background:#21201f">   </span><span style="color:#d77757;background:#21201f">6</span><span style="color:#b5b3ad;background:#21201f"> stale</span><span style="color:#ececea;background:#21201f">   </span><span style="color:#d77757;background:#21201f">7</span><span style="color:#b5b3ad;background:#21201f"> brief</span><span style="color:#ececea;background:#21201f">   </span><span style="color:#d77757;background:#21201f">8</span><span style="color:#b5b3ad;background:#21201f"> resume</span><span style="color:#ececea;background:#21201f">          </span><span style="color:#d77757;background:#2b2a28;font-weight:700">m</span><span style="color:#8f8d88;background:#21201f"> kb</span>
 <span style="color:#4f4d4a;background:#191918">╭</span><span style="color:#ececea;background:#191918;font-weight:700"> runs (3) </span><span style="color:#4f4d4a;background:#191918">──────────╮</span><span style="color:#d77757;background:#191918">╭</span><span style="color:#d77757;background:#191918;font-weight:700"> plan </span><span style="color:#d77757;background:#191918">─────────────────────────────────────────────────╮</span><span style="color:#4f4d4a;background:#191918">╭</span><span style="color:#ececea;background:#191918;font-weight:700"> step 7 of 11 </span><span style="color:#4f4d4a;background:#191918">─────────────────────────────────────────╮</span>
 <span style="color:#4f4d4a;background:#191918">│</span><span style="color:#ececea;background:#45403a">&gt; </span><span style="color:#ececea;background:#45403a;font-weight:700">Add --plan to kb …</span><span style="color:#4f4d4a;background:#191918">│</span><span style="color:#d77757;background:#191918">│</span><span style="color:#ececea;background:#191918">step 7 of 11    5 done  1 skipped  </span><span style="color:#ff6b80;background:#191918;font-weight:700">1 out of date</span><span style="color:#ececea;background:#191918">       </span><span style="color:#d77757;background:#191918">│</span><span style="color:#4f4d4a;background:#191918">│</span><span style="color:#ececea;background:#191918;font-weight:700">check</span><span style="color:#ececea;background:#191918">   </span><span style="color:#d77757;background:#191918;font-weight:700">next up</span><span style="color:#ececea;background:#191918">                                        </span><span style="color:#4f4d4a;background:#191918">│</span>
@@ -156,7 +156,7 @@
       <div class="copy-line"><code aria-label="Dry-run command"><span class="syntax-prompt">$ </span>curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run" hidden>Copy</button></div>
       <p class="fine-print">Options: <code>--no-plugin</code>, <code>--plugin</code>, <code>--yes</code>, <code>--prefix DIR</code>, <code>--version V</code>.</p>
       <details class="manual"><summary>Prefer to do it by hand?</summary>
-        <pre class="code-panel lang-shell" tabindex="0" aria-label="Manual download and install commands"><code>base<span class="syntax-operator">=</span>https://github.com/writfold-dev/writfold/releases/download/v0.6.0-dev.62
+        <pre class="code-panel lang-shell" tabindex="0" aria-label="Manual download and install commands"><code>base<span class="syntax-operator">=</span>https://github.com/writfold-dev/writfold/releases/download/v0.6.0-dev.63
 <span class="syntax-function">curl</span> <span class="syntax-flag">-LO</span> <span class="syntax-string">"$base/writfold-x86_64-linux-musl"</span> <span class="syntax-flag">-LO</span> <span class="syntax-string">"$base/writfold-x86_64-linux-musl.sha256"</span>
 <span class="syntax-function">echo</span> <span class="syntax-string">"$(cut -d' ' -f1 writfold-x86_64-linux-musl.sha256)  writfold-x86_64-linux-musl"</span> <span class="syntax-operator">|</span> <span class="syntax-function">sha256sum</span> <span class="syntax-flag">-c</span>
 <span class="syntax-function">install</span> <span class="syntax-flag">-m</span> 755 writfold-x86_64-linux-musl ~/.local/bin/writfold
@@ -164,13 +164,23 @@
 <span class="syntax-function">claude</span> plugin install writfold@writfold</code></pre>
         <p class="fine-print">These are the same steps the installer performs.</p>
       </details>
-      <p class="boundary">Pre-release, for one person and their agents: formats and commands may still change. Setup is in the <a href="https://github.com/writfold-dev/writfold#readme">README</a>; see <a href="/status.html#today">what runs today</a> and <a href="/status.html#next">what is next</a>.</p>
+      <p class="boundary">Pre-release, for one person and their agents: formats and commands may still change. Setup is in the <a href="https://github.com/writfold-dev/writfold#readme">README</a>.</p>
+    </section>
+
+    <section id="preview" class="section" aria-labelledby="preview-title">
+      <div class="section-heading"><p class="eyebrow">Status</p><h2 id="preview-title">Preview v0.6.0-dev.63</h2><p>Released 2 December 2026, for Linux x86_64 or WSL2. A pre-release: formats and commands may still change.</p></div>
+      <ul class="steps">
+        <li><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/changes.md">Release notes</a>: what changed in each release</li>
+        <li><a href="https://github.com/writfold-dev/writfold/releases/">Releases</a>: every binary and its checksum</li>
+        <li><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">What is built</a>: the status of each guide</li>
+        <li><a href="https://github.com/writfold-dev/writfold/milestones">What is planned</a>: the milestones on GitHub</li>
+      </ul>
     </section>
   </main>
   <footer class="site-footer wrap">
     <div class="footer-line">
       <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/how.html">How it works</a><a href="/status.html">Status</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <a href="/how.html">How it works</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Pre-release</span>
     </div>
     <p class="footer-note">No accounts, no analytics.</p>

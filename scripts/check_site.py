@@ -3,6 +3,7 @@
 
     check_site.py --report     print the table and write budget-report.json
     check_site.py --baseline   the same, written to budget-baseline.json
+    check_site.py --check      refuse (exit 1) on any problem listed below the table
 
 Reads the allowlist (FILES in scripts/package.py) and the limits in budgets.json.
 Standard library only; fetches nothing; two runs on the same tree give the same bytes.
@@ -38,10 +39,19 @@ class Page(HTMLParser):
         self.main = self.skip = 0
         self.words = 0
         self.loads = []          # (kind, href)
+        self.links = []          # every href and src
+        self.ids = []
         self.refresh = None
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if a.get("id"):
+            self.ids.append(a["id"])
+        self.links += [a[k] for k in ("href", "src") if a.get(k)]
+        if a.get("srcset"):
+            self.links.append(a["srcset"].split()[0])
+        if tag == "meta" and a.get("property") == "og:image":
+            self.links.append(a.get("content") or "")
         if tag == "main":
             self.main += 1
         if tag in self.SKIP:
@@ -187,6 +197,68 @@ def measure():
             "files": files, "sources": {k: {"group": g, "raw": b} for k, (g, b) in src.items()}}
 
 
+SITE_ORIGIN = "https://writfold.dev/"
+
+
+def target(page, href):
+    """(file, fragment) for a same-site link, or None for another site."""
+    if href.startswith(SITE_ORIGIN):
+        href = "/" + href[len(SITE_ORIGIN):]
+    if re.match(r"^[a-z]+:|^//", href):
+        return None
+    path, _, frag = href.partition("#")
+    path = path.split("?")[0]
+    if not path:
+        name = page
+    elif path.startswith("/"):
+        name = path.lstrip("/")
+    else:
+        name = (Path(page).parent / path).as_posix()
+    if name == "" or name.endswith("/"):
+        name += "index.html"
+    return name, frag
+
+
+def problems(report):
+    data = {n: (ROOT / n) for n in FILES}
+    parsed = {n: parse(data[n]) for n in FILES if n.endswith(".html")}
+    css = {n: data[n].read_text(encoding="utf-8") for n in FILES if n.endswith(".css")}
+    found, used = [], set()
+    for name, p in parsed.items():
+        dup = sorted({i for i in p.ids if p.ids.count(i) > 1})
+        if dup:
+            found.append(f"{name}: duplicate id {', '.join(dup)}")
+        for kind_, href in p.loads:
+            if re.match(r"^[a-z]+:|^//", href):
+                found.append(f"{name}: loads {href} from another origin")
+        for href in p.links:
+            t = target(name, href)
+            if t is None:
+                continue
+            f, frag = t
+            used.add(f)
+            if f not in data:
+                found.append(f"{name}: link {href} names no published file")
+            elif frag and f.endswith(".html") and frag not in parsed[f].ids:
+                found.append(f"{name}: link {href}: {f} has no id {frag!r}")
+        if p.refresh is not None:
+            t = target(name, p.refresh)
+            if t and t[0] in parsed and parsed[t[0]].refresh is not None:
+                found.append(f"{name}: stub points at the stub {t[0]}")
+    for name, text in css.items():
+        for url in re.findall(r"url\(['\"]?([^)'\"]+)", text):
+            if not url.startswith("data:"):
+                used.add(target(name, url)[0] if target(name, url) else url)
+    for path in sorted((ROOT / "assets").iterdir()):
+        rel = path.relative_to(ROOT).as_posix()
+        if rel not in data:
+            found.append(f"{rel}: in assets/ but not in the allowlist")
+    for name in FILES:
+        if name.startswith("assets/") and name not in used:
+            found.append(f"{name}: listed but no page or stylesheet references it")
+    return found
+
+
 def budgets():
     path = ROOT / "budgets.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -224,11 +296,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--report", action="store_true", help="print the table and write budget-report.json")
     ap.add_argument("--baseline", action="store_true", help="write budget-baseline.json instead")
+    ap.add_argument("--check", action="store_true", help="exit 1 when anything is refused")
     args = ap.parse_args()
     report = measure()
+    report["problems"] = problems(report)
     print(table(report, budgets()))
+    print("\n".join(["", f"problems: {len(report['problems'])}"] + ["  " + x for x in report["problems"]]))
     if args.report or args.baseline:
         write(report, ROOT / ("budget-baseline.json" if args.baseline else "budget-report.json"))
+    if args.check and report["problems"]:
+        sys.exit(f"check_site: {len(report['problems'])} problem(s); refused")
 
 
 if __name__ == "__main__":
