@@ -1,6 +1,0 @@
-schema = "writfold-gate/1"
-id = "findings"
-version = 1
-class = "attested"
-scope = ["src/**"]
-description = "the review's findings were recorded"

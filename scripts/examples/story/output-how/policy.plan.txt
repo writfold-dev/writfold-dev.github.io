@@ -1,9 +1,0 @@
-step research#1/research [done] research [attested] @runs/run-20261203T101738Z-f55ee3/plan/done-research.1~research.json:1
-  done: recorded 2026-12-03T10:17:39Z
-step change#2/implement [current] met: unit [satisfied] @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
-  next: writfold kb plan advance
-step change#2/commit [later] gates: deliver:commit-message @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
-step change#2/tidy-up [later] no gates @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
-plan incomplete step 2/4 open; 4 steps: 0 passed, 1 attested, 0 waived, 0 skipped @runs/run-20261203T101738Z-f55ee3/plan/
-# note: plan research @a8978c34409a from .writfold/plans/research.toml, change @22577146fb41 from .writfold/plans/change.toml; steps are derived from runs/run-20261203T101738Z-f55ee3/plan/ on every read, never stored
-# coverage=complete records=15/15 shown=5 omitted=0 steps=4 done=1 skipped=0 stale=0 moved=0 invalid=0 repinned=0 policy=same summary=incomplete kb=32b6758dbc39+dirty:9 index=fresh cursor=none q=faf2badcc010

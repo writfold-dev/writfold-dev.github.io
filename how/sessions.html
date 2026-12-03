@@ -4,84 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <title>Sessions — How it works — Writfold</title>
-  <meta name="description" content="Each agent session works in its own run, and a run can be handed to another session.">
-  <link rel="canonical" href="https://writfold.dev/how/sessions.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Writfold">
-  <meta property="og:title" content="Sessions — How it works — Writfold">
-  <meta property="og:description" content="Each agent session works in its own run, and a run can be handed to another session.">
-  <meta property="og:url" content="https://writfold.dev/how/sessions.html">
-  <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.63.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
+  <title>Moved — Writfold</title>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=/concepts.html#continuity">
+  <link rel="canonical" href="https://writfold.dev/concepts.html">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
-  <script src="/assets/theme.js"></script>
-  <script src="/assets/copy.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header wrap wide">
-    <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/quickstart.html">Quickstart</a><a href="/how/gates.html" aria-current="page">How it works</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
-    <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
-  </header>
-  <div class="docs wrap wide">
-      <aside class="rail">
-        <details class="rail-menu" open>
-          <summary>How it works <span aria-hidden="true">↕</span></summary>
-          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/quickstart.html">Quickstart</a><span class="rail-group">Run determinism</span><a href="/how/gates.html">Gates</a><a href="/how/plans.html">Plans</a><a href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a class="active" aria-current="page" href="/how/sessions.html">Sessions</a><a href="/how/stores.html">Attached stores</a><a href="/how/checkpoints.html">Checkpoints</a></nav>
-        </details>
-      </aside>
-      <main id="main" class="docs-main" tabindex="-1">
-        <p class="doc-eyebrow">How it works / Continuity</p>
-    <section id="sessions" class="section doc-section" aria-labelledby="sessions-title">
-      <div class="section-heading"><h1 class="page-title" id="sessions-title">Each agent session works in its own run</h1><p>The worker cannot retire until the new API is rolled out, so this run waits. Meanwhile a second agent session starts another task in the same clone. Each session&rsquo;s commits are judged against its own run. Nothing to set up: the plugin hands the session its ID (here it is set by hand).</p></div>
-      <figure class="diagram-figure"><svg class="fd fd-wide" viewBox="0 0 880 304" role="img" aria-label="Two agent sessions in one clone of harbor, each reading its own current run from the clone's local pointers: its session's pointer first, then its work tree's, then the clone's shared one. Drawn from the demo's pointers."><defs><marker id="fd-head-sessions-fd-wide" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="fd-box" x="16" y="30" width="214" height="74" rx="8"/><text class="fd-item" x="30" y="54">Session A</text><text class="fd-note" x="30" y="76">in ~/src/harbor</text><rect class="fd-box" x="16" y="176" width="214" height="74" rx="8"/><text class="fd-item" x="30" y="200">Session B</text><text class="fd-note" x="30" y="222">in ~/src/harbor</text><rect class="fd-kb" x="296" y="16" width="300" height="248" rx="8"/><text class="fd-item" x="310" y="40">The clone&#8217;s local pointers</text><text class="fd-cmd" x="310" y="62">1  session A → ledger run</text><text class="fd-cmd" x="310" y="81">1  session B → signing-key run</text><text class="fd-note" x="310" y="100"></text><text class="fd-cmd" x="310" y="119">2  work tree   (not set)</text><text class="fd-cmd" x="310" y="138">3  shared    → ledger run</text><text class="fd-note" x="310" y="157"></text><text class="fd-note" x="310" y="176">the most specific pointer</text><text class="fd-note" x="310" y="195">that is set decides</text><rect class="fd-box" x="660" y="30" width="204" height="74" rx="8"/><text class="fd-item" x="674" y="54">Batch ledger writes</text><text class="fd-note" x="674" y="76">its gates are met</text><rect class="fd-box" x="660" y="176" width="204" height="74" rx="8"/><text class="fd-item" x="674" y="200">Rotate the signing key</text><text class="fd-note" x="674" y="222">no plan: owes every gate</text><path class="fd-arrow fd-arrow-read" d="M230 67 L294 60" marker-end="url(#fd-head-sessions-fd-wide)"/><path class="fd-arrow fd-arrow-read" d="M598 60 L658 67" marker-end="url(#fd-head-sessions-fd-wide)"/><path class="fd-arrow fd-arrow-read" d="M230 213 L294 85" marker-end="url(#fd-head-sessions-fd-wide)"/><path class="fd-arrow fd-arrow-read" d="M598 85 L658 213" marker-end="url(#fd-head-sessions-fd-wide)"/><text class="fd-read" x="16" y="292">A&#8217;s git commit is judged against its own run, whatever B starts.</text></svg><svg class="fd fd-tall" viewBox="0 0 420 404" role="img" aria-label="Two agent sessions in one clone of harbor, each reading its own current run from the clone's local pointers: its session's pointer first, then its work tree's, then the clone's shared one. Drawn from the demo's pointers."><defs><marker id="fd-head-sessions-fd-tall" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="fd-box" x="10" y="10" width="190" height="64" rx="8"/><text class="fd-item" x="24" y="34">Session A</text><text class="fd-note" x="24" y="56">in ~/src/harbor</text><rect class="fd-box" x="220" y="10" width="190" height="64" rx="8"/><text class="fd-item" x="234" y="34">Session B</text><text class="fd-note" x="234" y="56">in ~/src/harbor</text><rect class="fd-kb" x="10" y="104" width="400" height="196" rx="8"/><text class="fd-item" x="24" y="128">The clone&#8217;s local pointers</text><text class="fd-cmd" x="24" y="150">1 session A → ledger run</text><text class="fd-cmd" x="24" y="169">1 session B → signing-key run</text><text class="fd-cmd" x="24" y="188">2 work tree (not set)</text><text class="fd-cmd" x="24" y="207">3 shared → ledger run</text><text class="fd-note" x="24" y="238">The most specific pointer that is set</text><text class="fd-note" x="24" y="257">decides, even when its run is closed.</text><text class="fd-read" x="24" y="282">Proved in Lean.</text><rect class="fd-box" x="10" y="330" width="190" height="64" rx="8"/><text class="fd-item" x="24" y="354">Ledger run</text><text class="fd-note" x="24" y="376">gates met</text><rect class="fd-box" x="220" y="330" width="190" height="64" rx="8"/><text class="fd-item" x="234" y="354">Signing-key run</text><text class="fd-note" x="234" y="376">owes every gate</text><path class="fd-arrow fd-arrow-read" d="M105 76 L105 102" marker-end="url(#fd-head-sessions-fd-tall)"/><path class="fd-arrow fd-arrow-read" d="M315 76 L315 102" marker-end="url(#fd-head-sessions-fd-tall)"/><path class="fd-arrow fd-arrow-read" d="M105 302 L105 328" marker-end="url(#fd-head-sessions-fd-tall)"/><path class="fd-arrow fd-arrow-read" d="M315 302 L315 328" marker-end="url(#fd-head-sessions-fd-tall)"/></svg><figcaption><span class="chip chip-parts">Drawing</span> How the current run is found. Which pointer decides is proved in Lean: a session with its own pointer reads the same whatever other sessions start, and a run that was closed is reported, never swapped for another session&rsquo;s.</figcaption></figure>
-      
-      <h3 class="subhead" id="sessions-run">In the run</h3>
-      <ol class="cmds wrap steps-run"><li><p>A second session starts a run. It becomes current for that session, and for nobody else.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span>WRITFOLD_SESSION<span class="syntax-operator">=</span>session-b writfold kb checkpoint <span class="syntax-flag">--new-run</span> <span class="syntax-flag">--project</span> harbor <span class="syntax-operator">\</span>
-    <span class="syntax-flag">--task</span> <span class="syntax-string">"Rotate the signing key"</span> <span class="syntax-flag">--note</span> <span class="syntax-string">"start"</span>
-<span class="syntax-keyword">run</span> run-… <span class="syntax-warn">[open]</span> Rotate the signing key <span class="syntax-path">@runs/run-…/manifest.json:8</span> <span class="syntax-stale">!current</span>
-<span class="syntax-comment">…</span></code></pre></li><li><p>Two open runs. <code>!current</code> marks the one this session is in.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb runs <span class="syntax-flag">--open</span>
-<span class="syntax-keyword">run</span> run-… <span class="syntax-warn">[open]</span> Rotate the signing key <span class="syntax-path">@runs/run-…/manifest.json:8</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">run</span> run-… <span class="syntax-warn">[open]</span> Batch ledger writes <span class="syntax-path">@runs/run-…/manifest.json:8</span> <span class="syntax-stale">!current</span>
-<span class="syntax-comment">…</span></code></pre></li><li><p>The first session&rsquo;s commit is still judged against its own run, whose gates are met.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb guard status
-guard commit-needs-gates <span class="syntax-badge">[would-pass]</span> pre-tool-use git commit git push requires run.current gates.met <span class="syntax-path">@.writfold/guards/commit-needs-gates.toml:1</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-comment"># note: the current run comes from the session pointer (session session-a), read before the clone's shared pointer</span>
-<span class="syntax-comment">…</span></code></pre></li><li><p>The second session&rsquo;s run has no plan yet, so it owes every gate in the repository.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span>WRITFOLD_SESSION<span class="syntax-operator">=</span>session-b writfold kb guard status
-guard commit-needs-gates <span class="syntax-badge">[would-deny]</span> pre-tool-use git commit git push requires run.current gates.met <span class="syntax-path">@.writfold/guards/commit-needs-gates.toml:1</span> <span class="syntax-stale">!deny</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-comment"># note: the current run comes from the session pointer (session session-b), read before the clone's shared pointer</span>
-<span class="syntax-comment">…</span></code></pre></li><li><p>Hand a run to a reviewer or a third session: make it current there too.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span>WRITFOLD_SESSION<span class="syntax-operator">=</span>session-c writfold kb resume run-… <span class="syntax-flag">--here</span>
-<span class="syntax-keyword">run</span> run-… <span class="syntax-warn">[open]</span> Batch ledger writes <span class="syntax-path">@runs/run-…/manifest.json:8</span> <span class="syntax-stale">!current</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">plan</span> change#2/tidy-up <span class="syntax-badge">[current]</span> step 6/6 no gates <span class="syntax-path">@runs/run-…/plan/splice-change.2.json:1</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-comment"># note: run-… is now the current run here (session session-c, the shared pointer); local pointers only, nothing to commit</span>
-<span class="syntax-comment">…</span></code></pre></li></ol>
-      <nav class="strip" aria-label="The run so far"><p><span class="chip chip-parts">From real output</span> The run Batch ledger writes at the end of this page <span class="strip-word">plan incomplete</span></p><ol><li class="done"><a href="/how/policy.html">research</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">read-diff</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">findings</a> <small>done</small></li><li class="done"><a href="/how/guards.html">implement</a> <small>done</small></li><li class="done"><a href="/how/delivery.html">commit</a> <small>done</small></li><li class="current"><a href="/how/ladder.html">tidy-up</a> <small>current</small></li></ol></nav>
-      <p class="guide-link"><span aria-hidden="true">→</span> Sessions, worktrees and hand-overs: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/hooks.md">the hooks guide</a> and <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/adopting.md">adopting Writfold in an existing workflow</a></p>
-    </section>
-
-        <nav class="turn" aria-label="Previous and next page"><a class="turn-prev" rel="prev" href="/how/ladder.html"><small>Previous</small>← The four rungs</a><a class="turn-next" rel="next" href="/how/stores.html"><small>Next</small>Attached stores →</a></nav>
-      </main>
-    </div>
-    <script src="/assets/rail.js" defer></script>
-  <footer class="site-footer wrap wide">
-    <div class="footer-line">
-      <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/quickstart.html">Quickstart</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
-      <span class="footer-state">Pre-release</span>
-    </div>
-    <p class="footer-note">No accounts, no analytics.</p>
-  </footer>
+  <main id="main" class="wrap error-page"><p>This page moved to <a href="/concepts.html#continuity">Concepts: continuity</a>.</p></main>
 </body>
 </html>

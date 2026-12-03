@@ -1,9 +1,0 @@
-schema = "writfold-gate/1"
-id = "commit-format"
-version = 1
-class = "mechanical"
-subject = "candidate"
-argv = ["sh", "{gate}/commit_format.sh", "{candidate}"]
-timeout_seconds = 10
-description = "a subject of at most 72 characters, then a blank line"
-accept = ["satisfied"]

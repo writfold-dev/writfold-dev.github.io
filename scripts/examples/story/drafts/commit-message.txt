@@ -1,5 +1,0 @@
-Write the ledger in batches of 500 rows
-
-harbor-api now writes ledger rows itself, 500 to a transaction.
-Replaying a day of rows drops from about nine minutes to under one.
-Closes OPS-412.

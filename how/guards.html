@@ -4,82 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <title>Guard rules — How it works — Writfold</title>
-  <meta name="description" content="A guard rule holds a command such as git commit until the run&rsquo;s gates are met.">
-  <link rel="canonical" href="https://writfold.dev/how/guards.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Writfold">
-  <meta property="og:title" content="Guard rules — How it works — Writfold">
-  <meta property="og:description" content="A guard rule holds a command such as git commit until the run&rsquo;s gates are met.">
-  <meta property="og:url" content="https://writfold.dev/how/guards.html">
-  <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.63.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
+  <title>Moved — Writfold</title>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=/concepts.html#execution">
+  <link rel="canonical" href="https://writfold.dev/concepts.html">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
-  <script src="/assets/theme.js"></script>
-  <script src="/assets/copy.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header wrap wide">
-    <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/quickstart.html">Quickstart</a><a href="/how/gates.html" aria-current="page">How it works</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
-    <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
-  </header>
-  <div class="docs wrap wide">
-      <aside class="rail">
-        <details class="rail-menu" open>
-          <summary>How it works <span aria-hidden="true">↕</span></summary>
-          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/quickstart.html">Quickstart</a><span class="rail-group">Run determinism</span><a href="/how/gates.html">Gates</a><a href="/how/plans.html">Plans</a><a href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a class="active" aria-current="page" href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a href="/how/sessions.html">Sessions</a><a href="/how/stores.html">Attached stores</a><a href="/how/checkpoints.html">Checkpoints</a></nav>
-        </details>
-      </aside>
-      <main id="main" class="docs-main" tabindex="-1">
-        <p class="doc-eyebrow">How it works / Run determinism</p>
-    <section id="guard" class="section doc-section" aria-labelledby="guard-title">
-      <div class="section-heading"><h1 class="page-title" id="guard-title">A guard rule holds a command until the gates are met</h1><p>With the Claude Code plugin, this rule denies <code>git commit</code> and <code>git push</code> while the run owes a gate. It only sees the commands Claude Code shows it, so it is a guard, not a lock.</p></div>
-      
-      <div class="pair sits"><div class="pair-files"><figure class="file"><figcaption>.writfold/guards/commit-needs-gates.toml</figcaption><pre class="code-panel lang-toml" tabindex="0" aria-label="The file .writfold/guards/commit-needs-gates.toml"><code><span class="syntax-keyword">schema</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"writfold-guard-rule/1"</span>
-<span class="syntax-keyword">id</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"commit-needs-gates"</span>
-<span class="syntax-keyword">event</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"pre-tool-use"</span>
-<span class="syntax-keyword">commands</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"git commit"</span><span class="syntax-punctuation">,</span> <span class="syntax-string">"git push"</span><span class="syntax-punctuation">]</span>
-<span class="syntax-keyword">tools</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-punctuation">]</span>
-<span class="syntax-keyword">require</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"run.current"</span><span class="syntax-punctuation">,</span> <span class="syntax-string">"gates.met"</span><span class="syntax-punctuation">]</span>
-<span class="syntax-keyword">action</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"deny"</span>
-<span class="syntax-keyword">description</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"commit only when the run's gates are met"</span></code></pre><div class="names"><p>This file names</p><ul><li><code>&quot;gates.met&quot;</code> <span aria-hidden="true">→</span> every gate the plan&rsquo;s steps name: <code>research</code>, <code>findings</code>, <code>unit</code></li><li><code>&quot;run.current&quot;</code> <span aria-hidden="true">→</span> <a href="/how/sessions.html">the session&rsquo;s run</a></li></ul></div></figure></div><figure class="where"><figcaption>Where this sits</figcaption><ul class="tree"><li class="dir"><code>harbor/</code><ul><li class="dir"><code>.writfold/</code><ul><li class="dir"><code>gates/</code><ul><li><a href="/how/gates.html"><code>unit.toml</code></a> <span>gate: the unit tests</span></li><li><a href="/how/policy.html"><code>research.toml</code></a> <span>gate: a statement that the research was read</span></li><li><a href="/how/skills.html"><code>findings.toml</code></a> <span>gate: a statement of what the review found</span></li></ul></li><li class="dir"><code>guards/</code><ul><li class="here"><code>commit-needs-gates.toml</code> <span class="visually-hidden">(this page)</span> <span>guard rule on git commit</span></li></ul></li></ul></li><li class="dir"><code>src/</code><ul><li><code>ledger.rs</code> <span>the code the task changes</span></li></ul></li><li class="rest">… and the rest of the repository</li></ul></li></ul></figure></div>
-      <h3 class="subhead" id="guard-run">In the run</h3>
-      <ol class="cmds wrap steps-run"><li><p>The agent tries to commit. The edit to <code>src/ledger.rs</code> made the <code>unit</code> receipt stale, so the rule denies it and names the command that meets the gate. This asks for the decision the hook makes.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb guard check <span class="syntax-flag">--kind</span> shell <span class="syntax-flag">--command</span> <span class="syntax-string">'git commit -am "batch ledger writes"'</span>
-guard commit-needs-gates <span class="syntax-badge">[deny]</span> git commit -am batch ledger writes owes: gate unit <span class="syntax-warn">[stale]</span>; next: writfold kb gate run unit <span class="syntax-path">@.writfold/guards/commit-needs-gates.toml</span>
-<span class="syntax-comment">…</span></code></pre></li><li><p>Run the gate again, on the changed file.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb gate run unit
-<span class="syntax-keyword">gate</span> unit <span class="syntax-ok">[satisfied]</span> mechanical pass exit=0 at harbor@32b6758dbc39+dirty:1 scope=73d4165dd7f1 paths=3 <span class="syntax-path">@runs/run-…/gates/unit-….json:1</span>
-<span class="syntax-comment">…</span></code></pre></li><li><p>Now the commit passes the rule.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb guard check <span class="syntax-flag">--kind</span> shell <span class="syntax-flag">--command</span> <span class="syntax-string">'git commit -am "batch ledger writes"'</span>
-guard commit-needs-gates <span class="syntax-badge">[pass]</span> git commit -am batch ledger writes <span class="syntax-path">@.writfold/guards/commit-needs-gates.toml</span>
-<span class="syntax-comment">…</span></code></pre></li><li><p>And <code>implement</code> closes.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan advance
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">step</span> change#2/implement <span class="syntax-ok">[done]</span> unit <span class="syntax-ok">[satisfied]</span> <span class="syntax-path">@runs/run-…/plan/done-change.2</span>~implement.json:1
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">step</span> change#2/commit <span class="syntax-badge">[current]</span> owes: deliver:commit-message <span class="syntax-warn">[open]</span> <span class="syntax-path">@runs/run-…/plan/splice-change.2.json:1</span>
-<span class="syntax-function">  next:</span> writfold kb deliver prepare --mode commit-message --from FILE
-<span class="syntax-comment">…</span></code></pre></li></ol>
-      <nav class="strip" aria-label="The run so far"><p><span class="chip chip-parts">From real output</span> The run Batch ledger writes at the end of this page <span class="strip-word">plan incomplete</span></p><ol><li class="done"><a href="/how/policy.html">research</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">read-diff</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">findings</a> <small>done</small></li><li class="done">implement <small>done</small></li><li class="current"><a href="/how/delivery.html">commit</a> <small>current</small></li><li class="later"><a href="/how/ladder.html">tidy-up</a> <small>later</small></li></ol></nav>
-      <p class="guide-link"><span aria-hidden="true">→</span> Every key and requirement: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/hooks.md">the hooks guide</a></p>
-    </section>
-
-        <nav class="turn" aria-label="Previous and next page"><a class="turn-prev" rel="prev" href="/how/skills.html"><small>Previous</small>← Skills</a><a class="turn-next" rel="next" href="/how/delivery.html"><small>Next</small>Delivery modes →</a></nav>
-      </main>
-    </div>
-    <script src="/assets/rail.js" defer></script>
-  <footer class="site-footer wrap wide">
-    <div class="footer-line">
-      <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/quickstart.html">Quickstart</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
-      <span class="footer-state">Pre-release</span>
-    </div>
-    <p class="footer-note">No accounts, no analytics.</p>
-  </footer>
+  <main id="main" class="wrap error-page"><p>This page moved to <a href="/concepts.html#execution">Concepts: execution</a>.</p></main>
 </body>
 </html>

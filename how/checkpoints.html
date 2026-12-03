@@ -4,111 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <title>Checkpoints — How it works — Writfold</title>
-  <meta name="description" content="A note for the next session, read back with resume.">
-  <link rel="canonical" href="https://writfold.dev/how/checkpoints.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Writfold">
-  <meta property="og:title" content="Checkpoints — How it works — Writfold">
-  <meta property="og:description" content="A note for the next session, read back with resume.">
-  <meta property="og:url" content="https://writfold.dev/how/checkpoints.html">
-  <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.63.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
+  <title>Moved — Writfold</title>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=/concepts.html#continuity">
+  <link rel="canonical" href="https://writfold.dev/concepts.html">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
-  <script src="/assets/theme.js"></script>
-  <script src="/assets/copy.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header wrap wide">
-    <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/quickstart.html">Quickstart</a><a href="/how/gates.html" aria-current="page">How it works</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
-    <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
-  </header>
-  <div class="docs wrap wide">
-      <aside class="rail">
-        <details class="rail-menu" open>
-          <summary>How it works <span aria-hidden="true">↕</span></summary>
-          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/quickstart.html">Quickstart</a><span class="rail-group">Run determinism</span><a href="/how/gates.html">Gates</a><a href="/how/plans.html">Plans</a><a href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a href="/how/sessions.html">Sessions</a><a href="/how/stores.html">Attached stores</a><a class="active" aria-current="page" href="/how/checkpoints.html">Checkpoints</a></nav>
-        </details>
-      </aside>
-      <main id="main" class="docs-main" tabindex="-1">
-        <p class="doc-eyebrow">How it works / Continuity</p>
-    <section id="resume" class="section doc-section" aria-labelledby="resume-title">
-      <div class="section-heading"><h1 class="page-title" id="resume-title">A checkpoint is a note for the next session</h1><p>Each run keeps its notes in one Markdown file. The next session, on any machine, reads the last ones instead of the whole history. This is the file as the run left it.</p></div>
-      
-      <div class="pair sits"><div class="pair-files"><figure class="file"><figcaption>runs/run-…/checkpoint.md</figcaption><pre class="code-panel lang-md" tabindex="0" aria-label="The file runs/run-…/checkpoint.md"><code><span class="syntax-keyword">## 2026-12-03T10:17:38Z</span>
-
-harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker.
-
-<span class="syntax-keyword">## 2026-12-03T10:17:40Z</span>
-
-Replay timed at both batch sizes.
-
-<span class="syntax-keyword">## 2026-12-03T10:17:40Z</span>
-
-Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance.</code></pre></figure></div><figure class="where"><figcaption>Where this sits</figcaption><ul class="tree"><li class="dir"><code>harbor/</code><ul><li class="dir"><code>inventory/</code> <span class="chip">written by Writfold</span><ul><li class="dir"><code>assets/</code><ul><li><a href="/how/ladder.html"><code>harbor-worker.json</code></a> <span>asset: the ledger worker</span></li></ul></li><li><a href="/how/ladder.html"><code>relationships/</code></a> <span>one file per link between assets</span></li></ul></li><li class="dir"><code>runs/run-…/</code> <span class="chip">written by Writfold</span><ul><li class="here"><code>checkpoint.md</code> <span class="visually-hidden">(this page)</span> <span>the run&rsquo;s notes</span></li><li><a href="/how/gates.html"><code>gates/</code></a> <span>receipts</span></li><li><a href="/how/plans.html"><code>plan/</code></a> <span>the steps and what closed each</span></li><li><a href="/how/stores.html"><code>artifacts/</code></a> <span>pointers into the store</span></li></ul></li><li class="rest">… and the rest of the repository</li></ul></li></ul></figure></div>
-      <h3 class="subhead" id="resume-run">In the run</h3>
-      <ol class="cmds wrap steps-run"><li><p>Write a note into the run, then commit and push the run&rsquo;s files with everything else.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb checkpoint <span class="syntax-operator">\</span>
-    <span class="syntax-flag">--note</span> <span class="syntax-string">"Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance."</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">checkpoint</span> 2026-12-03T10:17:40Z entry 3 of 3 <span class="syntax-path">@runs/run-…/checkpoint.md:10</span>
-<span class="syntax-function">  note:</span> Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance. <span class="syntax-path">@runs/run-…/checkpoint.md:12</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-prompt">$ </span><span class="syntax-function">git</span> add <span class="syntax-flag">-A</span> <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-function">git</span> commit <span class="syntax-flag">-qm</span> <span class="syntax-string">"batch writes: the run so far"</span> <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-function">git</span> push <span class="syntax-flag">-q</span></code></pre></li><li><p>Days later, on another machine: clone, and ask for a brief. It lists every open run, each with its last checkpoint.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">git</span> clone <span class="syntax-flag">-q</span> …/harbor.git <span class="syntax-operator">&amp;&amp;</span> cd harbor
-<span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb brief
-kb . KB-wide brief: 1 project(s)
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">run</span> run-… <span class="syntax-warn">[open]</span> Rotate the signing key (checkpoint 2026-12-03T10:17:40Z) <span class="syntax-path">@runs/run-…/checkpoint.md:2</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">run</span> run-… <span class="syntax-warn">[open]</span> Batch ledger writes (checkpoint 2026-12-03T10:17:40Z) <span class="syntax-path">@runs/run-…/checkpoint.md:10</span>
-<span class="syntax-comment">…</span></code></pre></li><li><p>Resume the run. It says where the plan stands, why it waited, and what the last note asked for. The store is not cloned here, so its pointer reads <code>unverifiable</code>, never fresh.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb resume run-… <span class="syntax-flag">--here</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">plan</span> change#2/tidy-up <span class="syntax-badge">[current]</span> step 6/6 no gates <span class="syntax-path">@runs/run-…/plan/splice-change.2.json:1</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">gate</span> unit <span class="syntax-ok">[satisfied]</span> mechanical pass exit=0 at harbor@32b6758dbc39+dirty:1 scope=73d4165dd7f1 paths=3 <span class="syntax-path">@runs/run-…/gates/unit-….json:1</span>
-<span class="syntax-keyword">gate</span> decommission <span class="syntax-badge">[fail]</span> mechanical fail exit=2 record=harbor-worker@cba58636f944 <span class="syntax-path">@runs/run-…/gates/decommission-….json:1</span>
-<span class="syntax-comment">…</span>
-artifact scratch@e64f5c73accc:replay/timing.txt <span class="syntax-warn">[unverifiable]</span> <span class="syntax-string">⟦cite …⟧</span> <span class="syntax-path">@runs/run-…/artifacts/….json</span> <span class="syntax-stale">!store-not-local:</span> declared in .writfold/stores/scratch.toml; clone git@example.org:harbor/scratch.git and map it
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">checkpoint</span> 2026-12-03T10:17:40Z entry 3 of 3 <span class="syntax-path">@runs/run-…/checkpoint.md:10</span>
-<span class="syntax-function">  note:</span> Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance. <span class="syntax-path">@runs/run-…/checkpoint.md:12</span>
-<span class="syntax-comment">…</span></code></pre></li><li><p>The rollout is done. Drop the old link, record the new one, and the gate passes for the worker.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">git</span> rm <span class="syntax-flag">-q</span> inventory/relationships/depends-on__harbor-api__harbor-worker.json
-<span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb record link depends-on harbor-api harbor-db
-<span class="syntax-keyword">relationship</span> rel:depends-on__harbor-api__harbor-db <span class="syntax-badge">[explicit]</span> harbor-api depends-on harbor-db <span class="syntax-path">@inventory/relationships/depends-on__harbor-api__harbor-db.json:4</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb gate run decommission <span class="syntax-flag">--record</span> harbor-worker
-<span class="syntax-keyword">gate</span> decommission <span class="syntax-badge">[pass]</span> mechanical pass exit=0 record=harbor-worker@cba58636f944 <span class="syntax-path">@runs/run-…/gates/decommission-….json:1</span>
-<span class="syntax-comment">…</span></code></pre></li><li><p>So the worker retires, the last step closes, and the plan says how it finished: two of its steps were closed on a statement.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb status harbor-worker <span class="syntax-flag">--set</span> retired
-<span class="syntax-keyword">asset</span> harbor-worker <span class="syntax-badge">[retired]</span> Harbor ledger worker <span class="syntax-path">@inventory/assets/harbor-worker.json:6</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan advance
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">step</span> change#2/tidy-up <span class="syntax-ok">[done]</span> no gates <span class="syntax-path">@runs/run-…/plan/done-change.2</span>~tidy-up.json:1
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">plan</span> complete-with-exceptions 6 steps: 4 passed, 2 attested, 0 waived, 0 skipped; policy=same <span class="syntax-path">@runs/run-…/plan/</span>
-<span class="syntax-comment">…</span></code></pre></li></ol>
-      <nav class="strip" aria-label="The run so far"><p><span class="chip chip-parts">From real output</span> The run Batch ledger writes at the end of this page <span class="strip-word">plan complete-with-exceptions</span></p><ol><li class="done"><a href="/how/policy.html">research</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">read-diff</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">findings</a> <small>done</small></li><li class="done"><a href="/how/guards.html">implement</a> <small>done</small></li><li class="done"><a href="/how/delivery.html">commit</a> <small>done</small></li><li class="done"><a href="/how/ladder.html">tidy-up</a> <small>done</small></li></ol></nav>
-      <p class="guide-link"><span aria-hidden="true">→</span> Every record and where it lives: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/kb-layout.md">the knowledge base layout</a></p>
-    </section>
-
-        <nav class="turn" aria-label="Previous and next page"><a class="turn-prev" rel="prev" href="/how/stores.html"><small>Previous</small>← Attached stores</a><span></span></nav>
-      </main>
-    </div>
-    <script src="/assets/rail.js" defer></script>
-  <footer class="site-footer wrap wide">
-    <div class="footer-line">
-      <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/quickstart.html">Quickstart</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
-      <span class="footer-state">Pre-release</span>
-    </div>
-    <p class="footer-note">No accounts, no analytics.</p>
-  </footer>
+  <main id="main" class="wrap error-page"><p>This page moved to <a href="/concepts.html#continuity">Concepts: continuity</a>.</p></main>
 </body>
 </html>

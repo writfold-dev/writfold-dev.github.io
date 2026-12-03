@@ -6,10 +6,11 @@ The pre-release introduction to Writfold at **writfold.dev**. Plain HTML and CSS
 
 - `index.html`: the overview. The two ideas (deterministic, resumable) and the install command in the hero, then one section each: a `writfold watch` capture with three callouts, the three resume commands with one answer card, three facts about storage, and the install block (what the installer does, its options, and the manual steps in a disclosure).
 - `quickstart.html`: the one journey. One demo repository, `harbor`, and one run, "Batch ledger writes", in five beats: install and start, recover knowledge, plan and check, hand over, reflect. Each beat is a few commands with real, trimmed output of the release binary, cut from the captures `scripts/examples/story-demo.sh` writes. The installer's detail (what it does, its options, the manual steps) is a disclosure in the first beat.
-- `how/*.html`: How it works, ten pages under one left rail, kept until the Concepts page replaces them. They read a frozen copy of the repository (`scripts/examples/story/harbor-how/`) and of its captures (`story/output-how/`). `how.html` is a stub to the quickstart.
+- `concepts.html`: the model in five anchors, in the journey's order: `#knowledge` (records, the index and the ontology ladder, with its one drawing from `scripts/diagrams.py`), `#execution` (runs, plans, gates, policy, skills, guard rules, delivery modes, with the one `writfold watch` capture), `#evidence` (receipts, premises, citations), `#continuity` (sessions, checkpoints, attached stores) and `#improvement` (reflection and proposals). Each anchor is one or two paragraphs, at most one real file or capture, and links to its guides.
+- `how.html` and the ten `how/*.html` pages: stubs to the quickstart and to their Concepts anchor.
 - `status.html`: a redirect stub to the release status at the foot of the overview (`/#preview`). The release log, roadmap, what runs today and the FAQ are not on the site: release notes are `docs/guide/changes.md`, what is built is the status column of `docs/guide/README.md`, and what is planned is the GitHub milestones.
 - `install.sh`: the installer, served as `https://writfold.dev/install.sh` (see "Releasing the installer").
-- `earlier.html`, `docs.html`, `glossary.html`, `status.html` and three more stubs listed in `STUBS` in `scripts/build_pages.py`: redirects for addresses that were published before. Each holds a `meta refresh` and one link to the overview or How it works, and no other content.
+- `earlier.html`, `docs.html`, `glossary.html`, `status.html`, the How addresses and three more stubs listed in `STUBS` in `scripts/build_pages.py`: redirects for addresses that were published before. Each holds a `meta refresh` and one link to the overview or How it works, and no other content.
 - `404.html`: the missing-page response.
 
 Full file layouts, complete configuration files and exact output live in the Writfold repository under `docs/guide/`, and the pages link there (`https://github.com/writfold-dev/writfold/blob/main/docs/guide/<page>.md`). Keep the site short and plain: a first-time visitor should understand it in about five minutes. Move detail to a guide and link it, and leave out anything that is about how Writfold is built rather than what it does for its user.
@@ -34,7 +35,7 @@ Edit copy in `scripts/build_pages.py`, run it, and review the HTML it writes. Th
 
 ### Terminal captures
 
-A captured `writfold watch` frame is the `<span>` fragment the capture tool writes, kept as `scripts/frames/home.html` (the overview). To publish a new capture, replace the file, adjust its `FRAME_LABELS` entry in `scripts/build_pages.py` if the picture changed, and run the script again. Captions carry the `Captured` chip and say the knowledge base is a test fixture.
+A captured `writfold watch` frame is the `<span>` fragment the capture tool writes, kept as `scripts/frames/home.html` (shown on Concepts, the only page that loads the terminal font). To publish a new capture, replace the file, adjust its `FRAME_LABELS` entry in `scripts/build_pages.py` if the picture changed, and run the script again. Captions carry the `Captured` chip and say the knowledge base is a test fixture.
 
 Every cell of a frame is drawn with one font, Writfold Term: a subset of DejaVu Sans Mono (regular and bold, about 8 KB each) in `assets/term-*.woff2`, with its licence in `assets/term-LICENSE.txt`. A system monospace lacks some of the symbols a frame uses, and a fallback glyph of another width moves every column after it. The characters the font holds are listed in `scripts/term_glyphs.py`; `build_pages.py` refuses a frame that uses any other character, or any style other than regular and bold. To add a character, extend that list and run `python3 scripts/build_term_font.py` (needs `fontTools`, `brotli` and the DejaVu fonts; authoring time only).
 
@@ -63,7 +64,7 @@ python3 -m http.server 8081 --bind 127.0.0.1 --directory _site
 Before publishing, check:
 
 - every internal link and anchor resolves, IDs are unique and no stub points at a stub (`python3 scripts/check_site.py --check`); the HTML is well-formed;
-- `index.html` and `how.html` at 1440 and 360 pixels wide, in light and dark, with no horizontal overflow, the code panels and the install command included, and the box borders of each terminal capture in straight columns;
+- `index.html`, `quickstart.html` and `concepts.html` at 1440 and 360 pixels wide, in light and dark, with no horizontal overflow, the code panels and the install command included, and the box borders of each terminal capture in straight columns;
 - the System, Light and Paper Dark theme choices, disabled JavaScript, 200% text zoom, and the keyboard skip link and focus;
 - the packaged artifact in `_site/`, not only the working tree.
 
