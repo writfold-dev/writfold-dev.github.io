@@ -23,7 +23,7 @@ RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
 ALT = ("The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. "
        f"Below it: Git-native project continuity for coding agents. Preview {VERSION}.")
-NAV = [("/quickstart.html", "Quickstart"), ("/concepts.html", "Concepts")]
+NAV = [("/quickstart.html", "Quickstart"), ("/concepts.html", "Concepts"), ("/assurance.html", "Assurance")]
 DOCS = "https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md"
 ISSUES = "https://github.com/writfold-dev/writfold/issues/"
 MILESTONES = "https://github.com/writfold-dev/writfold/milestones"
@@ -75,7 +75,7 @@ def header(current):
 FOOTER = '''  <footer class="site-footer wrap">
     <div class="footer-line">
       <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/quickstart.html">Quickstart</a><a href="/concepts.html">Concepts</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <a href="/quickstart.html">Quickstart</a><a href="/concepts.html">Concepts</a><a href="/assurance.html">Assurance</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Pre-release</span>
     </div>
     <p class="footer-note">No accounts, no analytics.</p>
@@ -183,7 +183,7 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
         {copy_line(ONE_LINER, "Install command")}
         <p class="fine-print">Prints its plan first; asks before touching <code>~/.claude</code>. <a href="/quickstart.html#install">What it does <span aria-hidden="true">→</span></a></p>
       </div>
-      <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="{REL}">{VERSION}</a>, {RELEASED}. Linux x86_64 or WSL2. <a href="/quickstart.html">Quickstart</a> · <a href="#preview">Status</a></span></p>
+      <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="{REL}">{VERSION}</a>, {RELEASED}. Linux x86_64 or WSL2. <a href="/quickstart.html">Quickstart</a> · <a href="/assurance.html#preview">Status</a></span></p>
     </section>
 
     <section id="problems" class="section" aria-labelledby="problems-title">
@@ -231,16 +231,6 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
         <div class="capability"><h3>Nothing else to run</h3><p>No server and no account. A new machine needs <code>git clone</code> and the binary.</p></div>
         <div class="capability"><h3>Your agent stays yours</h3><p>It keeps its own loop and model. Writfold records and reports; it runs no model and sends nothing.</p></div>
       </div>
-    </section>
-
-    <section id="preview" class="section" aria-labelledby="preview-title">
-      <div class="section-heading"><p class="eyebrow">Status</p><h2 id="preview-title">Preview {VERSION}</h2><p>Released {RELEASED}, for Linux x86_64 or WSL2. A pre-release: formats and commands may still change.</p></div>
-      <ul class="steps">
-        <li><a href="{GUIDE}changes.md">Release notes</a>: what changed in each release</li>
-        <li><a href="{RELEASES}">Releases</a>: every binary and its checksum</li>
-        <li><a href="{GUIDE}README.md">What is built</a>: the status of each guide</li>
-        <li><a href="{MILESTONES}">What is planned</a>: the milestones on GitHub</li>
-      </ul>
     </section>
   </main>
 '''
@@ -417,13 +407,63 @@ page("concepts.html", "Concepts — Writfold",
      "The model behind Writfold in five parts: knowledge in your own words, a plan of steps that owe gates, evidence tied to bytes, runs that survive the session, and reflection a person reviews.",
      "/concepts.html", concepts)
 
+# ---------------------------------------------------------------- assurance
+# What stands behind each answer, by strength. Every claim links to the law, the guide
+# section or the recorded result behind it, in the product repository on main.
+MAIN = "https://github.com/writfold-dev/writfold/blob/main/"
+LAWS = MAIN + "docs/writfold/laws.md"
+def law(anchor, label):
+    return f'<a href="{LAWS}#{anchor}">{label}</a>'
+def src(path, label):
+    return f'<a href="{MAIN}{path}">{label}</a>'
+def sect(anchor, label):
+    return f'<a href="{GUIDE}assurance.md#{anchor}">{label}</a>'
+
+def block(sid, title, body):
+    return f'''
+    <section id="{sid}" class="section" aria-labelledby="{sid}-title">
+      <div class="section-heading"><h2 id="{sid}-title">{title}</h2></div>
+{body}
+    </section>
+'''
+
+assurance = f'''  <main id="main" class="wrap" tabindex="-1">
+    <section class="hero" aria-labelledby="assurance-title">
+      <p class="eyebrow">Assurance</p>
+      <h1 id="assurance-title">What is proved,<br><span>and what is only trusted.</span></h1>
+      <p class="lede">Writfold says how strong each of its claims is, and where the claim is written down. What follows holds for the preview {VERSION}; each sentence links to the theorem, the model, the test or the recorded run behind it. An example on this site proves nothing by itself.</p>
+    </section>
+{block("boundary", "The boundary", f"""      <p><strong>Proved.</strong> The decisions are small pure functions in Rust, translated into Lean with Charon and Aeneas and proved there for every input: which plan step is current, whether a step may be recorded done, whether a receipt is still about the present bytes, whether a gate is met under your policy, whether a draft is ready and whether a guarded call passes ({sect("proved", "the proved kernels")}). The laws those decisions obey are theorems in plain Lean, each linked to the kernel that implements it ({src("docs/writfold/laws.md", "the laws page")}).</p>
+      <p><strong>Model-checked.</strong> The write protocol and the index refresh ({src("spec/KbWrite.tla", "KbWrite")}) and the plan protocol across merging clones ({src("spec/RunGraph.tla", "RunGraph")}) are checked in TLA+ with a crash at any moment, and each dropped step of the protocol is a mutant that fails ({sect("model-checked", "the models")}).</p>
+      <p><strong>Tested.</strong> Everything that turns files into the decisions&rsquo; inputs: the parsers, Git and file reads, the index and the output. Writes are kill-tested at every step of the protocol ({sect("tested", "the tests")}).</p>
+      <p><strong>Trusted, not checked.</strong> That the agent cooperates, that <code>--by</code> names who acted, that hooks fire, and that the translation and Lean&rsquo;s kernel are sound. Model output and the quality of a statement or a reflection are not judged at all ({sect("trusted-not-checked", "what is trusted")}).</p>""")}
+{block("unknown", "Partial and unknown answers", f"""      <p>An answer says what it looked at. &ldquo;None&rdquo; is said only when the whole universe was read: <code>find --where</code> answers <code>unknown</code>, never <code>none</code>, while a record could not be decided ({law("calculusnone_needs_whole", "none_needs_whole")}). A read that failed is <code>unknown</code>, never empty, and an unknown outcome never meets a gate ({law("calculusunknown_never_passes", "unknown_never_passes")}). A citation whose source cannot be reached here is <code>unverifiable</code>, never fresh or gone ({law("calculuschange_needs_refutable", "change_needs_refutable")}).</p>
+      <p>Every word that claims all, none or a change (<code>complete</code>, <code>fresh</code>, <code>met</code>, <code>ready</code>) is listed with what it was about, what was read and where the rest is printed, in {sect("claims-register", "the claims register")}.</p>""")}
+{block("receiver", "What a guard can hold", f"""      <p>A guard rule and a hook see only the calls the host shows them. A call made with no hook, by another harness or inside a script passes unseen, so every guard says it is a guard, not enforcement ({sect("limits", "the limits")}).</p>
+      <p>The point that holds is the receiver. A pre-receive hook runs your policy&rsquo;s gates on a push and lands it only when <code>handoff check</code> accepts: a current mechanical pass for every required gate, never a statement, and never while the run&rsquo;s evidence could not all be read ({guide("receiver", "receiving work")}; the <code>handoff</code> kernel is among {sect("proved", "the proved ones")}).</p>""")}
+{block("replay", "Results you can rerun", f"""      <p>The ontology journey takes one estate from declared words to a reviewed change, and {src("docs/guide/recipes/ontology-journey.sh", "its recipe")} runs it on any <code>writfold</code> binary ({guide("ontology-journey", "the journey")}).</p>
+      <p>The instance replay generates small knowledge bases from seeds and compares every record&rsquo;s fit from the binary with the Lean definition run as code. On the v0.6.0-dev.60 release it compared 1,000 knowledge bases and found none differing ({src("fixtures/instance-replay/results/v0.6.0-dev.60.md", "the recorded run")}). That is bounded testing: agreement on generated cases says nothing about cases not generated ({sect("what-the-replay-checks", "what the replay checks")}).</p>""")}
+{block("preview", f"Preview {VERSION}", f"""      <p>Released {RELEASED}, for Linux x86_64 or WSL2, for one person and their agents. A pre-release: formats and commands may still change.</p>
+      <ul class="steps">
+        <li><a href="{GUIDE}changes.md">Release notes</a>: what changed in each release</li>
+        <li><a href="{RELEASES}">Releases</a>: every binary and its checksum</li>
+        <li><a href="{GUIDE}README.md">What is built</a>: the status of each guide</li>
+        <li><a href="{MILESTONES}">What is planned</a>: the milestones</li>
+        <li><a href="{ISSUES}">Issues</a>: questions and reports</li>
+      </ul>""")}
+  </main>
+'''
+page("assurance.html", "Assurance — Writfold",
+     "What stands behind Writfold's answers: what is proved in Lean, model-checked in TLA+, tested and only trusted; partial and unknown answers; what a guard can hold; results you can rerun.",
+     "/assurance.html", assurance)
+
 # ---------------------------------------------------------------- 404 and redirects
 page("404.html", "Page not found — Writfold", "This page is not part of writfold.dev.", None,
      '''  <main id="main" class="wrap error-page" tabindex="-1"><p class="eyebrow">404 / Page not found</p><h1>This page isn't in the record.</h1><p>The address may have changed, or the page may never have existed.</p><div class="actions"><a class="button" href="/">Back to the overview</a><a href="/quickstart.html">Quickstart</a><a href="/concepts.html">Concepts</a></div></main>
 ''')
 # Every address published before keeps a stub: a meta refresh and one link, no script.
 EXECUTION = ("gates", "plans", "policy", "skills", "guards", "delivery")
-STUBS = {"earlier.html": ("/", "the overview"), "status.html": ("/#preview", "the release status"),
+STUBS = {"earlier.html": ("/", "the overview"), "status.html": ("/assurance.html#preview", "the release status"),
          "how.html": ("/quickstart.html", "the quickstart"),
          "docs.html": ("/quickstart.html", "the quickstart"), "glossary.html": ("/concepts.html", "Concepts"),
          **{name: ("/concepts.html", "Concepts") for name in ("tuft.html", "splicery.html", "weft.html")},

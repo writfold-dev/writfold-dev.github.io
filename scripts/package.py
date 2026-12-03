@@ -8,7 +8,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = (
-    ".nojekyll", "404.html", "CNAME", "LICENSE.txt", "index.html", "quickstart.html", "concepts.html", "how.html", "status.html",
+    ".nojekyll", "404.html", "CNAME", "LICENSE.txt", "index.html", "quickstart.html", "concepts.html", "assurance.html", "how.html", "status.html",
     # Redirect stubs for the ten How it works pages (scripts/build_pages.py, STUBS).
     "how/gates.html", "how/plans.html", "how/policy.html", "how/skills.html", "how/guards.html",
     "how/delivery.html", "how/ladder.html", "how/sessions.html", "how/stores.html", "how/checkpoints.html",
