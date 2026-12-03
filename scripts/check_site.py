@@ -5,6 +5,11 @@
     check_site.py --baseline   the same, written to budget-baseline.json
     check_site.py --check      refuse (exit 1) on any problem listed below the table
 
+A problem is a total or a page over its limit in budgets.json (unless an exception row
+there gives the file or total, the measure, a higher limit and a reason), a broken
+internal link or anchor, a duplicate ID, a load from another origin, and a file in assets/ that is unlisted or unreferenced.
+scripts/package.py runs --check before it copies anything.
+
 Reads the allowlist (FILES in scripts/package.py) and the limits in budgets.json.
 Standard library only; fetches nothing; two runs on the same tree give the same bytes.
 """
@@ -178,8 +183,6 @@ def measure():
         "pages": sum(1 for r in files.values() if r["kind"] == "page"),
         "page_raw": total("page"),
         "words": total("page", "words"),
-        "stubs": sum(1 for r in files.values() if r["kind"] == "stub"),
-        "stub_max": max([r["raw"] for r in files.values() if r["kind"] == "stub"] or [0]),
         "css_raw": total("css"),
         "js_raw": total("js"),
         "fonts_raw": total("font"),
@@ -241,10 +244,6 @@ def problems(report):
                 found.append(f"{name}: link {href} names no published file")
             elif frag and f.endswith(".html") and frag not in parsed[f].ids:
                 found.append(f"{name}: link {href}: {f} has no id {frag!r}")
-        if p.refresh is not None:
-            t = target(name, p.refresh)
-            if t and t[0] in parsed and parsed[t[0]].refresh is not None:
-                found.append(f"{name}: stub points at the stub {t[0]}")
     for name, text in css.items():
         for url in re.findall(r"url\(['\"]?([^)'\"]+)", text):
             if not url.startswith("data:"):
@@ -256,6 +255,33 @@ def problems(report):
     for name in FILES:
         if name.startswith("assets/") and name not in used:
             found.append(f"{name}: listed but no page or stylesheet references it")
+    return found
+
+
+def over(report, limits):
+    """Every total and page over its budget, after the reasoned exceptions."""
+    allowed = {}
+    for row in limits.get("exceptions", []):
+        if not str(row.get("reason", "")).strip():
+            return [f"budgets.json: the exception for {row.get('file')} gives no reason"]
+        allowed[(row["file"], row.get("measure", "raw"))] = row["limit"]
+    found = []
+    for key, limit in limits.get("totals", {}).items():
+        limit = allowed.get(("totals", key), limit)
+        if report["totals"][key] > limit:
+            found.append(f"total {key} is {report['totals'][key]}, over its budget of {limit}")
+    for name, lims in limits.get("pages", {}).items():
+        r = report["files"].get(name)
+        if r is None or r["kind"] != "page":
+            found.append(f"{name}: budgeted but not a published page")
+            continue
+        for measure, limit in lims.items():
+            limit = allowed.get((name, measure), limit)
+            if r[measure] > limit:
+                found.append(f"{name}: {measure} {r[measure]}, over its budget of {limit}")
+    for name, r in report["files"].items():
+        if r["kind"] == "page" and name not in limits.get("pages", {}):
+            found.append(f"{name}: a substantive page with no budget")
     return found
 
 
@@ -272,7 +298,7 @@ def table(report, limits):
         extra = r.get("words", r.get("to", ""))
         out.append(f"{name:34} {r['kind']:9} {r['raw']:>8} {r['gzip']:>7} {extra!s:>6}")
     out += ["", f"{'total':34} {'today':>10} {'budget':>10}"]
-    for key in ("pages", "page_raw", "words", "stubs", "stub_max", "css_raw", "js_raw", "fonts_raw",
+    for key in ("pages", "page_raw", "words", "css_raw", "js_raw", "fonts_raw",
                 "social_raw", "installer_raw", "allowlist_files", "allowlist_raw", "home_cold_gzip",
                 "generator", "capture_tooling", "checker"):
         limit = limits.get("totals", {}).get(key, "")
@@ -299,8 +325,9 @@ def main():
     ap.add_argument("--check", action="store_true", help="exit 1 when anything is refused")
     args = ap.parse_args()
     report = measure()
-    report["problems"] = problems(report)
-    print(table(report, budgets()))
+    limits = budgets()
+    report["problems"] = over(report, limits) + problems(report)
+    print(table(report, limits))
     print("\n".join(["", f"problems: {len(report['problems'])}"] + ["  " + x for x in report["problems"]]))
     if args.report or args.baseline:
         write(report, ROOT / ("budget-baseline.json" if args.baseline else "budget-report.json"))

@@ -8,12 +8,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = (
-    ".nojekyll", "404.html", "CNAME", "LICENSE.txt", "index.html", "quickstart.html", "concepts.html", "assurance.html", "how.html", "status.html",
-    # Redirect stubs for the ten How it works pages (scripts/build_pages.py, STUBS).
-    "how/gates.html", "how/plans.html", "how/policy.html", "how/skills.html", "how/guards.html",
-    "how/delivery.html", "how/ladder.html", "how/sessions.html", "how/stores.html", "how/checkpoints.html",
-    # Redirect stubs for addresses that were published earlier; they carry no content.
-    "earlier.html", "docs.html", "glossary.html", "tuft.html", "weft.html", "splicery.html",
+    ".nojekyll", "404.html", "CNAME", "LICENSE.txt", "index.html", "quickstart.html", "concepts.html", "assurance.html",
     # The installer, served as https://writfold.dev/install.sh. GitHub Pages picks the
     # content type from the extension (application/x-sh); `curl … | sh` ignores it.
     "install.sh",
@@ -38,6 +33,13 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "_site",
                         help="New artifact directory; existing destinations are never replaced")
     args = parser.parse_args()
+    # The size budgets, links and anchors (scripts/check_site.py), before anything
+    # is copied: the same refusal runs in `scripts/release site` and in pages.yml.
+    import check_site
+    report = check_site.measure()
+    refused = check_site.over(report, check_site.budgets()) + check_site.problems(report)
+    if refused:
+        raise SystemExit("Refused by scripts/check_site.py:\n  " + "\n  ".join(refused))
     actual = {name: digest(ROOT / name) for name in FILES}
     if args.refresh_manifest:
         manifest = {

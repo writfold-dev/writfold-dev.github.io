@@ -4,29 +4,28 @@ The pre-release introduction to Writfold at **writfold.dev**. Plain HTML and CSS
 
 ## Pages
 
-- `index.html`: the overview, in under 450 words: the hero and the install line, the journey as one strip of links into Concepts (Knowledge, Plan, Governed execution, Evidence, Reviewed improvement), one real excerpt (a fresh clone resuming the run, cut from the quickstart's capture), Remember, Verify and Improve in a sentence each, and one preview line. No terminal frame and no font load here.
-- `quickstart.html`: the one journey. One demo repository, `harbor`, and one run, "Batch ledger writes", in five beats: install and start, recover knowledge, plan and check, hand over, reflect. Each beat is a few commands with real, trimmed output of the release binary, cut from the captures `scripts/examples/story-demo.sh` writes. The installer's detail (what it does, its options, the manual steps) is a disclosure in the first beat.
-- `concepts.html`: the model in five anchors, in the journey's order: `#knowledge` (records, the index and the ontology ladder, with its one drawing from `scripts/diagrams.py`), `#execution` (runs, plans, gates, policy, skills, guard rules, delivery modes, with the one `writfold watch` capture), `#evidence` (receipts, premises, citations), `#continuity` (sessions, checkpoints, attached stores) and `#improvement` (reflection and proposals). Each anchor is one or two paragraphs, at most one real file or capture, and links to its guides.
-- `how.html` and the ten `how/*.html` pages: stubs to the quickstart and to their Concepts anchor.
-- `assurance.html`: what is proved, model-checked, tested and only trusted (`#boundary`), partial and unknown answers (`#unknown`), what a guard can hold and the receiver (`#receiver`), results a reader can rerun (`#replay`), and the release status (`#preview`: version, platform, release notes, Releases, what is built, milestones, issues). Every claim links to the law, the guide section or the recorded result behind it in the product repository. The release log, roadmap, what runs today and the FAQ are not on the site: release notes are `docs/guide/changes.md`, what is built is the status column of `docs/guide/README.md`, and what is planned is the GitHub milestones.
-- `status.html`: a stub to `/assurance.html#preview`.
+Four pages, and the detail on GitHub. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them rather than restate them.
+
+- `index.html`: the overview, under 450 words: the hero and install line, the journey as one strip of links into Concepts, one real excerpt (a fresh clone resuming the run), Remember, Verify and Improve in a sentence each, and a preview line. No terminal frame or font.
+- `quickstart.html`: one demo repository, `harbor`, and one run, "Batch ledger writes", in five beats (install and start, recover knowledge, plan and check, hand over, reflect), each with real, trimmed output of the release binary.
+- `concepts.html`: the model in five anchors (`#knowledge`, `#execution`, `#evidence`, `#continuity`, `#improvement`), each one short paragraph and links to its guides; the ladder drawing and the one `writfold watch` capture.
+- `assurance.html`: what is proved, model-checked, tested and only trusted, partial and unknown answers, what a guard can hold, results a reader can rerun, and the release status (`#preview`). Every claim links to the law, guide section or recorded result behind it.
 - `install.sh`: the installer, served as `https://writfold.dev/install.sh` (see "Releasing the installer").
-- `earlier.html`, `docs.html`, `glossary.html`, `status.html`, the How addresses and three more stubs listed in `STUBS` in `scripts/build_pages.py`: redirects for addresses that were published before. Each holds a `meta refresh` and one link to the overview or How it works, and no other content.
 - `404.html`: the missing-page response.
 
-Full file layouts, complete configuration files and exact output live in the Writfold repository under `docs/guide/`, and the pages link there (`https://github.com/writfold-dev/writfold/blob/main/docs/guide/<page>.md`). Keep the site short and plain: a first-time visitor should understand it in about five minutes. Move detail to a guide and link it, and leave out anything that is about how Writfold is built rather than what it does for its user.
+Old addresses (`how.html`, `how/*.html`, `status.html` and earlier stubs) were deleted on 3 December 2026 by the owner's decision, not redirected. The release log, roadmap, what runs today and the FAQ are not on the site: release notes are `docs/guide/changes.md`, what is built is the status column of `docs/guide/README.md`, and what is planned is the GitHub milestones.
 
-Describe only exercised capabilities as running. Everything else is labelled with a `Next` or `Planned` chip.
+Describe only exercised capabilities as running; anything planned is a link to its issue or left out.
 
 ## Writing pages
 
-The HTML pages are written by `scripts/build_pages.py` from shared parts (head, header, footer), with syntax highlighting from `scripts/highlight.py`. Highlighting happens here, at authoring time; the site loads no highlighting script.
+The HTML pages are written by `scripts/build_pages.py` from shared parts (head, header, footer, `page`, `pre`, `shot`, `file_panel`, the 404 page) and four page sources, `scripts/pages/{home,quickstart,concepts,assurance}.py`, with syntax highlighting from `scripts/highlight.py`. Highlighting happens here, at authoring time; the site loads no highlighting script.
 
 ```sh
 python3 scripts/build_pages.py
 ```
 
-Edit copy in `scripts/build_pages.py`, run it, and review the HTML it writes. The committed HTML is still the publication input: packaging and publishing never run these scripts.
+Edit a page's copy in `scripts/pages/<name>.py`, run the script, and review the HTML it writes. The committed HTML is still the publication input: packaging and publishing never run these scripts.
 
 - Code panels take a language: `session` (lines starting with `$ ` are commands, the rest is `writfold` output), `shell`, `toml` or `md`.
 - The quickstart follows one demo repository, `harbor`, whose files are kept at their real paths in `scripts/examples/story/harbor/`; a file panel reads them from there. Output panels are never typed: `shot()` cuts them from `scripts/examples/story/output/<beat>.site.txt`, a command missing from the capture stops the build, and lines left out become `…`. To refresh after a release changes what the binary prints: `sh scripts/examples/story-demo.sh DIR OUT` with the release `writfold`, `git` and `cargo` on PATH (DIR must not exist), then `python3 scripts/examples/story-trim.py OUT`, copy `OUT/<beat>.site.txt`, `OUT/version.txt` and `OUT/checkpoint.md` into `scripts/examples/story/output/`, and rebuild. The page names the release from `version.txt`. A change to a repository file is made in `story/harbor/` and the demo run again; the demo stops if `writfold kb lint` does not read the repository clean.
@@ -64,8 +63,8 @@ python3 -m http.server 8081 --bind 127.0.0.1 --directory _site
 
 Before publishing, check:
 
-- every internal link and anchor resolves, IDs are unique and no stub points at a stub (`python3 scripts/check_site.py --check`); the HTML is well-formed;
-- `index.html`, `quickstart.html` and `concepts.html` at 1440 and 360 pixels wide, in light and dark, with no horizontal overflow, the code panels and the install command included, and the box borders of each terminal capture in straight columns;
+- every internal link and anchor resolves, IDs are unique and every budget holds (`python3 scripts/check_site.py --check`, which `scripts/package.py` also runs); the HTML is well-formed;
+- the four pages at 1440 and 360 pixels wide, in light and dark, with no horizontal overflow, the code panels and the install command included, and the box borders of each terminal capture in straight columns;
 - the System, Light and Paper Dark theme choices, disabled JavaScript, 200% text zoom, and the keyboard skip link and focus;
 - the packaged artifact in `_site/`, not only the working tree.
 
@@ -79,7 +78,9 @@ These are website checks, not product qualification.
 python3 scripts/check_site.py --report    # prints the table, writes budget-report.json (not committed)
 ```
 
-Per file it gives raw and gzip bytes (`gzip -9`, no timestamp) and, for each substantive page, the words visible inside `<main>` with `<pre>`, `<script>` and `<style>` left out. Totals: pages, page bytes, words, stubs, CSS, JS, fonts, the social image, the installer, the whole allowlist, the cold home visit (the gzip sum of `index.html` and every local file it loads, the social image left out) and the generator (`scripts/*.py` and page sources; capture tooling under `scripts/examples/` and `scripts/frames/` and the checker itself are listed apart). The limits are in `budgets.json`. `budget-baseline.json` is the report at the v0.6.0-dev.63 site commit, before the compact site.
+Per file it gives raw and gzip bytes (`gzip -9`, no timestamp) and, for each substantive page, the words visible inside `<main>` with `<pre>`, `<script>` and `<style>` left out. Totals: pages, page bytes, words, CSS, JS, fonts, the social image, the installer, the whole allowlist, the cold home visit (the gzip sum of `index.html` and every local file it loads, the social image left out) and the generator (`scripts/*.py` and page sources; capture tooling under `scripts/examples/` and `scripts/frames/` and the checker itself are listed apart). The limits are in `budgets.json`. `budget-baseline.json` is the report at the v0.6.0-dev.63 site commit, before the compact site.
+
+`--check` refuses (exit 1): a total or a page over its limit, a substantive page with no budget, a broken internal link or anchor, a duplicate ID, a load from another origin, and a file in `assets/` that is unlisted or that nothing references. An exception is a row in `budgets.json` under `exceptions`: `{"file": "concepts.html" or "totals", "measure": "raw", "limit": N, "reason": "…"}`; a row without a reason is itself refused. `scripts/package.py` runs the same check before it copies anything, so `scripts/release site` and the `pages.yml` workflow refuse alike. `python3 scripts/test_check_site.py` plants an oversized page, an unlisted asset and a broken anchor in copies of the site and expects both the check and `package.py` to refuse each.
 
 ## Releasing the installer
 
