@@ -17,7 +17,7 @@ from term_glyphs import uncovered
 import diagrams
 
 SITE = Path(__file__).resolve().parent.parent
-VERSION = "v0.6.0-dev.61"
+VERSION = "v0.6.0-dev.62"
 RELEASED = "2 December 2026"
 RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
@@ -867,13 +867,13 @@ ROAD = "".join([
     step("Premises on gates", "A gate names the records its check is about; its receipt records their revisions and reads stale once one moves. Proved in Lean, model-checked in TLA+.", "Done"),
     step("Adopting a moved premise", "Accept a changed record for one done step on the record, with a reason, without rewriting the completion or passing a gate. Proved in Lean.", "Done"),
     step("Answers as of a commit", "<code>--at COMMIT</code> on the read verbs answers from the knowledge base as it was at that commit. Proved in Lean.", "Done"),
+    step("Links from commit trailers", "<code>status</code>, <code>why</code> and <code>uses</code> show the tracker items commit trailers name, and say when the history read was incomplete. Proved in Lean.", "Done"),
     step("Pages past the work limit", "Resumable pages over a large graph answer.", "Planned"),
     step("Lessons in the handover", "An accepted lesson, scoped to a project, shown to a fresh session with its source and freshness.", "Planned"),
     step("Revising a plan mid-run", "Replace the rest of a run&rsquo;s route without dropping a required step or gate.", "Planned"),
     step("Comparing loop rounds", "Say whether a round checked the same thing with the same result as the last one.", "Planned"),
     step("Citations as links", "Posted text with each citation rendered as a pinned link, instead of removed.", "Planned"),
     step("Finding records by what people call them", "Acronyms, kind words and typos in the body.", "Planned"),
-    step("Links from commits and trackers", "Links read from commit trailers and tracker references.", "Planned"),
     step("Access control and signing", "Writfold stays a tool for one person and their agents.", "Not planned"),
 ])
 ISSUES = "https://github.com/writfold-dev/writfold/issues/"
@@ -891,7 +891,8 @@ IN_PROGRESS = (f'''    <section id="in-progress" class="section" aria-labelledby
 def rel(version):
     return f'Preview <a href="{RELEASES}tag/{version}">{version}</a>'
 LOG = "".join(f"<li><time>{d}</time><p>{t}</p></li>" for d, t in [
-    ("3 Dec 2026", f'{rel(VERSION)}: answers as of a commit. <code>brief</code>, <code>context</code>, <code>why</code>, <code>find</code>, <code>status</code>, <code>impact</code>, <code>path</code> and <code>uses</code> take <code>--at COMMIT</code> and answer from the knowledge base as it was at that commit, read from Git&rsquo;s objects; which records an answer as of a commit reads is proved in Lean. An unknown commit, or one before the knowledge base existed, is refused. Answers without <code>--at</code> are unchanged.'),
+    ("3 Dec 2026", f'{rel(VERSION)}: links from commit trailers. <code>status</code> of a record now lists each tracker item that a <code>Refs</code> or <code>Closes</code> trailer names on a commit behind it, and says <code>tracker=unknown</code> instead of <em>none</em> when the history it read was shallow, cut short or unreadable; that rule is proved in Lean. <code>why</code> shows the items beside each decision, and <code>uses \'#31\'</code> lists the commits that name an item. Links learned from history never count as records.'),
+    ("3 Dec 2026", f'{rel("v0.6.0-dev.61")}: answers as of a commit. <code>brief</code>, <code>context</code>, <code>why</code>, <code>find</code>, <code>status</code>, <code>impact</code>, <code>path</code> and <code>uses</code> take <code>--at COMMIT</code> and answer from the knowledge base as it was at that commit, read from Git&rsquo;s objects; which records an answer as of a commit reads is proved in Lean. An unknown commit, or one before the knowledge base existed, is refused. Answers without <code>--at</code> are unchanged.'),
     ("3 Dec 2026", f'{rel("v0.6.0-dev.60")}: a fix where the two readers still disagreed. A link written from an asset&rsquo;s other name (an alias or locator) counted for <code>vocab check</code> but was missed by <code>find --where out:</code>. Now one proved reader resolves a link&rsquo;s end for both, and a name two assets answer to is undecided for each instead of guessed. A new developer harness generates knowledge bases and checks the binary&rsquo;s answers against the Lean model record by record: over a thousand of them it finds this fault on the previous release and nothing on this one.'),
     ("3 Dec 2026", f'{rel("v0.6.0-dev.59")}: a brief that shows every open run. <code>brief</code> now lists the other open runs after the newest, up to five, and counts the rest with a pointer to <code>runs --open</code>; how many it shows and leaves out is proved in Lean. At the root of a repository that is its own knowledge base, the brief is headed as KB-wide instead of by a project. <code>stale</code> says which citations it checked and found fresh, not only the count. The tour&rsquo;s <a href="how/checkpoints.html">Checkpoints</a> page now resumes with <code>brief</code>.'),
     ("3 Dec 2026", f'{rel("v0.6.0-dev.58")}: adopting a moved premise. When a record a done step relied on has changed and the work still stands, <code>plan repin --step S --premise ID --revision REV --reason &hellip; --by &hellip;</code> says so on the record: one premise of one step, at the exact revision you name, never &ldquo;the latest&rdquo;. The original completion and its receipts stay byte for byte; <code>plan status</code> shows the premise as <code>[adopted]</code> with who and why, and a gate that no longer holds stays stale until it is run again. Plain <code>plan repin</code> is unchanged. The knowledge journey now replays the whole path, from declared words to an adopted premise and a fresh check, on the release binary.'),
