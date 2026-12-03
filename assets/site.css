@@ -477,3 +477,5 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-si
   .links th, .links td { display: block; padding: 1px 0; border: 0; }
   .links td:nth-child(3)::before { content: "names "; color: var(--muted); }
 }
+.journey { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin-top: 1.5rem; font-weight: 600; }
+.journey span { color: var(--muted); }

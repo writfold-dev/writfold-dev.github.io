@@ -93,23 +93,6 @@ def pre(label, text, lang="session"):
     return (f'<pre class="code-panel lang-{lang}" tabindex="0" aria-label="{label}"><code>'
             f'{highlight(text.strip(chr(10)), lang)}</code></pre>')
 
-def pill(text, kind):
-    return f'<span class="pill pill-{kind}">{text}</span>'
-
-ANSWER = f'''<figure id="example" class="visual">
-        <figcaption><span class="chip chip-parts">Illustration</span> Invented content, in the shape <code>kb why</code> prints. The evidence is code pinned at a commit, flagged because those lines have moved.</figcaption>
-        <div class="card answer">
-          <p class="card-cmd"><code><span class="syntax-prompt">$ </span>writfold kb why "batch writes"</code></p>
-          <p class="answer-head">{pill("accepted", "ok")} <strong>Batch ledger writes</strong> <span class="src">proposals/decision/2026-11-02-batch-writes/proposal.md:5</span></p>
-          <dl class="answer-rows">
-            <div><dt>Decided</dt><dd>by api-review on 2026-11-05 <span class="src">:11</span></dd></div>
-            <div><dt>Why</dt><dd>One transaction per 500 rows keeps replay under a minute. <span class="src">:25</span></dd></div>
-            <div><dt>Evidence</dt><dd><code>harbor src/ledger.rs:40-72</code> {pill("moved → 44-76", "warn")} <span class="src">:31</span></dd></div>
-          </dl>
-          <ul class="card-foot"><li>31 of 31 records examined</li><li>nothing omitted</li><li class="warn">1 source stale</li></ul>
-        </div>
-      </figure>'''
-
 # Captured terminal frames. Each is the <span> fragment the capture tool wrote, kept in
 # scripts/frames/<name>.html. To publish a new capture, replace the file, adjust its label
 # here if the picture changed, and run this script again.
@@ -165,76 +148,6 @@ echo "$(cut -d' ' -f1 writfold-x86_64-linux-musl.sha256)  writfold-x86_64-linux-
 install -m 755 writfold-x86_64-linux-musl ~/.local/bin/writfold
 claude plugin marketplace add writfold-dev/writfold
 claude plugin install writfold@writfold'''
-
-# ---------------------------------------------------------------- index
-DESC_HOME = ("Writfold keeps a coding agent's memory, plans, checks and reflections as plain files in Git, "
-             f"so a fresh session can pick the work up, see what is owed and recheck it. Preview: {VERSION}.")
-index = f'''  <main id="main" class="wrap" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">Git-native project continuity for coding agents</p>
-      <h1 id="hero-title">Keep agent work moving<br><span>across sessions.</span></h1>
-      <p class="lede">Writfold keeps project memory, plans, checks and reflections as plain files in Git. A fresh session can recover the work, see what is still owed, and recheck evidence when its inputs change.</p>
-      <div class="two-up cols-3">
-        <div class="capability"><h2>Remember</h2><p>A new session reads a short brief and the run&rsquo;s last checkpoint, not the whole project, and asks why something was decided. Every answer names its source and says when that source has moved. Commit and push the run&rsquo;s files, and it resumes on any machine.</p></div>
-        <div class="capability"><h2>Verify</h2><p>Not the model: the process around it. Each check leaves a receipt tied to the exact bytes it checked, and what is done, owed or stale is computed from files in Git, the same on every machine. A receiver can re-judge the required gates itself with <code>handoff check</code>.</p></div>
-        <div class="capability"><h2>Improve</h2><p>A run can end with a recorded reflection and up to three cited proposals for you to accept or drop. That is feedback through records you review: no model is trained, and reuse of past lessons is <a href="{ISSUES}108">planned</a>, not claimed.</p></div>
-      </div>
-      <div class="hero-install">
-        {copy_line(ONE_LINER, "Install command")}
-        <p class="fine-print">Prints its plan first; asks before touching <code>~/.claude</code>. <a href="/quickstart.html#install">What it does <span aria-hidden="true">→</span></a></p>
-      </div>
-      <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="{REL}">{VERSION}</a>, {RELEASED}. Linux x86_64 or WSL2. <a href="/quickstart.html">Quickstart</a> · <a href="/assurance.html#preview">Status</a></span></p>
-    </section>
-
-    <section id="problems" class="section" aria-labelledby="problems-title">
-      <div class="section-heading"><p class="eyebrow">What it solves</p><h2 id="problems-title">Two problems, one set of files in Git</h2></div>
-      <div class="two-up">
-        <div class="capability"><h2><a href="#deterministic">Runs that come out the same</a></h2><p>An agent&rsquo;s run is a graph of steps, each owing checks you define. Where the run stands is folded from files that are only ever added, so the same files give the same answer on every machine, never a model&rsquo;s guess. The fold is proved in Lean and its file protocol model-checked in TLA+.</p></div>
-        <div class="capability"><h2><a href="#ladder">A project that speaks its own words</a></h2><p>The ontology ladder: declare your kinds of thing, how they relate and change, and the rules that hold them. The knowledge base is then read, queried and guarded in those words: a record that does not fit is flagged, a write that would not fit is refused, and a rule is a gate.</p></div>
-      </div>
-    </section>
-
-    <section id="deterministic" class="section" aria-labelledby="deterministic-title">
-      <div class="section-heading"><p class="eyebrow">Run determinism</p><h2 id="deterministic-title">A plan the agent walks, with checks that leave receipts</h2><p>What the agent writes is its own; what Writfold says about it is derived from the records, never from a model.</p><p>Each task is a run with a plan: a graph of steps, spliced from templates and from the skills the agent loads. Each step names its gates: checks you define, such as your tests. The run&rsquo;s files are only ever added, and every read folds them into the same plan, on any machine, in any order Git lists them. <code>writfold watch</code> shows the plan in your terminal.</p></div>
-      <p><code>writfold watch</code> shows the plan in your terminal: <a href="/concepts.html#execution">a capture</a>.</p>
-      <p>A finished plan says how it finished: <code>complete</code>, <code>complete-with-exceptions</code>, <code>policy-moved</code>.</p>
-      <p class="fine-print">Gates report; they block nothing by themselves. A guard rule you add can deny a command such as <code>git commit</code> until they are met, and <a href="/concepts.html#execution">your policy</a> says which outcomes meet a gate.</p>
-      {more('<a href="/quickstart.html">the five-minute quickstart, with real output</a>')}
-    </section>
-
-    <section id="ladder" class="section" aria-labelledby="ladder-title">
-      <div class="section-heading"><p class="eyebrow">The ontology ladder</p><h2 id="ladder-title">Taxonomy, ontology, knowledge base, guardrails</h2><p>Your team&rsquo;s words, in four rungs, each built on the one below: the kinds of thing there are, how they relate and change, the records that are instances of both, and the rules that hold all three. Declaring is optional at every rung; a knowledge base with no vocabulary behaves as it always did.</p></div>
-      <figure class="diagram-figure">{diagrams.ladder()}<figcaption><span class="chip chip-parts">Drawing</span> Each rung declares its words in TOML under <code>.writfold/vocabulary/</code>, flags the records that do not fit when it reads, and refuses the writes that would not fit.</figcaption></figure>
-      <dl class="callouts">
-        <div><dt><code>is_a</code> Declared</dt><dd>Kinds in a tree with required and typed fields, relations with their ends and counts, lifecycles whose states change only along declared edges. A mistake is reported at the line where it was made.</dd></div>
-        <div><dt><code>find --where</code> Asked</dt><dd>Records by kind, state, field and link, paths between them, and what a record may do next. Every row cites the declaration and the link behind it, and &ldquo;none&rdquo; is said only after every record was read.</dd></div>
-        <div><dt><code>[needs]</code> Held</dt><dd>A query is a gate (<code>--expect none</code>), and a lifecycle edge can need that gate passed for the very record that crosses it. A receipt goes stale when anything it read moves.</dd></div>
-      </dl>
-      {more('<a href="/concepts.html#knowledge">the four rungs</a>', guide("ontology-ladder", "the ladder guide"))}
-    </section>
-
-    <section id="resumable" class="section" aria-labelledby="resumable-title">
-      <div class="section-heading"><p class="eyebrow">Resumable</p><h2 id="resumable-title">A new session reads a brief, not the project</h2><p>Three commands carry work from one session to the next.</p></div>
-      <dl class="callouts">
-        <div><dt><code>kb checkpoint</code></dt><dd>Writes a note into the run for the next session.</dd></div>
-        <div><dt><code>kb resume</code></dt><dd>Shows where the run stopped: its last notes, plan step and owed gates.</dd></div>
-        <div><dt><code>kb brief</code></dt><dd>Shows where the project stands. The Claude Code plugin adds it at session start.</dd></div>
-      </dl>
-      <p>The agent can also ask why something was decided. Every line of the answer names its source, and says so when that source has moved.</p>
-      {ANSWER}
-    </section>
-
-    <section id="git" class="section" aria-labelledby="git-title">
-      <div class="section-heading"><p class="eyebrow">No server</p><h2 id="git-title">Plain files in Git, and one binary</h2></div>
-      <div class="three-up">
-        <div class="capability"><h3>Git is the source of truth</h3><p>Decisions, tickets, runs and receipts are Markdown and JSON files. Writfold writes them and leaves the commit to you.</p></div>
-        <div class="capability"><h3>Nothing else to run</h3><p>No server and no account. A new machine needs <code>git clone</code> and the binary.</p></div>
-        <div class="capability"><h3>Your agent stays yours</h3><p>It keeps its own loop and model. Writfold records and reports; it runs no model and sends nothing.</p></div>
-      </div>
-    </section>
-  </main>
-'''
-page("index.html", "Writfold — Git-native project continuity for coding agents", DESC_HOME, "/", index)
 
 # ---------------------------------------------------------------- captures and files
 # The demo repository `harbor` is kept at its real paths in scripts/examples/story/harbor/,
@@ -361,6 +274,43 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
 page("quickstart.html", "Quickstart — Writfold",
      "Writfold in five steps on one demo repository, with real output: install, recover what the project knows, plan and check, hand over to another machine, reflect.",
      "/quickstart.html", quickstart)
+
+# ---------------------------------------------------------------- index
+DESC_HOME = ("Writfold keeps a coding agent's knowledge, plans, checks and reflections as plain files in Git, "
+             f"so a fresh session on any machine picks the work up and sees what still holds. Preview: {VERSION}.")
+JOURNEY = [("knowledge", "Knowledge"), ("execution", "Plan"), ("execution", "Governed execution"),
+           ("evidence", "Evidence"), ("improvement", "Reviewed improvement")]
+journey = '<span aria-hidden="true"> → </span>'.join(f'<a href="/concepts.html#{a}">{w}</a>' for a, w in JOURNEY)
+index = f'''  <main id="main" class="wrap" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Git-native project continuity for coding agents</p>
+      <h1 id="hero-title">Keep agent work moving<br><span>across sessions.</span></h1>
+      <p class="lede">Writfold keeps what a project knows, the plan an agent follows and the evidence of each check as plain files in Git, so a fresh session on any machine can pick the work up and see what still holds.</p>
+      <div class="hero-install">
+        {copy_line(ONE_LINER, "Install command")}
+        <p class="fine-print">Prints its plan first; asks before touching <code>~/.claude</code>. <a href="/quickstart.html">The five-minute quickstart <span aria-hidden="true">→</span></a></p>
+      </div>
+      <nav class="journey" aria-label="The journey">{journey}</nav>
+    </section>
+
+    <section id="resume" class="section" aria-labelledby="resume-title">
+      <div class="section-heading"><h2 id="resume-title">A fresh clone resumes the run</h2><p>On another machine, after <code>git clone</code>: where the plan stands, what is still owed and the last note. Real output of <code>writfold {CAPTURED}</code> from <a href="/quickstart.html#handover">the quickstart</a>, trimmed.</p></div>
+      {pre("Command and its output", shot("handover", "--here", keep=[r"^plan", r"^  next", r"^gate", r"^  note:"]))}
+    </section>
+
+    <section id="what" class="section" aria-labelledby="what-title">
+      <div class="section-heading"><h2 id="what-title" class="visually-hidden">What it does</h2></div>
+      <div class="two-up cols-3">
+        <div class="capability"><h3>Remember</h3><p>A session reads a short brief and the run&rsquo;s last note, and every answer names the file and line it came from. <a href="/concepts.html#continuity">Continuity</a></p></div>
+        <div class="capability"><h3>Verify</h3><p>Each check leaves a receipt tied to the bytes it checked, and what is done, owed or stale is computed from Git. <a href="/assurance.html">Assurance</a></p></div>
+        <div class="capability"><h3>Improve</h3><p>A run ends with a reflection and proposals that a person accepts or drops; no model is trained. <a href="/concepts.html#improvement">Reflection</a></p></div>
+      </div>
+      <p>Git is the source of truth, the local index can always be rebuilt, and it works with your agent: no server, no account, no model of its own.</p>
+      <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="{REL}">{VERSION}</a>, {RELEASED}. Linux x86_64 or WSL2. <a href="{GUIDE}changes.md">Release notes</a> · <a href="/assurance.html#preview">Status</a></span></p>
+    </section>
+  </main>
+'''
+page("index.html", "Writfold — Git-native project continuity for coding agents", DESC_HOME, "/", index)
 
 # ---------------------------------------------------------------- concepts
 # One model in five parts, in the order of the quickstart's journey. Each part is a few
