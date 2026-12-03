@@ -17,7 +17,7 @@ from term_glyphs import uncovered
 import diagrams
 
 SITE = Path(__file__).resolve().parent.parent
-VERSION = "v0.6.0-dev.60"
+VERSION = "v0.6.0-dev.61"
 RELEASED = "2 December 2026"
 RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
@@ -866,13 +866,14 @@ ROAD = "".join([
     step("A standard reading of the vocabulary", "<code>kb export</code> writes the kinds, fields and relations as RDFS and SHACL Core, with a list of what they cannot carry.", "Done"),
     step("Premises on gates", "A gate names the records its check is about; its receipt records their revisions and reads stale once one moves. Proved in Lean, model-checked in TLA+.", "Done"),
     step("Adopting a moved premise", "Accept a changed record for one done step on the record, with a reason, without rewriting the completion or passing a gate. Proved in Lean.", "Done"),
+    step("Answers as of a commit", "<code>--at COMMIT</code> on the read verbs answers from the knowledge base as it was at that commit. Proved in Lean.", "Done"),
     step("Pages past the work limit", "Resumable pages over a large graph answer.", "Planned"),
     step("Lessons in the handover", "An accepted lesson, scoped to a project, shown to a fresh session with its source and freshness.", "Planned"),
     step("Revising a plan mid-run", "Replace the rest of a run&rsquo;s route without dropping a required step or gate.", "Planned"),
     step("Comparing loop rounds", "Say whether a round checked the same thing with the same result as the last one.", "Planned"),
     step("Citations as links", "Posted text with each citation rendered as a pinned link, instead of removed.", "Planned"),
     step("Finding records by what people call them", "Acronyms, kind words and typos in the body.", "Planned"),
-    step("Links from commits and trackers, and <code>--at</code>", "Links read from commit trailers and tracker references, and answers as of a given commit.", "Planned"),
+    step("Links from commits and trackers", "Links read from commit trailers and tracker references.", "Planned"),
     step("Access control and signing", "Writfold stays a tool for one person and their agents.", "Not planned"),
 ])
 ISSUES = "https://github.com/writfold-dev/writfold/issues/"
@@ -890,7 +891,8 @@ IN_PROGRESS = (f'''    <section id="in-progress" class="section" aria-labelledby
 def rel(version):
     return f'Preview <a href="{RELEASES}tag/{version}">{version}</a>'
 LOG = "".join(f"<li><time>{d}</time><p>{t}</p></li>" for d, t in [
-    ("3 Dec 2026", f'{rel(VERSION)}: a fix where the two readers still disagreed. A link written from an asset&rsquo;s other name (an alias or locator) counted for <code>vocab check</code> but was missed by <code>find --where out:</code>. Now one proved reader resolves a link&rsquo;s end for both, and a name two assets answer to is undecided for each instead of guessed. A new developer harness generates knowledge bases and checks the binary&rsquo;s answers against the Lean model record by record: over a thousand of them it finds this fault on the previous release and nothing on this one.'),
+    ("3 Dec 2026", f'{rel(VERSION)}: answers as of a commit. <code>brief</code>, <code>context</code>, <code>why</code>, <code>find</code>, <code>status</code>, <code>impact</code>, <code>path</code> and <code>uses</code> take <code>--at COMMIT</code> and answer from the knowledge base as it was at that commit, read from Git&rsquo;s objects; which records an answer as of a commit reads is proved in Lean. An unknown commit, or one before the knowledge base existed, is refused. Answers without <code>--at</code> are unchanged.'),
+    ("3 Dec 2026", f'{rel("v0.6.0-dev.60")}: a fix where the two readers still disagreed. A link written from an asset&rsquo;s other name (an alias or locator) counted for <code>vocab check</code> but was missed by <code>find --where out:</code>. Now one proved reader resolves a link&rsquo;s end for both, and a name two assets answer to is undecided for each instead of guessed. A new developer harness generates knowledge bases and checks the binary&rsquo;s answers against the Lean model record by record: over a thousand of them it finds this fault on the previous release and nothing on this one.'),
     ("3 Dec 2026", f'{rel("v0.6.0-dev.59")}: a brief that shows every open run. <code>brief</code> now lists the other open runs after the newest, up to five, and counts the rest with a pointer to <code>runs --open</code>; how many it shows and leaves out is proved in Lean. At the root of a repository that is its own knowledge base, the brief is headed as KB-wide instead of by a project. <code>stale</code> says which citations it checked and found fresh, not only the count. The tour&rsquo;s <a href="how/checkpoints.html">Checkpoints</a> page now resumes with <code>brief</code>.'),
     ("3 Dec 2026", f'{rel("v0.6.0-dev.58")}: adopting a moved premise. When a record a done step relied on has changed and the work still stands, <code>plan repin --step S --premise ID --revision REV --reason &hellip; --by &hellip;</code> says so on the record: one premise of one step, at the exact revision you name, never &ldquo;the latest&rdquo;. The original completion and its receipts stay byte for byte; <code>plan status</code> shows the premise as <code>[adopted]</code> with who and why, and a gate that no longer holds stays stale until it is run again. Plain <code>plan repin</code> is unchanged. The knowledge journey now replays the whole path, from declared words to an adopted premise and a fresh check, on the release binary.'),
     ("3 Dec 2026", f'{rel("v0.6.0-dev.57")}: premises on gates. A gate can name the knowledge-base records its check is about (<code>premises = ["HBR-7"]</code>). Its receipt records each record&rsquo;s exact revision, and the receipt reads <code>stale</code> once a premise moves or stops resolving, in every reader: gate status, plan status, guards, lifecycle edges. A premise that does not resolve stops the run before the checker starts; one that changes during the run makes the result <code>unknown</code>. Writfold does not claim the checker read the record, only that it had these bytes before and after the check. Gates without premises decide exactly as before. Proved in Lean and model-checked in TLA+.'),
