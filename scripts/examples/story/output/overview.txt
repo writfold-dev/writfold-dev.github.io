@@ -1,0 +1,51 @@
+$ git ls-files
+.claude/skills/review/SKILL.md
+.gitignore
+.writfold/deliveries/commit-message.toml
+.writfold/deliveries/deny-external.toml
+.writfold/gates/commit-format.toml
+.writfold/gates/commit_format.sh
+.writfold/gates/decommission.toml
+.writfold/gates/findings.toml
+.writfold/gates/research.toml
+.writfold/gates/unit.toml
+.writfold/guards/commit-needs-gates.toml
+.writfold/plans/change.toml
+.writfold/plans/required.toml
+.writfold/plans/research.toml
+.writfold/plans/review.toml
+.writfold/stores/scratch.toml
+.writfold/vocabulary/kinds/database.toml
+.writfold/vocabulary/kinds/service.toml
+.writfold/vocabulary/kinds/workload.toml
+.writfold/vocabulary/lifecycles/service.toml
+.writfold/vocabulary/relations/depends-on.toml
+Cargo.lock
+Cargo.toml
+docs/research/batch-writes.md
+inventory/assets/.gitkeep
+inventory/assets/harbor-api.json
+inventory/assets/harbor-db.json
+inventory/assets/harbor-worker.json
+inventory/relationships/depends-on__harbor-api__harbor-worker.json
+inventory/relationships/depends-on__harbor-worker__harbor-db.json
+src/ledger.rs
+src/lib.rs
+$ writfold kb lint
+# coverage=complete files=18 clean=18 invalid=0 errors=0 warnings=0
+$ writfold kb checkpoint --new-run --project harbor \
+    --task "Batch ledger writes" \
+    --note "harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker."
+run run-20261203T101738Z-f55ee3 [open] Batch ledger writes @runs/run-20261203T101738Z-f55ee3/manifest.json:8 !current
+  field: project=harbor @runs/run-20261203T101738Z-f55ee3/manifest.json:5
+  field: mode=authoring @runs/run-20261203T101738Z-f55ee3/manifest.json:6
+  field: created=2026-12-03T10:17:38Z @runs/run-20261203T101738Z-f55ee3/manifest.json:7
+  field: repo=harbor @runs/run-20261203T101738Z-f55ee3/writfold-run.json:5
+  field: branch=main @runs/run-20261203T101738Z-f55ee3/writfold-run.json:6
+  field: worktree=/tmp/claude-1000/-home-tarek-workspace-writfold/279dc5c2-8f5c-4670-b533-95b846fadaf5/scratchpad/story/home/src/harbor @runs/run-20261203T101738Z-f55ee3/writfold-run.json:7
+  field: base=32b6758dbc396e6fe470a19d853ecc1768f38b46 @runs/run-20261203T101738Z-f55ee3/writfold-run.json:8
+checkpoint 2026-12-03T10:17:38Z entry 1 of 1 @runs/run-20261203T101738Z-f55ee3/checkpoint.md:2
+  note: harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker. @runs/run-20261203T101738Z-f55ee3/checkpoint.md:4
+# note: no project harbor in the KB yet
+# note: written to the work tree; commit it to share it
+# coverage=complete records=9/9 shown=2 omitted=0 kb=32b6758dbc39+dirty:3 index=refreshed:3 cursor=none q=2707982f28f4

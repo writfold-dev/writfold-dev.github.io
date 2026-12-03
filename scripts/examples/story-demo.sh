@@ -162,7 +162,7 @@ export HOME="$DIR/home2"; mkdir -p "$HOME/src"; cd "$HOME/src"
 export WRITFOLD_SESSION=session-d
 run "git clone -q $DIR/harbor.git && cd harbor"
 cd "$HOME/src/harbor"
-run 'writfold kb runs --open'
+run 'writfold kb brief'
 run "writfold kb resume $RUN --here"
 run 'writfold kb repos'
 # The rollout is done: harbor-api no longer calls the worker.

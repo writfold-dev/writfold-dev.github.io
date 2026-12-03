@@ -10,7 +10,7 @@ guard commit-needs-gates [deny] git commit -am batch ledger writes owes: gate un
 # decision=deny basis=judged posture=open rules=1 deny=1 ask=0 not-pass=1
 …
 $ writfold kb gate run unit
-gate unit [satisfied] mechanical pass exit=0 at harbor@c4aedd5256f9+dirty:1 scope=73d4165dd7f1 paths=3 @runs/run-…/gates/unit-….json:1
+gate unit [satisfied] mechanical pass exit=0 at harbor@32b6758dbc39+dirty:1 scope=73d4165dd7f1 paths=3 @runs/run-…/gates/unit-….json:1
 …
 $ writfold kb guard check --kind shell --command 'git commit -am "batch ledger writes"'
 guard commit-needs-gates [pass] git commit -am batch ledger writes @.writfold/guards/commit-needs-gates.toml

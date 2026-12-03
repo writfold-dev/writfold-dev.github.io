@@ -1,0 +1,71 @@
+$ git diff --stat
+ src/ledger.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ writfold kb plan use review
+step research#1/research [done] research [attested] @runs/run-20261203T101738Z-f55ee3/plan/done-research.1~research.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/implement/review#1/read-diff [current] no gates @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2~implement~review.1.json:1
+  next: writfold kb plan advance
+step change#2/implement/review#1/findings [later] gates: findings @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2~implement~review.1.json:1
+step change#2/implement [later] gates: unit @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+step change#2/commit [later] gates: deliver:commit-message @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+step change#2/tidy-up [later] no gates @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+plan incomplete step 2/6 open; 6 steps: 0 passed, 1 attested, 0 waived, 0 skipped @runs/run-20261203T101738Z-f55ee3/plan/
+# note: spliced review under change#2/implement as change#2/implement/review#1
+# note: recorded runs/run-20261203T101738Z-f55ee3/policy/pin-2-9522a397.json
+# note: recorded runs/run-20261203T101738Z-f55ee3/plan/splice-change.2~implement~review.1.json
+# note: plan research @a8978c34409a from .writfold/plans/research.toml, change @22577146fb41 from .writfold/plans/change.toml, review @b574b9c76ff0 under change#2/implement from .writfold/plans/review.toml; steps are derived from runs/run-20261203T101738Z-f55ee3/plan/ on every read, never stored
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=17/17 shown=7 omitted=0 steps=6 done=1 skipped=0 stale=0 moved=0 invalid=0 repinned=0 policy=same summary=incomplete kb=32b6758dbc39+dirty:11 index=refreshed:2 cursor=none q=e64b10579f2a
+$ writfold kb plan use review
+step research#1/research [done] research [attested] @runs/run-20261203T101738Z-f55ee3/plan/done-research.1~research.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/implement/review#1/read-diff [current] no gates @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2~implement~review.1.json:1
+  next: writfold kb plan advance
+step change#2/implement/review#1/findings [later] gates: findings @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2~implement~review.1.json:1
+step change#2/implement [later] gates: unit @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+step change#2/commit [later] gates: deliver:commit-message @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+step change#2/tidy-up [later] no gates @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+plan incomplete step 2/6 open; 6 steps: 0 passed, 1 attested, 0 waived, 0 skipped @runs/run-20261203T101738Z-f55ee3/plan/
+# note: review is already spliced under change#2/implement at this digest; nothing written (--again adds another)
+# note: plan research @a8978c34409a from .writfold/plans/research.toml, change @22577146fb41 from .writfold/plans/change.toml, review @b574b9c76ff0 under change#2/implement from .writfold/plans/review.toml; steps are derived from runs/run-20261203T101738Z-f55ee3/plan/ on every read, never stored
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=17/17 shown=7 omitted=0 steps=6 done=1 skipped=0 stale=0 moved=0 invalid=0 repinned=0 policy=same summary=incomplete kb=32b6758dbc39+dirty:11 index=fresh cursor=none q=e64b10579f2a
+$ writfold kb plan advance
+step research#1/research [done] research [attested] @runs/run-20261203T101738Z-f55ee3/plan/done-research.1~research.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/implement/review#1/read-diff [done] no gates @runs/run-20261203T101738Z-f55ee3/plan/done-change.2~implement~review.1~read-diff.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/implement/review#1/findings [current] owes: findings [open] @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2~implement~review.1.json:1
+  next: writfold kb gate attest findings --statement TEXT --by WHO
+step change#2/implement [later] gates: unit @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+step change#2/commit [later] gates: deliver:commit-message @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+step change#2/tidy-up [later] no gates @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+plan incomplete step 3/6 open; 6 steps: 1 passed, 1 attested, 0 waived, 0 skipped @runs/run-20261203T101738Z-f55ee3/plan/
+# note: recorded runs/run-20261203T101738Z-f55ee3/plan/done-change.2~implement~review.1~read-diff.json
+# note: plan research @a8978c34409a from .writfold/plans/research.toml, change @22577146fb41 from .writfold/plans/change.toml, review @b574b9c76ff0 under change#2/implement from .writfold/plans/review.toml; steps are derived from runs/run-20261203T101738Z-f55ee3/plan/ on every read, never stored
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=18/18 shown=7 omitted=0 steps=6 done=2 skipped=0 stale=0 moved=0 invalid=0 repinned=0 policy=same summary=incomplete kb=32b6758dbc39+dirty:12 index=refreshed:1 cursor=none q=727913d57e36
+$ writfold kb gate attest findings --by agent \
+    --statement "Read the diff: one constant changes; the test covers a partial last batch. No findings."
+gate findings [attested] attested: statements only, no command, for harbor @.writfold/gates/findings.toml:1 !attested
+  attested: Read the diff: one constant changes; the test covers a partial last batch. No findings. (by agent in session session-a, 2026-12-03T10:17:39Z) @runs/run-20261203T101738Z-f55ee3/statements/findings-20261203T101739Z-f95707.json:1
+# note: recorded runs/run-20261203T101738Z-f55ee3/statements/findings-20261203T101739Z-f95707.json (attested: a statement, not a check)
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=19/19 shown=1 omitted=0 kb=32b6758dbc39+dirty:13 index=refreshed:1 cursor=none q=da0c8d5eb58e
+$ writfold kb plan advance
+step research#1/research [done] research [attested] @runs/run-20261203T101738Z-f55ee3/plan/done-research.1~research.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/implement/review#1/read-diff [done] no gates @runs/run-20261203T101738Z-f55ee3/plan/done-change.2~implement~review.1~read-diff.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/implement/review#1/findings [done] findings [attested] @runs/run-20261203T101738Z-f55ee3/plan/done-change.2~implement~review.1~findings.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/implement [current] owes: unit [stale] @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+  next: writfold kb gate run unit
+step change#2/commit [later] gates: deliver:commit-message @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+step change#2/tidy-up [later] no gates @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+plan incomplete step 4/6 open; 6 steps: 1 passed, 2 attested, 0 waived, 0 skipped @runs/run-20261203T101738Z-f55ee3/plan/
+# note: recorded runs/run-20261203T101738Z-f55ee3/plan/done-change.2~implement~review.1~findings.json
+# note: plan research @a8978c34409a from .writfold/plans/research.toml, change @22577146fb41 from .writfold/plans/change.toml, review @b574b9c76ff0 under change#2/implement from .writfold/plans/review.toml; steps are derived from runs/run-20261203T101738Z-f55ee3/plan/ on every read, never stored
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=20/20 shown=7 omitted=0 steps=6 done=3 skipped=0 stale=0 moved=0 invalid=0 repinned=0 policy=same summary=incomplete kb=32b6758dbc39+dirty:14 index=refreshed:1 cursor=none q=727913d57e36

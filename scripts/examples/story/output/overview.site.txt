@@ -38,6 +38,6 @@ $ writfold kb checkpoint --new-run --project harbor \
     --note "harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker."
 run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
 …
-checkpoint 2026-12-02T23:25:00Z entry 1 of 1 @runs/run-…/checkpoint.md:2
+checkpoint 2026-12-03T10:17:38Z entry 1 of 1 @runs/run-…/checkpoint.md:2
   note: harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker. @runs/run-…/checkpoint.md:4
 …

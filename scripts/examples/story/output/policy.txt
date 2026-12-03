@@ -1,0 +1,57 @@
+$ writfold kb gate waive research \
+    --reason "no time" --by agent
+writfold kb: refused: gate research does not accept a waiver (accept = ["attested"] @.writfold/gates/research.toml:7); meet it: writfold kb gate attest research --statement TEXT --by WHO
+[exit 3]
+$ writfold kb plan skip \
+    --reason "no time" --by agent
+step research#1/research [current] owes: research [open] @runs/run-20261203T101738Z-f55ee3/plan/splice-research.1.json:1 !locked
+  next: writfold kb gate attest research --statement TEXT --by WHO
+# note: not skipped: research#1/research is a required step this run cannot skip (unskippable = ["research"] @.writfold/plans/required.toml:3, pinned @runs/run-20261203T101738Z-f55ee3/policy/pin-1-31d0cdbd.json:1); nothing written
+# coverage=complete records=13/13 shown=1 omitted=0 kb=32b6758dbc39+dirty:7 index=fresh cursor=none q=6e66c2822419
+[exit 3]
+$ writfold kb gate attest research --by agent \
+    --statement "Read docs/research/batch-writes.md: the invoice export is the precedent."
+gate research [attested] attested: statements only, no command, for harbor @.writfold/gates/research.toml:1 !attested
+  attested: Read docs/research/batch-writes.md: the invoice export is the precedent. (by agent in session session-a, 2026-12-03T10:17:38Z) @runs/run-20261203T101738Z-f55ee3/statements/research-20261203T101738Z-5aebfd.json:1
+# note: recorded runs/run-20261203T101738Z-f55ee3/statements/research-20261203T101738Z-5aebfd.json (attested: a statement, not a check)
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=14/14 shown=1 omitted=0 kb=32b6758dbc39+dirty:8 index=refreshed:1 cursor=none q=06a321d5d991
+$ writfold kb plan advance
+step research#1/research [done] research [attested] @runs/run-20261203T101738Z-f55ee3/plan/done-research.1~research.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/implement [current] met: unit [satisfied] @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+  next: writfold kb plan advance
+step change#2/commit [later] gates: deliver:commit-message @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+step change#2/tidy-up [later] no gates @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+plan incomplete step 2/4 open; 4 steps: 0 passed, 1 attested, 0 waived, 0 skipped @runs/run-20261203T101738Z-f55ee3/plan/
+# note: recorded runs/run-20261203T101738Z-f55ee3/plan/done-research.1~research.json
+# note: plan research @a8978c34409a from .writfold/plans/research.toml, change @22577146fb41 from .writfold/plans/change.toml; steps are derived from runs/run-20261203T101738Z-f55ee3/plan/ on every read, never stored
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=15/15 shown=5 omitted=0 steps=4 done=1 skipped=0 stale=0 moved=0 invalid=0 repinned=0 policy=same summary=incomplete kb=32b6758dbc39+dirty:9 index=refreshed:1 cursor=none q=727913d57e36
+$ writfold kb policy
+required required start=research end= unskippable=research @.writfold/plans/required.toml:1
+gate commit-format mechanical accept=satisfied @621e9b9debc0 @.writfold/gates/commit-format.toml:1
+gate decommission mechanical scope=.writfold/vocabulary/**,inventory/** @db76b103acd7 @.writfold/gates/decommission.toml:1
+gate findings attested scope=src/** @fceed02f87a4 @.writfold/gates/findings.toml:1
+gate research attested accept=attested scope=docs/research/** @064bf01d4578 @.writfold/gates/research.toml:1
+  pin: same @runs/run-20261203T101738Z-f55ee3/policy/pin-1-31d0cdbd.json:1
+gate unit mechanical scope=src/**,Cargo.toml @04dc53ddba63 @.writfold/gates/unit.toml:1
+  pin: same @runs/run-20261203T101738Z-f55ee3/policy/pin-1-31d0cdbd.json:1
+guard commit-needs-gates pre-tool-use git commit,git push requires run.current gates.met (a guard, not enforcement) @.writfold/guards/commit-needs-gates.toml:1
+mode pr-comment audience=any rendering=verbatim paragraph_words=150 source=built-in
+  check: paragraphs.bounded mechanical (a waiver is taken)
+  check: references.denied mechanical (a waiver is taken)
+  check: claims.cited-fresh observed (a waiver is taken)
+  deny: internal: no deny list (.writfold/deliveries/deny-internal.toml is the team's policy)
+  deny: external: 2 rules (internal-host, ticket)
+mode slack-summary audience=any rendering=verbatim paragraph_words=60 source=built-in
+  check: paragraphs.bounded mechanical (a waiver is taken)
+  check: references.denied mechanical (a waiver is taken)
+  check: claims.cited-fresh observed (a waiver is taken)
+  deny: internal: no deny list (.writfold/deliveries/deny-internal.toml is the team's policy)
+  deny: external: 2 rules (internal-host, ticket)
+mode commit-message audience=external rendering=verbatim paragraph_words=150 source=.writfold/deliveries/commit-message.toml @.writfold/deliveries/commit-message.toml:1
+  check: references.denied mechanical (no waiver)
+  check: commit-format mechanical (no waiver)
+  deny: external: 2 rules (internal-host, ticket)
+# coverage=complete records=15/15 shown=10 omitted=0 gates=5 templates=3 guards=1 modes=2 stores=1 policy=same identity=sha256:84782bf5deb5dc429109c422aa46ac1acbcb5d79eeb99b91bf3b63fec7144e37 kb=32b6758dbc39+dirty:9 index=fresh cursor=none q=ddd87e4b3ceb

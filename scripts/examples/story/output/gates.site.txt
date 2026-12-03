@@ -5,7 +5,7 @@ path src/lib.rs
 # note: gate unit scope=src/**,Cargo.toml in harbor: the declared scope; Writfold does not infer what else the check depends on
 …
 $ writfold kb gate run unit
-gate unit [satisfied] mechanical pass exit=0 at harbor@c4aedd5256f9 scope=8ed75c8d7466 paths=3 @runs/run-…/gates/unit-….json:1
+gate unit [satisfied] mechanical pass exit=0 at harbor@32b6758dbc39 scope=8ed75c8d7466 paths=3 @runs/run-…/gates/unit-….json:1
 …
 $ writfold kb gate status
 gate decommission [open] mechanical no receipt in this run for harbor @.writfold/gates/decommission.toml:1 !open
@@ -14,5 +14,5 @@ gate findings [open] attested: statements only, no command, for harbor @.writfol
   next: writfold kb gate attest findings --statement TEXT --by WHO
 gate research [open] attested: statements only, no command, for harbor @.writfold/gates/research.toml:1 !open
   next: writfold kb gate attest research --statement TEXT --by WHO
-gate unit [satisfied] mechanical pass exit=0 at harbor@c4aedd5256f9 scope=8ed75c8d7466 paths=3 @runs/run-…/gates/unit-….json:1
+gate unit [satisfied] mechanical pass exit=0 at harbor@32b6758dbc39 scope=8ed75c8d7466 paths=3 @runs/run-…/gates/unit-….json:1
 …

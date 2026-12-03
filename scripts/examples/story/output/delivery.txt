@@ -1,0 +1,85 @@
+$ writfold kb deliver modes commit-message
+mode commit-message audience=external rendering=verbatim paragraph_words=150 source=.writfold/deliveries/commit-message.toml @.writfold/deliveries/commit-message.toml:1
+  check: references.denied mechanical (no waiver)
+  check: commit-format mechanical (no waiver)
+  deny: external: 2 rules (internal-host, ticket)
+# note: a mode lists what a candidate owes before it is posted; Writfold sends nothing
+# coverage=complete records=22/22 shown=1 omitted=0 modes=1 kb=32b6758dbc39+dirty:16 index=fresh cursor=none q=4d76f8f1d899
+$ writfold kb deliver prepare --mode commit-message --from ~/msg.txt
+delivery 20261203T101739Z-e30446 [blocked] commit-message audience=external destination=(unstated) candidate=a063ebed386a bytes=189 @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/candidate.md:1 !blocked
+  check: references.denied [open] mechanical needs: writfold kb deliver check 20261203T101739Z-e30446 !open
+  check: commit-format [open] mechanical needs: writfold kb deliver check 20261203T101739Z-e30446 !open
+  next: writfold kb deliver check 20261203T101739Z-e30446
+  step: decides deliver:commit-message at change#2/commit [current]
+# note: prepared runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/candidate.md: the exact payload; nothing is sent
+# note: mode commit-message: a commit message, checked before git commit
+# note: standing is derived on every read; checks are mechanical, attestations are statements, and nothing is sent
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=24/24 shown=1 omitted=0 candidates=1 kb=32b6758dbc39+dirty:18 index=refreshed:2 cursor=none q=3bd8478df9da
+$ writfold kb deliver check
+delivery 20261203T101739Z-e30446 [blocked] commit-message audience=external destination=(unstated) candidate=a063ebed386a bytes=189 @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/candidate.md:1 !blocked
+  check: references.denied [failed] mechanical fail for a063ebed386a: line 5 ticket (column 8) @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/references.denied-20261203T101739Z-c08505.json:1 !failed
+  check: commit-format [satisfied] mechanical pass for a063ebed386a (exit=0) @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/commit-format-20261203T101739Z-4ace72.json:1
+  next: edit runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/candidate.md (line 5: ticket), then: writfold kb deliver check 20261203T101739Z-e30446
+  step: decides deliver:commit-message at change#2/commit [current]
+# note: recorded runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/references.denied-20261203T101739Z-c08505.json (fail)
+# note: recorded runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/commit-format-20261203T101739Z-4ace72.json (pass)
+# note: mode commit-message: a commit message, checked before git commit
+# note: standing is derived on every read; checks are mechanical, attestations are statements, and nothing is sent
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=26/26 shown=1 omitted=0 candidates=1 ready=0 satisfied=1 attested=0 waived=0 open=0 stale=0 failed=1 unknown=0 invalid=0 withdrawn=0 kb=32b6758dbc39+dirty:20 index=refreshed:2 cursor=none q=627be5841b44
+failed[references.denied]: line 5 matches the deny rule `ticket` for audience external
+ --> runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/candidate.md:5:8
+  |
+5 | Closes OPS-412.
+  |        ^^^^^^^ ticket
+  |
+  = note: rule `ticket: \bOPS-[0-9]+` @.writfold/deliveries/deny-external.toml:5
+  = help: reword or remove the match, then: writfold kb deliver check 20261203T101739Z-e30446
+[exit 2]
+$ writfold kb deliver check
+delivery 20261203T101739Z-e30446 [ready] commit-message audience=external destination=(unstated) candidate=c1086336d8d6 bytes=219 @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/candidate.md:1 !edited
+  check: references.denied [satisfied] mechanical pass for c1086336d8d6 (2 rules for external) @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/references.denied-20261203T101739Z-0252ad.json:1
+  check: commit-format [satisfied] mechanical pass for c1086336d8d6 (exit=0) @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/commit-format-20261203T101739Z-3922b7.json:1
+  next: post runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/candidate.md to its destination, then: writfold kb deliver posted 20261203T101739Z-e30446 --ref URL --by WHO
+  step: decides deliver:commit-message at change#2/commit [current]
+# note: recorded runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/references.denied-20261203T101739Z-0252ad.json (pass)
+# note: recorded runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/commit-format-20261203T101739Z-3922b7.json (pass)
+# note: mode commit-message: a commit message, checked before git commit
+# note: !edited: the candidate differs from the file it was prepared from; checks are about the candidate
+# note: standing is derived on every read; checks are mechanical, attestations are statements, and nothing is sent
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=28/28 shown=1 omitted=0 candidates=1 ready=1 satisfied=2 attested=0 waived=0 open=0 stale=0 failed=0 unknown=0 invalid=0 withdrawn=0 kb=32b6758dbc39+dirty:22 index=refreshed:2 cursor=none q=627be5841b44
+$ git add -A && git commit -q -F runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/candidate.md && git log --oneline
+b6a622d Write the ledger in batches of 500 rows
+32b6758 harbor: code, policy and inventory
+$ writfold kb deliver posted --ref "$(git rev-parse --short HEAD)" --by agent
+delivery 20261203T101739Z-e30446 [ready] commit-message audience=external destination=(unstated) candidate=c1086336d8d6 bytes=219 @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/candidate.md:1 !edited !posted
+  check: references.denied [satisfied] mechanical pass for c1086336d8d6 (2 rules for external) @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/references.denied-20261203T101739Z-0252ad.json:1
+  check: commit-format [satisfied] mechanical pass for c1086336d8d6 (exit=0) @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/commit-format-20261203T101739Z-3922b7.json:1
+  posted: by agent: b6a622d (a statement; Writfold sent nothing and saw no post) @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/posts/post-20261203T101739Z-4f69d4.json:1
+  step: decides deliver:commit-message at change#2/commit [current]
+# note: recorded runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/posts/post-20261203T101739Z-4f69d4.json (a statement; Writfold sent nothing and saw no post)
+# note: mode commit-message: a commit message, checked before git commit
+# note: !edited: the candidate differs from the file it was prepared from; checks are about the candidate
+# note: standing is derived on every read; checks are mechanical, attestations are statements, and nothing is sent
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=29/29 shown=1 omitted=0 candidates=1 ready=1 satisfied=2 attested=0 waived=0 open=0 stale=0 failed=0 unknown=0 invalid=0 withdrawn=0 kb=b6a622d39e0c+dirty:1 index=refreshed:1 cursor=none q=eb1a3e91be6e
+$ writfold kb plan advance
+step research#1/research [done] research [attested] @runs/run-20261203T101738Z-f55ee3/plan/done-research.1~research.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/implement/review#1/read-diff [done] no gates @runs/run-20261203T101738Z-f55ee3/plan/done-change.2~implement~review.1~read-diff.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/implement/review#1/findings [done] findings [attested] @runs/run-20261203T101738Z-f55ee3/plan/done-change.2~implement~review.1~findings.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/implement [done] unit [satisfied] @runs/run-20261203T101738Z-f55ee3/plan/done-change.2~implement.json:1
+  done: recorded 2026-12-03T10:17:39Z
+step change#2/commit [done] deliver:commit-message [satisfied] @runs/run-20261203T101738Z-f55ee3/plan/done-change.2~commit.json:1
+  done: recorded 2026-12-03T10:17:40Z
+step change#2/tidy-up [current] no gates @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+  next: writfold kb plan advance
+plan incomplete step 6/6 open; 6 steps: 3 passed, 2 attested, 0 waived, 0 skipped @runs/run-20261203T101738Z-f55ee3/plan/
+# note: recorded runs/run-20261203T101738Z-f55ee3/plan/done-change.2~commit.json
+# note: plan research @a8978c34409a from .writfold/plans/research.toml, change @22577146fb41 from .writfold/plans/change.toml, review @b574b9c76ff0 under change#2/implement from .writfold/plans/review.toml; steps are derived from runs/run-20261203T101738Z-f55ee3/plan/ on every read, never stored
+# note: written to the KB work tree; commit it to share it
+# coverage=complete records=30/30 shown=7 omitted=0 steps=6 done=5 skipped=0 stale=0 moved=0 invalid=0 repinned=0 policy=same summary=incomplete kb=b6a622d39e0c+dirty:2 index=refreshed:1 cursor=none q=727913d57e36

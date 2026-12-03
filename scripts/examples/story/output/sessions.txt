@@ -1,0 +1,61 @@
+$ WRITFOLD_SESSION=session-b writfold kb checkpoint --new-run --project harbor \
+    --task "Rotate the signing key" --note "start"
+run run-20261203T101740Z-535a89 [open] Rotate the signing key @runs/run-20261203T101740Z-535a89/manifest.json:8 !current
+  field: project=harbor @runs/run-20261203T101740Z-535a89/manifest.json:5
+  field: mode=authoring @runs/run-20261203T101740Z-535a89/manifest.json:6
+  field: created=2026-12-03T10:17:40Z @runs/run-20261203T101740Z-535a89/manifest.json:7
+  field: repo=harbor @runs/run-20261203T101740Z-535a89/writfold-run.json:5
+  field: branch=main @runs/run-20261203T101740Z-535a89/writfold-run.json:6
+  field: worktree=/tmp/claude-1000/-home-tarek-workspace-writfold/279dc5c2-8f5c-4670-b533-95b846fadaf5/scratchpad/story/home/src/harbor @runs/run-20261203T101740Z-535a89/writfold-run.json:7
+  field: base=b6a622d39e0c0b4f7f9c6f6004f5d2507fd490ae @runs/run-20261203T101740Z-535a89/writfold-run.json:8
+checkpoint 2026-12-03T10:17:40Z entry 1 of 1 @runs/run-20261203T101740Z-535a89/checkpoint.md:2
+  note: start @runs/run-20261203T101740Z-535a89/checkpoint.md:4
+# note: no project harbor in the KB yet
+# note: written to the work tree; commit it to share it
+# coverage=complete records=34/34 shown=2 omitted=0 kb=b6a622d39e0c+dirty:6 index=refreshed:3 cursor=none q=a0e367dc9504
+$ writfold kb runs --open
+run run-20261203T101740Z-535a89 [open] Rotate the signing key @runs/run-20261203T101740Z-535a89/manifest.json:8
+  field: project=harbor repo=harbor branch=main worktree=/tmp/claude-1000/-home-tarek-workspace-writfold/279dc5c2-8f5c-4670-b533-95b846fadaf5/scratchpad/story/home/src/harbor base=b6a622d39e0c
+  checkpoint: 2026-12-03T10:17:40Z start @runs/run-20261203T101740Z-535a89/checkpoint.md:2
+run run-20261203T101738Z-f55ee3 [open] Batch ledger writes @runs/run-20261203T101738Z-f55ee3/manifest.json:8 !current
+  field: project=harbor repo=harbor branch=main worktree=/tmp/claude-1000/-home-tarek-workspace-writfold/279dc5c2-8f5c-4670-b533-95b846fadaf5/scratchpad/story/home/src/harbor base=32b6758dbc39
+  checkpoint: 2026-12-03T10:17:38Z harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker. @runs/run-20261203T101738Z-f55ee3/checkpoint.md:2
+# coverage=complete records=34/34 shown=2 omitted=0 kb=b6a622d39e0c+dirty:6 index=fresh cursor=none q=6b44d4de2c0a
+$ writfold kb guard status
+guard commit-needs-gates [would-pass] pre-tool-use git commit git push requires run.current gates.met @.writfold/guards/commit-needs-gates.toml:1
+# note: judged for the current run run-20261203T101738Z-f55ee3 in /tmp/claude-1000/-home-tarek-workspace-writfold/279dc5c2-8f5c-4670-b533-95b846fadaf5/scratchpad/story/home/src/harbor as if each rule had matched; a guard, not enforcement; nothing was run
+# note: the current run comes from the session pointer (session session-a), read before the clone's shared pointer
+# coverage=complete records=34/34 shown=1 omitted=0 rules=1 deny=0 ask=0 nudge=0 invalid=0 kb=b6a622d39e0c+dirty:6 index=fresh cursor=none q=a85d0487bd88
+$ WRITFOLD_SESSION=session-b writfold kb guard status
+guard commit-needs-gates [would-deny] pre-tool-use git commit git push requires run.current gates.met @.writfold/guards/commit-needs-gates.toml:1 !deny
+  owes: gate decommission [open]; next: writfold kb gate run decommission; gate findings [open]; next: writfold kb gate attest findings --statement TEXT --by WHO; gate research [open]; next: writfold kb gate attest research --statement TEXT --by WHO; gate unit [open]; next: writfold kb gate run unit
+# note: judged for the current run run-20261203T101740Z-535a89 in /tmp/claude-1000/-home-tarek-workspace-writfold/279dc5c2-8f5c-4670-b533-95b846fadaf5/scratchpad/story/home/src/harbor as if each rule had matched; a guard, not enforcement; nothing was run
+# note: the current run comes from the session pointer (session session-b), read before the clone's shared pointer
+# coverage=complete records=34/34 shown=1 omitted=0 rules=1 deny=1 ask=0 nudge=0 invalid=0 kb=b6a622d39e0c+dirty:6 index=fresh cursor=none q=a85d0487bd88
+[exit 2]
+$ WRITFOLD_SESSION=session-c writfold kb resume run-20261203T101738Z-f55ee3 --here
+run run-20261203T101738Z-f55ee3 [open] Batch ledger writes @runs/run-20261203T101738Z-f55ee3/manifest.json:8 !current
+  field: project=harbor @runs/run-20261203T101738Z-f55ee3/manifest.json:5
+  field: mode=authoring @runs/run-20261203T101738Z-f55ee3/manifest.json:6
+  field: created=2026-12-03T10:17:38Z @runs/run-20261203T101738Z-f55ee3/manifest.json:7
+  field: repo=harbor @runs/run-20261203T101738Z-f55ee3/writfold-run.json:5
+  field: branch=main @runs/run-20261203T101738Z-f55ee3/writfold-run.json:6
+  field: worktree=/tmp/claude-1000/-home-tarek-workspace-writfold/279dc5c2-8f5c-4670-b533-95b846fadaf5/scratchpad/story/home/src/harbor @runs/run-20261203T101738Z-f55ee3/writfold-run.json:7
+  field: base=32b6758dbc396e6fe470a19d853ecc1768f38b46 @runs/run-20261203T101738Z-f55ee3/writfold-run.json:8
+plan change#2/tidy-up [current] step 6/6 no gates @runs/run-20261203T101738Z-f55ee3/plan/splice-change.2.json:1
+  next: writfold kb plan advance
+gate findings [attested] attested: statements only, no command, for harbor @.writfold/gates/findings.toml:1 !attested
+  attested: Read the diff: one constant changes; the test covers a partial last batch. No findings. (by agent in session session-a, 2026-12-03T10:17:39Z) @runs/run-20261203T101738Z-f55ee3/statements/findings-20261203T101739Z-f95707.json:1
+gate research [attested] attested: statements only, no command, for harbor @.writfold/gates/research.toml:1 !attested
+  attested: Read docs/research/batch-writes.md: the invoice export is the precedent. (by agent in session session-a, 2026-12-03T10:17:38Z) @runs/run-20261203T101738Z-f55ee3/statements/research-20261203T101738Z-5aebfd.json:1
+gate unit [satisfied] mechanical pass exit=0 at harbor@32b6758dbc39+dirty:1 scope=73d4165dd7f1 paths=3 @runs/run-20261203T101738Z-f55ee3/gates/unit-20261203T101739Z-6c6741.json:1
+gate decommission [fail] mechanical fail exit=2 record=harbor-worker@cba58636f944 @runs/run-20261203T101738Z-f55ee3/gates/decommission-20261203T101740Z-c32546.json:1
+delivery 20261203T101739Z-e30446 [ready] commit-message audience=external destination=(unstated) candidate=c1086336d8d6 bytes=219 @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/candidate.md:1 !edited !posted
+  check: references.denied [satisfied] mechanical pass for c1086336d8d6 (2 rules for external) @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/references.denied-20261203T101739Z-0252ad.json:1
+  check: commit-format [satisfied] mechanical pass for c1086336d8d6 (exit=0) @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/checks/commit-format-20261203T101739Z-3922b7.json:1
+  posted: by agent: b6a622d (a statement; Writfold sent nothing and saw no post) @runs/run-20261203T101738Z-f55ee3/deliveries/20261203T101739Z-e30446/posts/post-20261203T101739Z-4f69d4.json:1
+  step: bound to change#2/commit [done]
+checkpoint 2026-12-03T10:17:38Z entry 1 of 1 @runs/run-20261203T101738Z-f55ee3/checkpoint.md:2
+  note: harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker. @runs/run-20261203T101738Z-f55ee3/checkpoint.md:4
+# note: run-20261203T101738Z-f55ee3 is now the current run here (session session-c, the shared pointer); local pointers only, nothing to commit
+# coverage=complete records=34/34 shown=8 omitted=0 kb=b6a622d39e0c+dirty:6 index=fresh cursor=none q=64a833857f12
