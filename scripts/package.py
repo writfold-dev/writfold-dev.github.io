@@ -44,7 +44,7 @@ def main():
             "schema_version": 1,
             "canonical_origin": "https://writfold.dev",
             "product_release": "v0.6.0-dev.57",
-            "product_source_commit": "cf7e588366a903873fc253491b4f71e8215dfd5b",
+            "product_source_commit": "dbf4d3811a9720d5e90cf96efab369d9daa666ad",
             "product_source_visibility": "public",
             "files": actual,
         }
