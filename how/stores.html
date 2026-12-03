@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.58.">
+  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.59.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
@@ -57,17 +57,17 @@ repo scratch <span class="syntax-badge">[local]</span> tokens=0 <span class="syn
 <span class="syntax-function">  store:</span> git@example.org:harbor/scratch.git <span class="syntax-path">@.writfold/stores/scratch.toml</span>
 <span class="syntax-function">  resolved:</span> hint @~/src/harbor-scratch/.git
 <span class="syntax-comment">…</span></code></pre></li><li><p>Commit the timing in the store, then record it on a checkpoint. Refused unless it would read fresh: committed, reachable, a file.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">git</span> <span class="syntax-flag">-C</span> ~/src/harbor-scratch add <span class="syntax-flag">-A</span> <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-function">git</span> <span class="syntax-flag">-C</span> ~/src/harbor-scratch commit <span class="syntax-flag">-qm</span> <span class="syntax-string">"replay timing"</span> <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-function">git</span> <span class="syntax-flag">-C</span> ~/src/harbor-scratch rev-parse HEAD
-3a6ac19b8165…
+e64f5c73accc…
 <span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb checkpoint <span class="syntax-flag">--note</span> <span class="syntax-string">"Replay timed at both batch sizes."</span> <span class="syntax-operator">\</span>
-    <span class="syntax-flag">--artifact</span> scratch@3a6ac19b8165…:replay/timing.txt
+    <span class="syntax-flag">--artifact</span> scratch@e64f5c73accc…:replay/timing.txt
 <span class="syntax-comment">…</span>
-<span class="syntax-keyword">checkpoint</span> 2026-12-02T23:25:02Z entry 2 of 2 <span class="syntax-path">@runs/run-…/checkpoint.md:6</span>
+<span class="syntax-keyword">checkpoint</span> 2026-12-03T10:17:40Z entry 2 of 2 <span class="syntax-path">@runs/run-…/checkpoint.md:6</span>
 <span class="syntax-function">  note:</span> Replay timed at both batch sizes. <span class="syntax-path">@runs/run-…/checkpoint.md:8</span>
 <span class="syntax-comment"># note: 1 artifact(s) recorded in runs/run-…/artifacts/….json</span>
 <span class="syntax-comment">…</span></code></pre></li><li><p>Later someone tidies the store and moves the file. The run&rsquo;s pointer is judged at the commit it names, and still reads fresh.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">git</span> <span class="syntax-flag">-C</span> ~/src/harbor-scratch mv replay archive <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-function">git</span> <span class="syntax-flag">-C</span> ~/src/harbor-scratch commit <span class="syntax-flag">-qm</span> <span class="syntax-string">"tidy"</span>
 <span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb resume
 <span class="syntax-comment">…</span>
-artifact scratch@3a6ac19b8165:replay/timing.txt <span class="syntax-ok">[fresh]</span> <span class="syntax-string">⟦cite …⟧</span> <span class="syntax-path">@runs/run-…/artifacts/….json</span>
+artifact scratch@e64f5c73accc:replay/timing.txt <span class="syntax-ok">[fresh]</span> <span class="syntax-string">⟦cite …⟧</span> <span class="syntax-path">@runs/run-…/artifacts/….json</span>
 <span class="syntax-comment">…</span></code></pre></li></ol>
       <nav class="strip" aria-label="The run so far"><p><span class="chip chip-parts">From real output</span> The run <a href="/how.html#run">Batch ledger writes</a> at the end of this page <span class="strip-word">plan incomplete</span></p><ol><li class="done"><a href="/how/policy.html">research</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">read-diff</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">findings</a> <small>done</small></li><li class="done"><a href="/how/guards.html">implement</a> <small>done</small></li><li class="done"><a href="/how/delivery.html">commit</a> <small>done</small></li><li class="current"><a href="/how/ladder.html">tidy-up</a> <small>current</small></li></ol></nav>
       <p class="guide-link"><span aria-hidden="true">→</span> Declaring a store and laying it out: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/stores.md">the stores guide</a></p>

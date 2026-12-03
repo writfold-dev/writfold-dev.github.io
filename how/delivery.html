@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.58.">
+  <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.59.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
@@ -84,11 +84,11 @@ failed[references.denied]: line 5 matches the deny rule `ticket` for audience ex
 <span class="syntax-function">  check:</span> references.denied <span class="syntax-ok">[satisfied]</span> mechanical pass for c1086336d8d6 (2 rules for external) <span class="syntax-path">@runs/run-…/deliveries/…/checks/references.denied-….json:1</span>
 <span class="syntax-function">  check:</span> commit-format <span class="syntax-ok">[satisfied]</span> mechanical pass for c1086336d8d6 (exit=0) <span class="syntax-path">@runs/run-…/deliveries/…/checks/commit-format-….json:1</span>
 <span class="syntax-comment">…</span></code></pre></li><li><p>Commit with the checked file, and say so.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">git</span> add <span class="syntax-flag">-A</span> <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-function">git</span> commit <span class="syntax-flag">-q</span> <span class="syntax-flag">-F</span> runs/run-…/deliveries/…/candidate.md <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-function">git</span> log <span class="syntax-flag">--oneline</span>
-60000a5 Write the ledger in batches of 500 rows
-c4aedd5 harbor: code, policy and inventory
+b6a622d Write the ledger in batches of 500 rows
+32b6758 harbor: code, policy and inventory
 <span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb deliver posted <span class="syntax-flag">--ref</span> <span class="syntax-string">"$(git rev-parse --short HEAD)"</span> <span class="syntax-flag">--by</span> agent
 <span class="syntax-comment">…</span>
-<span class="syntax-function">  posted:</span> by agent: 60000a5 (a statement; Writfold sent nothing and saw no post) <span class="syntax-path">@runs/run-…/deliveries/…/posts/post-….json:1</span>
+<span class="syntax-function">  posted:</span> by agent: b6a622d (a statement; Writfold sent nothing and saw no post) <span class="syntax-path">@runs/run-…/deliveries/…/posts/post-….json:1</span>
 <span class="syntax-comment">…</span></code></pre></li><li><p>The <code>commit</code> step owed this mode, so now it closes.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb plan advance
 <span class="syntax-comment">…</span>
 <span class="syntax-keyword">step</span> change#2/commit <span class="syntax-ok">[done]</span> deliver:commit-message <span class="syntax-ok">[satisfied]</span> <span class="syntax-path">@runs/run-…/plan/done-change.2</span>~commit.json:1
