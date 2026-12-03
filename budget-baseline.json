@@ -1,0 +1,535 @@
+{
+  "files": {
+    ".nojekyll": {
+      "gzip": 20,
+      "kind": "other",
+      "raw": 0
+    },
+    "404.html": {
+      "gzip": 1330,
+      "kind": "404",
+      "raw": 3428
+    },
+    "CNAME": {
+      "gzip": 33,
+      "kind": "other",
+      "raw": 13
+    },
+    "LICENSE.txt": {
+      "gzip": 647,
+      "kind": "other",
+      "raw": 1069
+    },
+    "assets/copy.js": {
+      "gzip": 385,
+      "kind": "js",
+      "raw": 675
+    },
+    "assets/favicon.svg": {
+      "gzip": 314,
+      "kind": "other",
+      "raw": 466
+    },
+    "assets/og-image.png": {
+      "gzip": 42664,
+      "kind": "social",
+      "raw": 46677
+    },
+    "assets/rail.js": {
+      "gzip": 239,
+      "kind": "js",
+      "raw": 308
+    },
+    "assets/site.css": {
+      "gzip": 7428,
+      "kind": "css",
+      "raw": 33902
+    },
+    "assets/term-Bold.woff2": {
+      "gzip": 8003,
+      "kind": "font",
+      "raw": 7980
+    },
+    "assets/term-LICENSE.txt": {
+      "gzip": 1309,
+      "kind": "other",
+      "raw": 2643
+    },
+    "assets/term-Regular.woff2": {
+      "gzip": 8035,
+      "kind": "font",
+      "raw": 8012
+    },
+    "assets/theme.js": {
+      "gzip": 645,
+      "kind": "js",
+      "raw": 1472
+    },
+    "assets/writfold-icon-dark.svg": {
+      "gzip": 288,
+      "kind": "other",
+      "raw": 413
+    },
+    "assets/writfold-icon.svg": {
+      "gzip": 287,
+      "kind": "other",
+      "raw": 413
+    },
+    "docs.html": {
+      "gzip": 369,
+      "kind": "stub",
+      "raw": 644,
+      "to": "/how.html"
+    },
+    "earlier.html": {
+      "gzip": 361,
+      "kind": "stub",
+      "raw": 620,
+      "to": "/"
+    },
+    "glossary.html": {
+      "gzip": 369,
+      "kind": "stub",
+      "raw": 644,
+      "to": "/how.html"
+    },
+    "how.html": {
+      "gzip": 5618,
+      "kind": "page",
+      "raw": 22458,
+      "words": 941
+    },
+    "how/checkpoints.html": {
+      "gzip": 3908,
+      "kind": "page",
+      "raw": 14993,
+      "words": 254
+    },
+    "how/delivery.html": {
+      "gzip": 4023,
+      "kind": "page",
+      "raw": 16514,
+      "words": 234
+    },
+    "how/gates.html": {
+      "gzip": 3028,
+      "kind": "page",
+      "raw": 10745,
+      "words": 169
+    },
+    "how/guards.html": {
+      "gzip": 3313,
+      "kind": "page",
+      "raw": 12231,
+      "words": 216
+    },
+    "how/ladder.html": {
+      "gzip": 5258,
+      "kind": "page",
+      "raw": 24406,
+      "words": 518
+    },
+    "how/plans.html": {
+      "gzip": 4364,
+      "kind": "page",
+      "raw": 15977,
+      "words": 380
+    },
+    "how/policy.html": {
+      "gzip": 4004,
+      "kind": "page",
+      "raw": 16912,
+      "words": 265
+    },
+    "how/sessions.html": {
+      "gzip": 4027,
+      "kind": "page",
+      "raw": 15707,
+      "words": 358
+    },
+    "how/skills.html": {
+      "gzip": 3808,
+      "kind": "page",
+      "raw": 16120,
+      "words": 225
+    },
+    "how/stores.html": {
+      "gzip": 4438,
+      "kind": "page",
+      "raw": 16418,
+      "words": 385
+    },
+    "index.html": {
+      "gzip": 8370,
+      "kind": "page",
+      "raw": 47288,
+      "words": 1328
+    },
+    "install.sh": {
+      "gzip": 5563,
+      "kind": "installer",
+      "raw": 18340
+    },
+    "splicery.html": {
+      "gzip": 369,
+      "kind": "stub",
+      "raw": 644,
+      "to": "/how.html"
+    },
+    "status.html": {
+      "gzip": 20616,
+      "kind": "page",
+      "raw": 74988,
+      "words": 8669
+    },
+    "tuft.html": {
+      "gzip": 369,
+      "kind": "stub",
+      "raw": 644,
+      "to": "/how.html"
+    },
+    "weft.html": {
+      "gzip": 369,
+      "kind": "stub",
+      "raw": 644,
+      "to": "/how.html"
+    }
+  },
+  "schema": "writfold-site-budget/1",
+  "site_commit": "ddcb061ad555228f6cde5ac06786387c568d3922",
+  "sources": {
+    "scripts/build_pages.py": {
+      "group": "generator",
+      "raw": 125447
+    },
+    "scripts/build_term_font.py": {
+      "group": "generator",
+      "raw": 2644
+    },
+    "scripts/check_site.py": {
+      "group": "checker",
+      "raw": 8999
+    },
+    "scripts/diagrams.py": {
+      "group": "generator",
+      "raw": 12020
+    },
+    "scripts/examples/story-demo.sh": {
+      "group": "capture",
+      "raw": 8728
+    },
+    "scripts/examples/story-trim.py": {
+      "group": "capture",
+      "raw": 2155
+    },
+    "scripts/examples/story/drafts/commit-message.txt": {
+      "group": "capture",
+      "raw": 189
+    },
+    "scripts/examples/story/harbor-scratch/replay/timing.txt": {
+      "group": "capture",
+      "raw": 76
+    },
+    "scripts/examples/story/harbor/.claude/skills/review/SKILL.md": {
+      "group": "capture",
+      "raw": 377
+    },
+    "scripts/examples/story/harbor/.gitignore": {
+      "group": "capture",
+      "raw": 8
+    },
+    "scripts/examples/story/harbor/.writfold/deliveries/commit-message.toml": {
+      "group": "capture",
+      "raw": 213
+    },
+    "scripts/examples/story/harbor/.writfold/deliveries/deny-external.toml": {
+      "group": "capture",
+      "raw": 132
+    },
+    "scripts/examples/story/harbor/.writfold/gates/commit-format.toml": {
+      "group": "capture",
+      "raw": 273
+    },
+    "scripts/examples/story/harbor/.writfold/gates/commit_format.sh": {
+      "group": "capture",
+      "raw": 461
+    },
+    "scripts/examples/story/harbor/.writfold/gates/decommission.toml": {
+      "group": "capture",
+      "raw": 331
+    },
+    "scripts/examples/story/harbor/.writfold/gates/findings.toml": {
+      "group": "capture",
+      "raw": 145
+    },
+    "scripts/examples/story/harbor/.writfold/gates/research.toml": {
+      "group": "capture",
+      "raw": 168
+    },
+    "scripts/examples/story/harbor/.writfold/gates/unit.toml": {
+      "group": "capture",
+      "raw": 209
+    },
+    "scripts/examples/story/harbor/.writfold/guards/commit-needs-gates.toml": {
+      "group": "capture",
+      "raw": 243
+    },
+    "scripts/examples/story/harbor/.writfold/plans/change.toml": {
+      "group": "capture",
+      "raw": 200
+    },
+    "scripts/examples/story/harbor/.writfold/plans/required.toml": {
+      "group": "capture",
+      "raw": 84
+    },
+    "scripts/examples/story/harbor/.writfold/plans/research.toml": {
+      "group": "capture",
+      "raw": 140
+    },
+    "scripts/examples/story/harbor/.writfold/plans/review.toml": {
+      "group": "capture",
+      "raw": 146
+    },
+    "scripts/examples/story/harbor/.writfold/stores/scratch.toml": {
+      "group": "capture",
+      "raw": 188
+    },
+    "scripts/examples/story/harbor/.writfold/vocabulary/kinds/database.toml": {
+      "group": "capture",
+      "raw": 104
+    },
+    "scripts/examples/story/harbor/.writfold/vocabulary/kinds/service.toml": {
+      "group": "capture",
+      "raw": 173
+    },
+    "scripts/examples/story/harbor/.writfold/vocabulary/kinds/workload.toml": {
+      "group": "capture",
+      "raw": 107
+    },
+    "scripts/examples/story/harbor/.writfold/vocabulary/lifecycles/service.toml": {
+      "group": "capture",
+      "raw": 266
+    },
+    "scripts/examples/story/harbor/.writfold/vocabulary/relations/depends-on.toml": {
+      "group": "capture",
+      "raw": 149
+    },
+    "scripts/examples/story/harbor/Cargo.lock": {
+      "group": "capture",
+      "raw": 150
+    },
+    "scripts/examples/story/harbor/Cargo.toml": {
+      "group": "capture",
+      "raw": 61
+    },
+    "scripts/examples/story/harbor/docs/research/batch-writes.md": {
+      "group": "capture",
+      "raw": 404
+    },
+    "scripts/examples/story/harbor/src/ledger.rs": {
+      "group": "capture",
+      "raw": 364
+    },
+    "scripts/examples/story/harbor/src/lib.rs": {
+      "group": "capture",
+      "raw": 16
+    },
+    "scripts/examples/story/output/checkpoint.md": {
+      "group": "capture",
+      "raw": 367
+    },
+    "scripts/examples/story/output/checkpoints.plan.txt": {
+      "group": "capture",
+      "raw": 1661
+    },
+    "scripts/examples/story/output/checkpoints.site.txt": {
+      "group": "capture",
+      "raw": 6098
+    },
+    "scripts/examples/story/output/checkpoints.txt": {
+      "group": "capture",
+      "raw": 11085
+    },
+    "scripts/examples/story/output/delivery.plan.txt": {
+      "group": "capture",
+      "raw": 1629
+    },
+    "scripts/examples/story/output/delivery.site.txt": {
+      "group": "capture",
+      "raw": 4779
+    },
+    "scripts/examples/story/output/delivery.txt": {
+      "group": "capture",
+      "raw": 9386
+    },
+    "scripts/examples/story/output/gates.plan.txt": {
+      "group": "capture",
+      "raw": 312
+    },
+    "scripts/examples/story/output/gates.site.txt": {
+      "group": "capture",
+      "raw": 1050
+    },
+    "scripts/examples/story/output/gates.txt": {
+      "group": "capture",
+      "raw": 2093
+    },
+    "scripts/examples/story/output/guards.plan.txt": {
+      "group": "capture",
+      "raw": 1626
+    },
+    "scripts/examples/story/output/guards.site.txt": {
+      "group": "capture",
+      "raw": 2293
+    },
+    "scripts/examples/story/output/guards.txt": {
+      "group": "capture",
+      "raw": 4084
+    },
+    "scripts/examples/story/output/ladder.plan.txt": {
+      "group": "capture",
+      "raw": 1629
+    },
+    "scripts/examples/story/output/ladder.site.txt": {
+      "group": "capture",
+      "raw": 3432
+    },
+    "scripts/examples/story/output/ladder.txt": {
+      "group": "capture",
+      "raw": 4810
+    },
+    "scripts/examples/story/output/overview.plan.txt": {
+      "group": "capture",
+      "raw": 310
+    },
+    "scripts/examples/story/output/overview.site.txt": {
+      "group": "capture",
+      "raw": 1572
+    },
+    "scripts/examples/story/output/overview.txt": {
+      "group": "capture",
+      "raw": 2608
+    },
+    "scripts/examples/story/output/plans.plan.txt": {
+      "group": "capture",
+      "raw": 1038
+    },
+    "scripts/examples/story/output/plans.site.txt": {
+      "group": "capture",
+      "raw": 849
+    },
+    "scripts/examples/story/output/plans.txt": {
+      "group": "capture",
+      "raw": 1806
+    },
+    "scripts/examples/story/output/policy.plan.txt": {
+      "group": "capture",
+      "raw": 1081
+    },
+    "scripts/examples/story/output/policy.site.txt": {
+      "group": "capture",
+      "raw": 3705
+    },
+    "scripts/examples/story/output/policy.txt": {
+      "group": "capture",
+      "raw": 5233
+    },
+    "scripts/examples/story/output/sessions.plan.txt": {
+      "group": "capture",
+      "raw": 1629
+    },
+    "scripts/examples/story/output/sessions.site.txt": {
+      "group": "capture",
+      "raw": 4061
+    },
+    "scripts/examples/story/output/sessions.txt": {
+      "group": "capture",
+      "raw": 7535
+    },
+    "scripts/examples/story/output/skills.plan.txt": {
+      "group": "capture",
+      "raw": 1541
+    },
+    "scripts/examples/story/output/skills.site.txt": {
+      "group": "capture",
+      "raw": 4009
+    },
+    "scripts/examples/story/output/skills.txt": {
+      "group": "capture",
+      "raw": 7799
+    },
+    "scripts/examples/story/output/stores.plan.txt": {
+      "group": "capture",
+      "raw": 1629
+    },
+    "scripts/examples/story/output/stores.site.txt": {
+      "group": "capture",
+      "raw": 2941
+    },
+    "scripts/examples/story/output/stores.txt": {
+      "group": "capture",
+      "raw": 5786
+    },
+    "scripts/examples/story/output/tree.plan.txt": {
+      "group": "capture",
+      "raw": 1655
+    },
+    "scripts/examples/story/output/tree.site.txt": {
+      "group": "capture",
+      "raw": 2499
+    },
+    "scripts/examples/story/output/tree.txt": {
+      "group": "capture",
+      "raw": 3752
+    },
+    "scripts/frames/home.html": {
+      "group": "capture",
+      "raw": 25421
+    },
+    "scripts/highlight.py": {
+      "group": "generator",
+      "raw": 3352
+    },
+    "scripts/package.py": {
+      "group": "generator",
+      "raw": 3545
+    },
+    "scripts/term_glyphs.py": {
+      "group": "generator",
+      "raw": 627
+    },
+    "scripts/test_install.sh": {
+      "group": "other",
+      "raw": 18811
+    }
+  },
+  "totals": {
+    "allowlist_files": 35,
+    "allowlist_raw": 434408,
+    "capture_tooling": 161053,
+    "checker": 8999,
+    "css_raw": 33902,
+    "fonts_raw": 15992,
+    "generator": 147635,
+    "home_cold_files": [
+      "index.html",
+      "assets/favicon.svg",
+      "assets/site.css",
+      "assets/term-Regular.woff2",
+      "assets/theme.js",
+      "assets/copy.js",
+      "assets/writfold-icon.svg",
+      "assets/writfold-icon-dark.svg",
+      "assets/term-Bold.woff2"
+    ],
+    "home_cold_gzip": 33755,
+    "installer_raw": 18340,
+    "js_raw": 2455,
+    "page_raw": 304757,
+    "pages": 13,
+    "social_raw": 46677,
+    "stub_max": 644,
+    "stubs": 6,
+    "words": 13942
+  }
+}

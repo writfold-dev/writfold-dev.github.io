@@ -68,6 +68,16 @@ Before publishing, check:
 
 These are website checks, not product qualification.
 
+## Size budgets
+
+`scripts/check_site.py` measures the published files (the allowlist in `scripts/package.py`) offline, with the standard library only:
+
+```sh
+python3 scripts/check_site.py --report    # prints the table, writes budget-report.json (not committed)
+```
+
+Per file it gives raw and gzip bytes (`gzip -9`, no timestamp) and, for each substantive page, the words visible inside `<main>` with `<pre>`, `<script>` and `<style>` left out. Totals: pages, page bytes, words, stubs, CSS, JS, fonts, the social image, the installer, the whole allowlist, the cold home visit (the gzip sum of `index.html` and every local file it loads, the social image left out) and the generator (`scripts/*.py` and page sources; capture tooling under `scripts/examples/` and `scripts/frames/` and the checker itself are listed apart). The limits are in `budgets.json`. `budget-baseline.json` is the report at the v0.6.0-dev.63 site commit, before the compact site.
+
 ## Releasing the installer
 
 `install.sh` installs one release by default, named by two lines at its top: `WRITFOLD_DEFAULT_VERSION` and `WRITFOLD_DEFAULT_SHA256`. For that version the downloaded binary must match both the release's `.sha256` file and the checksum pinned in the script, so a swapped release asset is refused. Stamp both lines at each release, after the release assets exist and their re-downloaded copies have passed `sha256sum -c` (a script published ahead of its release refuses to install):
