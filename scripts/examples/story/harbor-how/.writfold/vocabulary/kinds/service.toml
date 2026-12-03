@@ -1,0 +1,6 @@
+schema = "writfold-asset-kind/1"
+kind = "service"
+description = "A deployed process with an owner and an API"
+is_a = "workload"
+lifecycle = "service"
+required = ["locator"]

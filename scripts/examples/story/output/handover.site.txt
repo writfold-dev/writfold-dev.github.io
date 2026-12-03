@@ -1,0 +1,20 @@
+$ writfold kb checkpoint --note "Batched at 500 and tested. Next: reflect, then close."
+run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
+…
+checkpoint 2026-12-03T19:21:00Z entry 2 of 2 @runs/run-…/checkpoint.md:6
+  note: Batched at 500 and tested. Next: reflect, then close. @runs/run-…/checkpoint.md:8
+…
+$ git add -A && git commit -qm "batch ledger writes" && git push -q
+$ git clone -q …/harbor.git && cd harbor
+$ writfold kb resume run-… --here
+run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
+…
+plan reflect#2/reflect [current] step 2/2 owes: reflected [open] @runs/run-…/plan/splice-reflect.2.json:1
+  next: writfold kb gate run reflected
+gate reflected [open] run-record no receipt in this run for harbor @.writfold/gates/reflected.toml:1 !open
+  next: writfold kb gate run reflected
+gate unit [satisfied] mechanical pass exit=0 at harbor@424a180ece9b+dirty:1 scope=8d8e758821e6 paths=3 @runs/run-…/gates/unit-….json:1
+checkpoint 2026-12-03T19:21:00Z entry 2 of 2 @runs/run-…/checkpoint.md:6
+  note: Batched at 500 and tested. Next: reflect, then close. @runs/run-…/checkpoint.md:8
+# note: run-… is now the current run here (session session-b, the shared pointer); local pointers only, nothing to commit
+…

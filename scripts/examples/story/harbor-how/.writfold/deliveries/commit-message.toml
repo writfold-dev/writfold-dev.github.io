@@ -1,0 +1,7 @@
+schema = "writfold-delivery-mode/1"
+mode = "commit-message"
+description = "a commit message, checked before git commit"
+audience = "external"
+checks = ["references.denied"]
+gates = ["commit-format"]
+waivable = []

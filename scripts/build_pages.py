@@ -23,7 +23,7 @@ RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
 ALT = ("The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. "
        f"Below it: Git-native project continuity for coding agents. Preview {VERSION}.")
-NAV = [("/", "Overview"), ("/how.html", "How it works")]
+NAV = [("/", "Overview"), ("/quickstart.html", "Quickstart"), ("/how/gates.html", "How it works")]
 ISSUES = "https://github.com/writfold-dev/writfold/issues/"
 MILESTONES = "https://github.com/writfold-dev/writfold/milestones"
 
@@ -74,7 +74,7 @@ def header(current):
 FOOTER = '''  <footer class="site-footer wrap">
     <div class="footer-line">
       <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/how.html">How it works</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <a href="/quickstart.html">Quickstart</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Pre-release</span>
     </div>
     <p class="footer-note">No accounts, no analytics.</p>
@@ -181,9 +181,9 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
       </div>
       <div class="hero-install">
         {copy_line(ONE_LINER, "Install command")}
-        <p class="fine-print">Prints its plan first; asks before touching <code>~/.claude</code>. <a href="#try">What it does <span aria-hidden="true">→</span></a></p>
+        <p class="fine-print">Prints its plan first; asks before touching <code>~/.claude</code>. <a href="/quickstart.html#install">What it does <span aria-hidden="true">→</span></a></p>
       </div>
-      <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="{REL}">{VERSION}</a>, {RELEASED}. Linux x86_64 or WSL2. <a href="/how.html">How it works</a> · <a href="#preview">Status</a></span></p>
+      <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="{REL}">{VERSION}</a>, {RELEASED}. Linux x86_64 or WSL2. <a href="/quickstart.html">Quickstart</a> · <a href="#preview">Status</a></span></p>
     </section>
 
     <section id="problems" class="section" aria-labelledby="problems-title">
@@ -204,7 +204,7 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
       </dl>
       <p>A finished plan says how it finished: <code>complete</code>, <code>complete-with-exceptions</code>, <code>policy-moved</code>.</p>
       <p class="fine-print">Gates report; they block nothing by themselves. A guard rule you add can deny a command such as <code>git commit</code> until they are met, and <a href="/how/policy.html">your policy</a> says which outcomes meet a gate.</p>
-      {more('<a href="/how.html">a short example, and the files and commands behind this</a>')}
+      {more('<a href="/quickstart.html">the five-minute quickstart, with real output</a>')}
     </section>
 
     <section id="ladder" class="section" aria-labelledby="ladder-title">
@@ -238,26 +238,6 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
       </div>
     </section>
 
-    <section id="try" class="section" aria-labelledby="try-title">
-      <div class="section-heading"><p class="eyebrow">Try it</p><h2 id="try-title">Install</h2><p>Linux x86_64 or WSL2.</p></div>
-      {copy_line(ONE_LINER, "Install command")}
-      <p>The installer prints its plan first, with every path it will touch. Then it:</p>
-      <ul class="steps">
-        <li>downloads <code>writfold-x86_64-linux-musl</code> and its <code>.sha256</code> from the GitHub release into a temporary directory;</li>
-        <li>checks the SHA-256 before installing anything;</li>
-        <li>writes one file, <code>~/.local/bin/writfold</code>;</li>
-        <li>asks before adding the Claude Code plugin. That step runs the <code>claude</code> CLI, which writes under <code>~/.claude</code>. With no terminal to ask on, it is skipped and the two commands are printed.</li>
-      </ul>
-      <p>It does not use sudo and does not edit your shell startup files. <a href="/install.sh">Read the script</a>, or see the plan without installing:</p>
-      {copy_line(DRY_RUN, "Dry-run command")}
-      <p class="fine-print">Options: <code>--no-plugin</code>, <code>--plugin</code>, <code>--yes</code>, <code>--prefix DIR</code>, <code>--version V</code>.</p>
-      <details class="manual"><summary>Prefer to do it by hand?</summary>
-        {pre("Manual download and install commands", MANUAL, "shell")}
-        <p class="fine-print">These are the same steps the installer performs.</p>
-      </details>
-      <p class="boundary">Pre-release, for one person and their agents: formats and commands may still change. Setup is in the <a href="https://github.com/writfold-dev/writfold#readme">README</a>.</p>
-    </section>
-
     <section id="preview" class="section" aria-labelledby="preview-title">
       <div class="section-heading"><p class="eyebrow">Status</p><h2 id="preview-title">Preview {VERSION}</h2><p>Released {RELEASED}, for Linux x86_64 or WSL2. A pre-release: formats and commands may still change.</p></div>
       <ul class="steps">
@@ -279,11 +259,12 @@ page("index.html", "Writfold — Git-native project continuity for coding agents
 # (shortened by story-trim.py); the panels below are cut from those files with shot(), so
 # no output on these pages is typed by hand (README, "Writing pages").
 STORY = Path(__file__).parent / "examples" / "story"
-REPO = STORY / "harbor"
-SHOTS = STORY / "output"
+REPO = STORY / "harbor-how"          # the How pages' frozen copy (until they retire)
+SHOTS = STORY / "output-how"
+JOURNEY = STORY / "output"           # the Quickstart's captures
 
 def how_href(slug):
-    return "/how.html" if slug is None else f"/how/{slug}.html"
+    return "/quickstart.html" if slug is None else f"/how/{slug}.html"
 
 # Every file of the repository a page talks about: (path, page that explains it, what it is).
 # A path ending in "/" is a directory Writfold writes; "~" marks one outside the repository.
@@ -366,7 +347,7 @@ def tree(here=(), near=None, slug=None):
             wrote = ' <span class="chip">written by Writfold</span>' if depth == 0 and label.startswith(WRITTEN) else ""
             out.append(f'<li class="dir"><code>{label}</code>{wrote}<ul>{node(prefix + label, under, depth + 1)}</ul></li>')
         return "".join(out)
-    rest = "" if near is None else '<li class="rest"><a href="/how.html#repository">… the whole repository</a></li>'
+    rest = "" if near is None else '<li class="rest">… and the rest of the repository</li>'
     return f'<ul class="tree"><li class="dir"><code>harbor/</code><ul>{node("", rows, 0)}{rest}</ul></li></ul>'
 
 def where(here, near):
@@ -393,7 +374,8 @@ def file_panel(path, lang=None, names=(), source=None):
 def _blocks(page):
     '''The captured commands of a page, each with what it printed.'''
     blocks, cur, continued = [], None, False
-    for line in (SHOTS / f"{page}.site.txt").read_text(encoding="utf-8").splitlines():
+    src = JOURNEY / f"{page}.site.txt"
+    for line in (src if src.exists() else SHOTS / f"{page}.site.txt").read_text(encoding="utf-8").splitlines():
         if line.startswith("$ ") and not continued:
             cur = [line]
             blocks.append(cur)
@@ -454,7 +436,7 @@ def strip(page):
             body += f'<li class="{state}{sub}">{link} <small>{STATE_WORD[state]}</small></li>'
     word = f' <span class="strip-word">plan {plan.group(1)}</span>' if plan and found else ""
     return (f'<nav class="strip" aria-label="The run so far"><p><span class="chip chip-parts">From real output</span> '
-            f'The run <a href="/how.html#run">Batch ledger writes</a> at the end of this page{word}</p><ol>{body}</ol></nav>')
+            f'The run Batch ledger writes at the end of this page{word}</p><ol>{body}</ol></nav>')
 
 def part(sid, title, text, files, where_html, steps_html, link, page, figure=None, caption=None):
     '''One page: the run so far, the files with where they sit, then the commands.'''
@@ -631,54 +613,11 @@ HOW = "".join([
          more(guide("kb-layout", "the knowledge base layout"), lead="Every record and where it lives"), "checkpoints"),
 ])
 
-# Who names whom: the words that tie the files together, for the overview.
-LINKS = [
-    (".writfold/plans/change.toml", "implement: unit", ".writfold/gates/unit.toml", "plans"),
-    (".writfold/plans/change.toml", "commit: deliver:commit-message", ".writfold/deliveries/commit-message.toml", "delivery"),
-    (".writfold/plans/required.toml", 'start = ["research"]', ".writfold/plans/research.toml", "policy"),
-    (".writfold/plans/research.toml", "research: research", ".writfold/gates/research.toml", "policy"),
-    (".claude/skills/review/SKILL.md", "writfold kb plan use review", ".writfold/plans/review.toml", "skills"),
-    (".writfold/plans/review.toml", "findings: findings", ".writfold/gates/findings.toml", "skills"),
-    (".writfold/guards/commit-needs-gates.toml", '"gates.met"', "every gate the run&rsquo;s plan names", "guards"),
-    (".writfold/deliveries/commit-message.toml", '"commit-format"', ".writfold/gates/commit-format.toml", "delivery"),
-    (".writfold/deliveries/commit-message.toml", '"references.denied"', ".writfold/deliveries/deny-external.toml", "delivery"),
-    (".writfold/vocabulary/kinds/service.toml", 'lifecycle = "service"', ".writfold/vocabulary/lifecycles/service.toml", "ladder"),
-    (".writfold/vocabulary/lifecycles/service.toml", '"gate:decommission"', ".writfold/gates/decommission.toml", "ladder"),
-    (".writfold/gates/decommission.toml", "out:depends-on=@record", "the records under inventory/", "ladder"),
-    (".writfold/stores/scratch.toml", 'name = "scratch"', "scratch@COMMIT:PATH on a checkpoint", "stores"),
-]
-
-def links_table():
-    for src, word, _, _ in LINKS:
-        if word not in (REPO / src).read_text(encoding="utf-8"):
-            raise SystemExit(f"{src} does not contain {word!r}")
-    rows = "".join(
-        f'<tr><th scope="row"><code>{src}</code></th><td><code>{escape(word)}</code></td>'
-        f'<td>{f"<code>{dst}</code>" if dst.startswith(".") else dst}</td><td><a href="{how_href(page)}">{dict((p[1], p[2]) for p in HOW_PAGES)[page]}</a></td></tr>'
-        for src, word, dst, page in LINKS)
-    return ('<table class="links"><thead><tr><th scope="col">This file</th><th scope="col">says</th>'
-            f'<th scope="col">which names</th><th scope="col">Page</th></tr></thead><tbody>{rows}</tbody></table>')
-
-# The run in one list: what each page adds, in rail order.
-BEATS = [
-    (None, "A run starts for the task, with a note."),
-    ("gates", "The unit tests pass, and leave a receipt."),
-    ("plans", "The run gets a plan: research, implement, commit, tidy up."),
-    ("policy", "Research cannot be waived or skipped. The agent reads the note and says so."),
-    ("skills", "The agent changes the code and loads the review skill, which adds two steps."),
-    ("guards", "A commit is held: the edit made the test receipt stale. The tests run again."),
-    ("delivery", "The commit message is checked, repaired and committed."),
-    ("ladder", "Retiring the old worker is refused: the API still depends on it. The run waits."),
-    ("sessions", "A second session starts another task and is judged on its own run."),
-    ("stores", "The replay timing is kept in a store and cited from the run."),
-    ("checkpoints", "A note, a push, a clone on another machine, and the run is finished there."),
-]
-
 # How it works is a set of pages under one rail, grouped by the problem each part solves
 # (README, "Pages"). Each entry: (group, slug, rail label, section id in HOW, description).
 # The overview is how.html; the others are how/<slug>.html, one section each.
 HOW_PAGES = [
-    ("Start", None, "Overview", "example", None),
+    ("Start", None, "Quickstart", "example", None),
     ("Run determinism", "gates", "Gates", "gates", "A gate is a check that leaves a receipt tied to the files it covers."),
     ("Run determinism", "plans", "Plans", "plan", "A plan is a graph of steps, spliced from templates and skills, each owing its gates."),
     ("Run determinism", "policy", "Policy", "policy", "Your policy says what counts: which outcomes meet a gate, and which steps cannot be skipped."),
@@ -743,49 +682,82 @@ for chunk in re.split(r"(?=\n    <section id=)", HOW):
     if m:
         SECTIONS[m.group(1)] = chunk.replace('class="section"', 'class="section doc-section"', 1)
 
-# Addresses on the single page this set replaced (how.html#ladder and the like) still land.
-OLD_ANCHORS = {sid: how_href(slug) for _, slug, _, sid, _ in HOW_PAGES[1:]}
-REDIRECT = ('<script>(function(){var m=' + json.dumps(OLD_ANCHORS)
-            + ';var t=m[location.hash.slice(1)];if(t)location.replace(t);})();</script>')
+# ---------------------------------------------------------------- quickstart
+# One repository, harbor, and one run, "Batch ledger writes", in five beats. Every panel
+# is cut with shot() from scripts/examples/story/output/<beat>.site.txt, which
+# scripts/examples/story-demo.sh writes with the release binary (README, "Writing pages").
+CAPTURED = (Path(__file__).parent / "examples" / "story" / "output" / "version.txt").read_text(encoding="utf-8").split()[-1]
+
+def beat(sid, n, title, body):
+    return f'''
+    <section id="{sid}" class="section" aria-labelledby="{sid}-title">
+      <div class="section-heading"><p class="eyebrow">{n} of 5</p><h2 id="{sid}-title">{title}</h2></div>
+{body}
+    </section>
+'''
+
+def panel(caption, *texts):
+    return f'      <p>{caption}</p>\n      {pre("Command and its output", chr(10).join(texts))}'
+
+QS = lambda page, cmd, **kw: shot(page, cmd, **kw)
+quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
+    <section class="hero" aria-labelledby="qs-title">
+      <p class="eyebrow">Quickstart</p>
+      <h1 id="qs-title">One repository.<br><span>One run, five steps.</span></h1>
+      <p class="lede">A small Rust service, <code>harbor</code>, and one task: <em>Batch ledger writes</em>. You install Writfold, recover what the project already knows, plan and check the change, hand it to another machine, and close it with a reflection. Every panel is real output of <code>writfold {CAPTURED}</code>, trimmed: <code>…</code> stands for a run ID, a digest, a path or lines left out.</p>
+    </section>
+{beat("install", 1, "Install and start", f"""      <p>One static binary for Linux x86_64 or WSL2. The installer prints its plan first, with every path it will touch, and asks before it adds the Claude Code plugin.</p>
+      {copy_line(ONE_LINER, "Install command")}
+      {panel("To see the plan without installing, add <code>-s -- --dry-run</code>. Here the same script runs from a saved copy:",
+             QS("install", "--dry-run", keep=[r"^  (version|platform|verify|install|plugin|untouched) ", r"^Dry run"]))}
+      <details class="manual"><summary>What the installer does, and doing it by hand</summary>
+        <ul class="steps">
+          <li>downloads <code>writfold-x86_64-linux-musl</code> and its <code>.sha256</code> from the GitHub release into a temporary directory;</li>
+          <li>checks the SHA-256 against the release and against the checksum pinned in the script, before installing anything;</li>
+          <li>writes one file, <code>~/.local/bin/writfold</code>, without sudo and without editing your shell startup files;</li>
+          <li>asks before running the <code>claude</code> CLI to add the plugin; with no terminal to ask on, it prints the two commands instead.</li>
+        </ul>
+        <p class="fine-print">Options: <code>--no-plugin</code>, <code>--plugin</code>, <code>--yes</code>, <code>--prefix DIR</code>, <code>--version V</code>. <a href="/install.sh">Read the script</a>, or install by hand:</p>
+        {pre("Manual download and install commands", MANUAL, "shell")}
+        <p class="fine-print">The full version is the {guide("install", "install guide")}.</p>
+      </details>
+      {panel("In the repository, <code>kb init</code> makes it a knowledge base. It writes one file and commits nothing.", QS("install", "kb init", keep=[r"^wrote", r"next:"]))}""")}
+{beat("recover", 2, "Recover what the project knows", f"""      <p>A new session reads a brief, not the whole project. harbor already holds a decision, accepted in review, that cites two lines of <code>src/ledger.rs</code>; a later commit moved those lines. (Citations into harbor are found through <code>WRITFOLD_KB_REPOS=~/src</code>.)</p>
+      {panel("The brief lists the decision and the recent commits, and says a citation has not been checked yet:", QS("recover", "kb brief", keep=[r"^kb ", r"^decision", r"^  why", r"no cached verdict"]))}
+      {panel("<code>kb stale</code> checks every citation against Git. The cited lines are still there, two lines lower:", QS("recover", "kb stale"))}
+      {panel("Now ask why. Every line of the answer names the file and line it came from, and the moved evidence is flagged:", QS("recover", "kb why"))}""")}
+{beat("plan", 3, "Plan and check", f"""      <p>A run is one task. Its plan is a list of steps and the gates each one owes; a gate is a check you define, here the unit tests. Writfold records the steps and the agent does the work.</p>
+      {file_panel(".writfold/plans/change.toml", source=STORY / "harbor" / ".writfold/plans/change.toml")}
+      {panel("Start the run with a note, and give it the plan. The repository&rsquo;s policy adds a <code>reflect</code> step at the end of every plan.",
+             QS("plan", "--new-run", keep=[r"^run ", r"^checkpoint", r"note:"]), QS("plan", "plan set", keep=[r"^step", r"^plan", r"next:"]))}
+      {panel("The agent changes one constant in <code>src/ledger.rs</code> and runs the check. The receipt is tied to the exact bytes it checked; edit them and the gate is owed again.",
+             QS("plan", "gate run unit", head=1), QS("plan", "gate status", keep=[r"^gate"]))}
+      {panel("A step is recorded done only when every gate it owes is met:", QS("plan", "plan advance", keep=[r"^step", r"^plan", r"next:"]))}""")}
+{beat("handover", 4, "Hand it over", f"""      <p>The run&rsquo;s files are plain text in the repository. Write a note for whoever picks it up, then commit and push them with everything else.</p>
+      {panel("On the first machine:", QS("handover", "kb checkpoint", keep=[r"^checkpoint", r"note:"]), QS("handover", "git push"))}
+      {panel("On another machine, a fresh clone resumes the run: where the plan stands, what is still owed and the last note. <code>--here</code> makes it this session&rsquo;s current run.",
+             QS("handover", "git clone"), QS("handover", "--here", keep=[r"^plan", r"^  next", r"^gate", r"^checkpoint", r"note:"]))}""")}
+{beat("reflect", 5, "Reflect", f"""      <p>The last step owes a reflection: a note that starts <code>reflection:</code>, and either a proposal or a line that starts <code>no proposal</code>. The gate shows that they were written, not that they are good; a person reads them.</p>
+      {panel("The agent records what it learned and proposes one ticket. A proposal is a record not yet written: it waits until you accept or drop it.",
+             QS("reflect", "reflection:", keep=[r"^checkpoint", r"note:"]), QS("reflect", "propose ticket", keep=[r"^proposal", r"accept:"]))}
+      {panel("The check passes, the last step closes, and the plan says how it finished:",
+             QS("reflect", "gate run reflected", head=1), QS("reflect", "plan advance", keep=[r"^plan"]))}
+      <p>Nothing is learned automatically and no model is trained. Using past reflections in later runs is <a href="{ISSUES}108">planned</a>.</p>""")}
+    <section id="next" class="section" aria-labelledby="next-title">
+      <div class="section-heading"><h2 id="next-title">Run it yourself</h2></div>
+      <p><a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story-demo.sh"><code>story-demo.sh</code></a> builds harbor in a scratch directory and runs every command above, in order, with the binary on your <code>PATH</code>. The {guide("tour", "tour")} and the {guide("README", "guides")} go further.</p>
+    </section>
+  </main>
+'''
+page("quickstart.html", "Quickstart — Writfold",
+     "Writfold in five steps on one demo repository, with real output: install, recover what the project knows, plan and check, hand over to another machine, reflect.",
+     "/quickstart.html", quickstart)
 
 def build_how():
-    groups = {}
-    for g, slug, label, _, desc in HOW_PAGES[1:]:
-        groups.setdefault(g, []).append(row(how_href(slug), label, desc))
-    parts = "".join(f'<h3 class="subhead">{g}</h3><div class="doc-links">{"".join(rows)}</div>' for g, rows in groups.items())
-    beats = "".join(
-        f'<li><a href="{how_href(slug)}{"#run" if slug is None else ""}">{dict((p[1], p[2]) for p in HOW_PAGES)[slug] if slug else "Start"}</a> <span>{text}</span></li>'
-        for slug, text in BEATS)
-    overview = f'''        {REDIRECT}
-        <p class="doc-eyebrow">How it works</p>
-        <h1 class="page-title" id="how-title">One repository.<br><span>One run.</span></h1>
-        <p class="lede">You describe your checks, plans and rules in small files, kept in Git. The agent runs a few commands against them. These pages follow one task through one demo repository, <code>harbor</code>: make the billing API write its ledger in batches, then retire the worker that used to do it. Each page explains one kind of file and takes the same run one step further.</p>
-        <section id="repository" class="section doc-section" aria-labelledby="repository-title">
-          <div class="section-heading"><h2 id="repository-title">The repository</h2><p>A small service with its policy beside the code. You write the files under <code>.writfold/</code> and <code>.claude/</code>. Writfold writes the records under <code>inventory/</code> and <code>runs/</code>. Each file links to the page that explains it.</p></div>
-          <figure class="where whole"><figcaption><span class="chip chip-parts">Real files</span> Every file is shown in full on its page, and <code>writfold kb lint</code> reads them clean.</figcaption>{tree()}</figure>
-        </section>
-        <section id="names" class="section doc-section" aria-labelledby="names-title">
-          <div class="section-heading"><h2 id="names-title">How the files fit together</h2><p>A file names another with a plain word: a step names its gate, a rule names what must be met. These are all the names in <code>harbor</code>.</p></div>
-          {links_table()}
-        </section>
-        <section id="run" class="section doc-section" aria-labelledby="run-title">
-          <div class="section-heading"><h2 id="run-title">The run, start to finish</h2><p>One run, <em>Batch ledger writes</em>, in the order of the pages. The output on every page is real and trimmed: <code>…</code> stands for a run ID, a path or lines left out.</p></div>
-          <ol class="beats">{beats}</ol>
-          {steps(("It starts with one command: a run, and a note for whoever picks it up.", shot("overview", "checkpoint --new-run", keep=[r"^run", r"^checkpoint", r"note:"])),
-                 ("It stops on one machine and resumes on another, with the plan step, the gate that held it and the last note.", shot("checkpoints", "git clone") + chr(10) + shot("checkpoints", "--here", keep=[r"^run", r"^plan", r"^gate decommission", r"^checkpoint", r"note: Committed"])),
-                 ("It ends when the last step closes.", shot("checkpoints", "plan advance", keep=[r"^plan"])))}
-        </section>
-        <section id="parts" class="section doc-section" aria-labelledby="parts-title">
-          <div class="section-heading"><h2 id="parts-title">The parts</h2><p>Grouped by the problem each one solves. <a href="/#try">Install the preview</a>, read the <a href="{GUIDE}README.md">guides</a>, or see <a href="/#preview">the release notes and what is planned</a>.</p></div>
-          {parts}
-        </section>'''
-    page("how.html", "How it works — Writfold",
-         "How Writfold works, shown on one demo repository and one run carried through every page: run determinism (gates, plans, policy, skills, guard rules, delivery modes), the ontology ladder, and continuity (sessions, stores, checkpoints).",
-         "/how.html", how_shell(None, overview))
     (SITE / "how").mkdir(exist_ok=True)
     for g, slug, label, sid, desc in HOW_PAGES[1:]:
         body = f'        <p class="doc-eyebrow">How it works / {g}</p>' + as_page(sid, SECTIONS[sid])
-        page(f"how/{slug}.html", f"{label} — How it works — Writfold", desc, "/how.html", how_shell(slug, body))
+        page(f"how/{slug}.html", f"{label} — How it works — Writfold", desc, "/how/gates.html", how_shell(slug, body))
 
 def row(href, title, text):
     return f'<a href="{href}"><span><strong>{title}</strong><small>{text}</small></span><span aria-hidden="true">→</span></a>'
@@ -794,10 +766,11 @@ build_how()
 
 # ---------------------------------------------------------------- 404 and redirects
 page("404.html", "Page not found — Writfold", "This page is not part of writfold.dev.", None,
-     '''  <main id="main" class="wrap error-page" tabindex="-1"><p class="eyebrow">404 / Page not found</p><h1>This page isn't in the record.</h1><p>The address may have changed, or the page may never have existed.</p><div class="actions"><a class="button" href="/">Back to the overview</a><a href="/how.html">How it works</a></div></main>
+     '''  <main id="main" class="wrap error-page" tabindex="-1"><p class="eyebrow">404 / Page not found</p><h1>This page isn't in the record.</h1><p>The address may have changed, or the page may never have existed.</p><div class="actions"><a class="button" href="/">Back to the overview</a><a href="/quickstart.html">Quickstart</a></div></main>
 ''')
 STUBS = {"earlier.html": ("/", "the overview"), "status.html": ("/#preview", "the release status"),
-         **{name: ("/how.html", "How it works") for name in
+         "how.html": ("/quickstart.html", "the quickstart"),
+         **{name: ("/quickstart.html", "the quickstart") for name in
             ("docs.html", "glossary.html", "tuft.html", "splicery.html", "weft.html")}}
 for name, (to, label) in STUBS.items():
     (SITE / name).write_text(f'''<!doctype html>

@@ -1,0 +1,32 @@
+$ writfold kb checkpoint --new-run --project harbor --task "Batch ledger writes" \
+    --note "harbor-api writes the ledger itself, 500 rows a transaction."
+run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
+…
+checkpoint 2026-12-03T19:20:59Z entry 1 of 1 @runs/run-…/checkpoint.md:2
+  note: harbor-api writes the ledger itself, 500 rows a transaction. @runs/run-…/checkpoint.md:4
+…
+$ writfold kb plan set change
+step change#1/implement [current] owes: unit [open] @runs/run-…/plan/splice-change.1.json:1
+  next: writfold kb gate run unit
+step reflect#2/reflect [later] gates: reflected @runs/run-…/plan/splice-reflect.2.json:1
+plan incomplete step 1/2 open; 2 steps: 0 passed @runs/run-…/plan/
+…
+# note: plan change @ec5fc2ae2c1f from .writfold/plans/change.toml, reflect @0393007f2db0 from .writfold/plans/reflect.toml; steps are derived from runs/run-…/plan/ on every read, never stored
+…
+$ writfold kb gate run unit
+gate unit [satisfied] mechanical pass exit=0 at harbor@424a180ece9b+dirty:1 scope=8d8e758821e6 paths=3 @runs/run-…/gates/unit-….json:1
+…
+$ writfold kb gate status
+gate reflected [open] run-record no receipt in this run for harbor @.writfold/gates/reflected.toml:1 !open
+  next: writfold kb gate run reflected
+gate unit [satisfied] mechanical pass exit=0 at harbor@424a180ece9b+dirty:1 scope=8d8e758821e6 paths=3 @runs/run-…/gates/unit-….json:1
+…
+$ writfold kb plan advance
+step change#1/implement [done] unit [satisfied] @runs/run-…/plan/done-change.1~implement.json:1
+…
+step reflect#2/reflect [current] owes: reflected [open] @runs/run-…/plan/splice-reflect.2.json:1
+  next: writfold kb gate run reflected
+plan incomplete step 2/2 open; 2 steps: 1 passed @runs/run-…/plan/
+…
+# note: plan change @ec5fc2ae2c1f from .writfold/plans/change.toml, reflect @0393007f2db0 from .writfold/plans/reflect.toml; steps are derived from runs/run-…/plan/ on every read, never stored
+…

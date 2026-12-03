@@ -29,7 +29,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header wrap">
     <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/" aria-current="page">Overview</a><a href="/how.html">How it works</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
+    <nav aria-label="Main navigation"><a href="/" aria-current="page">Overview</a><a href="/quickstart.html">Quickstart</a><a href="/how/gates.html">How it works</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
     <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
   </header>
   <main id="main" class="wrap" tabindex="-1">
@@ -44,9 +44,9 @@
       </div>
       <div class="hero-install">
         <div class="copy-line"><code aria-label="Install command"><span class="syntax-prompt">$ </span>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" hidden>Copy</button></div>
-        <p class="fine-print">Prints its plan first; asks before touching <code>~/.claude</code>. <a href="#try">What it does <span aria-hidden="true">→</span></a></p>
+        <p class="fine-print">Prints its plan first; asks before touching <code>~/.claude</code>. <a href="/quickstart.html#install">What it does <span aria-hidden="true">→</span></a></p>
       </div>
-      <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.63">v0.6.0-dev.63</a>, 2 December 2026. Linux x86_64 or WSL2. <a href="/how.html">How it works</a> · <a href="#preview">Status</a></span></p>
+      <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.63">v0.6.0-dev.63</a>, 2 December 2026. Linux x86_64 or WSL2. <a href="/quickstart.html">Quickstart</a> · <a href="#preview">Status</a></span></p>
     </section>
 
     <section id="problems" class="section" aria-labelledby="problems-title">
@@ -96,7 +96,7 @@
       </dl>
       <p>A finished plan says how it finished: <code>complete</code>, <code>complete-with-exceptions</code>, <code>policy-moved</code>.</p>
       <p class="fine-print">Gates report; they block nothing by themselves. A guard rule you add can deny a command such as <code>git commit</code> until they are met, and <a href="/how/policy.html">your policy</a> says which outcomes meet a gate.</p>
-      <p class="guide-link"><span aria-hidden="true">→</span> More: <a href="/how.html">a short example, and the files and commands behind this</a></p>
+      <p class="guide-link"><span aria-hidden="true">→</span> More: <a href="/quickstart.html">the five-minute quickstart, with real output</a></p>
     </section>
 
     <section id="ladder" class="section" aria-labelledby="ladder-title">
@@ -142,31 +142,6 @@
       </div>
     </section>
 
-    <section id="try" class="section" aria-labelledby="try-title">
-      <div class="section-heading"><p class="eyebrow">Try it</p><h2 id="try-title">Install</h2><p>Linux x86_64 or WSL2.</p></div>
-      <div class="copy-line"><code aria-label="Install command"><span class="syntax-prompt">$ </span>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" hidden>Copy</button></div>
-      <p>The installer prints its plan first, with every path it will touch. Then it:</p>
-      <ul class="steps">
-        <li>downloads <code>writfold-x86_64-linux-musl</code> and its <code>.sha256</code> from the GitHub release into a temporary directory;</li>
-        <li>checks the SHA-256 before installing anything;</li>
-        <li>writes one file, <code>~/.local/bin/writfold</code>;</li>
-        <li>asks before adding the Claude Code plugin. That step runs the <code>claude</code> CLI, which writes under <code>~/.claude</code>. With no terminal to ask on, it is skipped and the two commands are printed.</li>
-      </ul>
-      <p>It does not use sudo and does not edit your shell startup files. <a href="/install.sh">Read the script</a>, or see the plan without installing:</p>
-      <div class="copy-line"><code aria-label="Dry-run command"><span class="syntax-prompt">$ </span>curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run" hidden>Copy</button></div>
-      <p class="fine-print">Options: <code>--no-plugin</code>, <code>--plugin</code>, <code>--yes</code>, <code>--prefix DIR</code>, <code>--version V</code>.</p>
-      <details class="manual"><summary>Prefer to do it by hand?</summary>
-        <pre class="code-panel lang-shell" tabindex="0" aria-label="Manual download and install commands"><code>base<span class="syntax-operator">=</span>https://github.com/writfold-dev/writfold/releases/download/v0.6.0-dev.63
-<span class="syntax-function">curl</span> <span class="syntax-flag">-LO</span> <span class="syntax-string">"$base/writfold-x86_64-linux-musl"</span> <span class="syntax-flag">-LO</span> <span class="syntax-string">"$base/writfold-x86_64-linux-musl.sha256"</span>
-<span class="syntax-function">echo</span> <span class="syntax-string">"$(cut -d' ' -f1 writfold-x86_64-linux-musl.sha256)  writfold-x86_64-linux-musl"</span> <span class="syntax-operator">|</span> <span class="syntax-function">sha256sum</span> <span class="syntax-flag">-c</span>
-<span class="syntax-function">install</span> <span class="syntax-flag">-m</span> 755 writfold-x86_64-linux-musl ~/.local/bin/writfold
-<span class="syntax-function">claude</span> plugin marketplace add writfold-dev/writfold
-<span class="syntax-function">claude</span> plugin install writfold@writfold</code></pre>
-        <p class="fine-print">These are the same steps the installer performs.</p>
-      </details>
-      <p class="boundary">Pre-release, for one person and their agents: formats and commands may still change. Setup is in the <a href="https://github.com/writfold-dev/writfold#readme">README</a>.</p>
-    </section>
-
     <section id="preview" class="section" aria-labelledby="preview-title">
       <div class="section-heading"><p class="eyebrow">Status</p><h2 id="preview-title">Preview v0.6.0-dev.63</h2><p>Released 2 December 2026, for Linux x86_64 or WSL2. A pre-release: formats and commands may still change.</p></div>
       <ul class="steps">
@@ -180,7 +155,7 @@
   <footer class="site-footer wrap">
     <div class="footer-line">
       <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/how.html">How it works</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <a href="/quickstart.html">Quickstart</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Pre-release</span>
     </div>
     <p class="footer-note">No accounts, no analytics.</p>

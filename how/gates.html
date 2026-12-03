@@ -28,14 +28,14 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header wrap wide">
     <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/how.html" aria-current="page">How it works</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
+    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/quickstart.html">Quickstart</a><a href="/how/gates.html" aria-current="page">How it works</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
     <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
   </header>
   <div class="docs wrap wide">
       <aside class="rail">
         <details class="rail-menu" open>
           <summary>How it works <span aria-hidden="true">↕</span></summary>
-          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/how.html">Overview</a><span class="rail-group">Run determinism</span><a class="active" aria-current="page" href="/how/gates.html">Gates</a><a href="/how/plans.html">Plans</a><a href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a href="/how/sessions.html">Sessions</a><a href="/how/stores.html">Attached stores</a><a href="/how/checkpoints.html">Checkpoints</a></nav>
+          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/quickstart.html">Quickstart</a><span class="rail-group">Run determinism</span><a class="active" aria-current="page" href="/how/gates.html">Gates</a><a href="/how/plans.html">Plans</a><a href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a href="/how/sessions.html">Sessions</a><a href="/how/stores.html">Attached stores</a><a href="/how/checkpoints.html">Checkpoints</a></nav>
         </details>
       </aside>
       <main id="main" class="docs-main" tabindex="-1">
@@ -51,7 +51,7 @@
 <span class="syntax-keyword">workdir</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"."</span>
 <span class="syntax-keyword">timeout_seconds</span> <span class="syntax-punctuation">=</span> <span class="syntax-number">600</span>
 <span class="syntax-keyword">scope</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"src/**"</span><span class="syntax-punctuation">,</span> <span class="syntax-string">"Cargo.toml"</span><span class="syntax-punctuation">]</span>
-<span class="syntax-keyword">description</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"the unit tests"</span></code></pre><div class="names"><p>This file names</p><ul><li><code>&quot;src/**&quot;</code> <span aria-hidden="true">→</span> the files the receipt is tied to: <code>src/ledger.rs</code>, <code>src/lib.rs</code></li></ul></div></figure></div><figure class="where"><figcaption>Where this sits</figcaption><ul class="tree"><li class="dir"><code>harbor/</code><ul><li class="dir"><code>.writfold/</code><ul><li class="dir"><code>gates/</code><ul><li class="here"><code>unit.toml</code> <span class="visually-hidden">(this page)</span> <span>gate: the unit tests</span></li></ul></li><li class="dir"><code>plans/</code><ul><li><a href="/how/plans.html"><code>change.toml</code></a> <span>plan: implement, commit, tidy up</span></li></ul></li><li class="dir"><code>guards/</code><ul><li><a href="/how/guards.html"><code>commit-needs-gates.toml</code></a> <span>guard rule on git commit</span></li></ul></li></ul></li><li><a href="/how/gates.html"><code>runs/run-…/gates/</code></a> <span>receipts</span></li><li class="dir"><code>src/</code><ul><li><code>ledger.rs</code> <span>the code the task changes</span></li></ul></li><li><code>Cargo.toml</code></li><li class="rest"><a href="/how.html#repository">… the whole repository</a></li></ul></li></ul></figure></div>
+<span class="syntax-keyword">description</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"the unit tests"</span></code></pre><div class="names"><p>This file names</p><ul><li><code>&quot;src/**&quot;</code> <span aria-hidden="true">→</span> the files the receipt is tied to: <code>src/ledger.rs</code>, <code>src/lib.rs</code></li></ul></div></figure></div><figure class="where"><figcaption>Where this sits</figcaption><ul class="tree"><li class="dir"><code>harbor/</code><ul><li class="dir"><code>.writfold/</code><ul><li class="dir"><code>gates/</code><ul><li class="here"><code>unit.toml</code> <span class="visually-hidden">(this page)</span> <span>gate: the unit tests</span></li></ul></li><li class="dir"><code>plans/</code><ul><li><a href="/how/plans.html"><code>change.toml</code></a> <span>plan: implement, commit, tidy up</span></li></ul></li><li class="dir"><code>guards/</code><ul><li><a href="/how/guards.html"><code>commit-needs-gates.toml</code></a> <span>guard rule on git commit</span></li></ul></li></ul></li><li><a href="/how/gates.html"><code>runs/run-…/gates/</code></a> <span>receipts</span></li><li class="dir"><code>src/</code><ul><li><code>ledger.rs</code> <span>the code the task changes</span></li></ul></li><li><code>Cargo.toml</code></li><li class="rest">… and the rest of the repository</li></ul></li></ul></figure></div>
       <h3 class="subhead" id="gates-run">In the run</h3>
       <ol class="cmds wrap steps-run"><li><p>Which files does the scope cover?</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb policy <span class="syntax-flag">--paths</span> unit
 path Cargo.toml
@@ -67,18 +67,18 @@ path src/lib.rs
 <span class="syntax-function">  next:</span> writfold kb gate attest research --statement TEXT --by WHO
 <span class="syntax-keyword">gate</span> unit <span class="syntax-ok">[satisfied]</span> mechanical pass exit=0 at harbor@32b6758dbc39 scope=8ed75c8d7466 paths=3 <span class="syntax-path">@runs/run-…/gates/unit-….json:1</span>
 <span class="syntax-comment">…</span></code></pre></li></ol>
-      <nav class="strip" aria-label="The run so far"><p><span class="chip chip-parts">From real output</span> The run <a href="/how.html#run">Batch ledger writes</a> at the end of this page</p><ol><li class="later">no plan yet</li></ol></nav>
+      <nav class="strip" aria-label="The run so far"><p><span class="chip chip-parts">From real output</span> The run Batch ledger writes at the end of this page</p><ol><li class="later">no plan yet</li></ol></nav>
       <p class="guide-link"><span aria-hidden="true">→</span> Every key and gate kind: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/gates.md">the gates guide</a></p>
     </section>
 
-        <nav class="turn" aria-label="Previous and next page"><a class="turn-prev" rel="prev" href="/how.html"><small>Previous</small>← Overview</a><a class="turn-next" rel="next" href="/how/plans.html"><small>Next</small>Plans →</a></nav>
+        <nav class="turn" aria-label="Previous and next page"><a class="turn-prev" rel="prev" href="/quickstart.html"><small>Previous</small>← Quickstart</a><a class="turn-next" rel="next" href="/how/plans.html"><small>Next</small>Plans →</a></nav>
       </main>
     </div>
     <script src="/assets/rail.js" defer></script>
   <footer class="site-footer wrap wide">
     <div class="footer-line">
       <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/how.html">How it works</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <a href="/quickstart.html">Quickstart</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Pre-release</span>
     </div>
     <p class="footer-note">No accounts, no analytics.</p>

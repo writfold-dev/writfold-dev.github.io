@@ -1,8 +1,4 @@
 schema = "writfold-plan/1"
 name = "change"
-description = "change the code, commit it, then tidy up what it replaced"
-steps = [
-  "implement: unit",
-  "commit: deliver:commit-message",
-  "tidy-up:",
-]
+description = "change the code; the unit tests must pass"
+steps = ["implement: unit"]

@@ -28,14 +28,14 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header wrap wide">
     <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/how.html" aria-current="page">How it works</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
+    <nav aria-label="Main navigation"><a href="/">Overview</a><a href="/quickstart.html">Quickstart</a><a href="/how/gates.html" aria-current="page">How it works</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
     <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
   </header>
   <div class="docs wrap wide">
       <aside class="rail">
         <details class="rail-menu" open>
           <summary>How it works <span aria-hidden="true">↕</span></summary>
-          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/how.html">Overview</a><span class="rail-group">Run determinism</span><a href="/how/gates.html">Gates</a><a href="/how/plans.html">Plans</a><a href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a href="/how/sessions.html">Sessions</a><a class="active" aria-current="page" href="/how/stores.html">Attached stores</a><a href="/how/checkpoints.html">Checkpoints</a></nav>
+          <nav aria-label="How it works"><span class="rail-group">Start</span><a href="/quickstart.html">Quickstart</a><span class="rail-group">Run determinism</span><a href="/how/gates.html">Gates</a><a href="/how/plans.html">Plans</a><a href="/how/policy.html">Policy</a><a href="/how/skills.html">Skills</a><a href="/how/guards.html">Guard rules</a><a href="/how/delivery.html">Delivery modes</a><span class="rail-group">The ontology ladder</span><a href="/how/ladder.html">The four rungs</a><span class="rail-group">Continuity</span><a href="/how/sessions.html">Sessions</a><a class="active" aria-current="page" href="/how/stores.html">Attached stores</a><a href="/how/checkpoints.html">Checkpoints</a></nav>
         </details>
       </aside>
       <main id="main" class="docs-main" tabindex="-1">
@@ -50,7 +50,7 @@
 <span class="syntax-keyword">paths</span> <span class="syntax-punctuation">=</span> <span class="syntax-punctuation">[</span><span class="syntax-string">"~/src/harbor-scratch"</span><span class="syntax-punctuation">]</span>
 <span class="syntax-keyword">description</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"probes, timings and review notes"</span></code></pre><div class="names"><p>This file names</p><ul><li><code>name = &quot;scratch&quot;</code> <span aria-hidden="true">→</span> the store&rsquo;s name in a citation: <code>scratch@COMMIT:PATH</code></li><li><code>~/src/harbor-scratch</code> <span aria-hidden="true">→</span> where this machine keeps its clone</li></ul></div></figure><figure class="file"><figcaption>~/src/harbor-scratch/replay/timing.txt</figcaption><pre class="code-panel lang-md" tabindex="0" aria-label="The file ~/src/harbor-scratch/replay/timing.txt"><code>replay of 2026-11-30, 412 000 ledger rows
 batch=1    9m02s
-batch=500  0m41s</code></pre></figure></div><figure class="where"><figcaption>Where this sits</figcaption><ul class="tree"><li class="dir"><code>harbor/</code><ul><li class="dir"><code>.writfold/stores/</code><ul><li class="here"><code>scratch.toml</code> <span class="visually-hidden">(this page)</span> <span>a store for disposable evidence</span></li></ul></li><li class="dir"><code>runs/run-…/</code> <span class="chip">written by Writfold</span><ul><li><a href="/how/checkpoints.html"><code>checkpoint.md</code></a> <span>the run&rsquo;s notes</span></li><li><a href="/how/stores.html"><code>artifacts/</code></a> <span>pointers into the store</span></li></ul></li><li class="rest"><a href="/how.html#repository">… the whole repository</a></li></ul></li></ul></figure></div>
+batch=500  0m41s</code></pre></figure></div><figure class="where"><figcaption>Where this sits</figcaption><ul class="tree"><li class="dir"><code>harbor/</code><ul><li class="dir"><code>.writfold/stores/</code><ul><li class="here"><code>scratch.toml</code> <span class="visually-hidden">(this page)</span> <span>a store for disposable evidence</span></li></ul></li><li class="dir"><code>runs/run-…/</code> <span class="chip">written by Writfold</span><ul><li><a href="/how/checkpoints.html"><code>checkpoint.md</code></a> <span>the run&rsquo;s notes</span></li><li><a href="/how/stores.html"><code>artifacts/</code></a> <span>pointers into the store</span></li></ul></li><li class="rest">… and the rest of the repository</li></ul></li></ul></figure></div>
       <h3 class="subhead" id="store-run">In the run</h3>
       <ol class="cmds wrap steps-run"><li><p>See where this machine finds the store.</p><pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb repos
 repo scratch <span class="syntax-badge">[local]</span> tokens=0 <span class="syntax-stale">!store</span> <span class="syntax-stale">!pinned</span>
@@ -69,7 +69,7 @@ e64f5c73accc…
 <span class="syntax-comment">…</span>
 artifact scratch@e64f5c73accc:replay/timing.txt <span class="syntax-ok">[fresh]</span> <span class="syntax-string">⟦cite …⟧</span> <span class="syntax-path">@runs/run-…/artifacts/….json</span>
 <span class="syntax-comment">…</span></code></pre></li></ol>
-      <nav class="strip" aria-label="The run so far"><p><span class="chip chip-parts">From real output</span> The run <a href="/how.html#run">Batch ledger writes</a> at the end of this page <span class="strip-word">plan incomplete</span></p><ol><li class="done"><a href="/how/policy.html">research</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">read-diff</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">findings</a> <small>done</small></li><li class="done"><a href="/how/guards.html">implement</a> <small>done</small></li><li class="done"><a href="/how/delivery.html">commit</a> <small>done</small></li><li class="current"><a href="/how/ladder.html">tidy-up</a> <small>current</small></li></ol></nav>
+      <nav class="strip" aria-label="The run so far"><p><span class="chip chip-parts">From real output</span> The run Batch ledger writes at the end of this page <span class="strip-word">plan incomplete</span></p><ol><li class="done"><a href="/how/policy.html">research</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">read-diff</a> <small>done</small></li><li class="done sub"><a href="/how/skills.html">findings</a> <small>done</small></li><li class="done"><a href="/how/guards.html">implement</a> <small>done</small></li><li class="done"><a href="/how/delivery.html">commit</a> <small>done</small></li><li class="current"><a href="/how/ladder.html">tidy-up</a> <small>current</small></li></ol></nav>
       <p class="guide-link"><span aria-hidden="true">→</span> Declaring a store and laying it out: <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/stores.md">the stores guide</a></p>
     </section>
 
@@ -80,7 +80,7 @@ artifact scratch@e64f5c73accc:replay/timing.txt <span class="syntax-ok">[fresh]<
   <footer class="site-footer wrap wide">
     <div class="footer-line">
       <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/how.html">How it works</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <a href="/quickstart.html">Quickstart</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Pre-release</span>
     </div>
     <p class="footer-note">No accounts, no analytics.</p>

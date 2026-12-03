@@ -1,0 +1,20 @@
+$ writfold kb brief
+kb . KB-wide brief: 0 project(s)
+decision proposal/decision/2026-12-03-batch-ledger-writes [accepted] Batch ledger writes @proposals/decision/2026-12-03-batch-ledger-writes/proposal.md:6
+  why: One transaction per 500 rows keeps replay under a minute. @proposals/decision/2026-12-03-batch-ledger-writes/proposal.md:83
+commit 424a180ece9b 2026-12-03 ledger: name the owner
+commit 9110dbddeafd 2026-12-03 decision: batch ledger writes
+commit cc70201245d2 2026-12-03 harbor: start a knowledge base
+commit e15eecf3430b 2026-12-03 harbor: code and policy
+# note: 1 citation(s) have no cached verdict; run `writfold kb stale`
+# note: the working directory is in the KB, in no project directory: a KB-wide brief (pass a project to narrow it)
+…
+$ writfold kb stale
+cite code:harbor:src/ledger.rs:3-4 [moved] at 424a180ece9b (origin/main) @proposals/decision/2026-12-03-batch-ledger-writes/proposal.md:48 !moved→5-6
+…
+$ writfold kb why "batch writes"
+decision proposal/decision/2026-12-03-batch-ledger-writes [accepted] Batch ledger writes @proposals/decision/2026-12-03-batch-ledger-writes/proposal.md:6
+  decided: by api-review on 2026-12-03 @proposals/decision/2026-12-03-batch-ledger-writes/proposal.md:18
+  why: One transaction per 500 rows keeps replay under a minute. @proposals/decision/2026-12-03-batch-ledger-writes/proposal.md:83
+  cite: code:harbor:src/ledger.rs:3-4 [moved] @proposals/decision/2026-12-03-batch-ledger-writes/proposal.md:48 !moved→5-6
+…

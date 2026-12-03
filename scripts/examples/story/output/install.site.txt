@@ -1,0 +1,32 @@
+$ sh install.sh --dry-run
+Writfold installer
+
+Plan
+  version    0.6.0-dev.62 (the default pinned in this installer)
+  platform   Linux x86_64 (WSL)
+  download   https://github.com/writfold-dev/writfold/releases/download/v0.6.0-dev.62/writfold-x86_64-linux-musl
+             https://github.com/writfold-dev/writfold/releases/download/v0.6.0-dev.62/writfold-x86_64-linux-musl.sha256
+             with curl, into a fresh temporary directory under /tmp
+             (removed when the installer exits)
+             GitHub redirects these to its release-asset host; HTTPS only
+  verify     SHA-256 of the binary against the release's .sha256 file (sha256sum)
+             and against the checksum pinned in this installer:
+             b2180158236459d8cee3348e87d323f44a764aa488252d6871958bc529ade512
+             nothing is installed unless it matches
+  install    ~/.local/bin/writfold (mode 755)
+             new file; nothing is there now
+             creates the directory ~/.local/bin
+             written as ~/.local/bin/.writfold-install.* first, then renamed into place
+  plugin     skipped, because there is no terminal to ask on, and it is not run unasked. The commands, for later:
+             claude plugin marketplace add writfold-dev/writfold
+             claude plugin install writfold@writfold
+             these make Claude Code write its marketplace and plugin records under
+             ~/.claude (the default; CLAUDE_CONFIG_DIR is not set);
+             this installer writes nothing there itself
+  untouched  shell startup files, PATH, and every path not listed above. No sudo.
+
+Dry run: nothing was downloaded and nothing was written.
+$ writfold kb init
+wrote inventory/assets/.gitkeep
+# note: next: writfold kb checkpoint --new-run --project NAME --task TEXT --note TEXT
+…

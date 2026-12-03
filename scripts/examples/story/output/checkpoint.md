@@ -1,12 +1,8 @@
 
-## 2026-12-03T10:17:38Z
+## 2026-12-03T19:20:59Z
 
-harbor-api will write the ledger itself, 500 rows a transaction. Then retire harbor-worker.
+harbor-api writes the ledger itself, 500 rows a transaction.
 
-## 2026-12-03T10:17:40Z
+## 2026-12-03T19:21:00Z
 
-Replay timed at both batch sizes.
-
-## 2026-12-03T10:17:40Z
-
-Committed. harbor-worker cannot retire yet: harbor-api still depends on it. Next, after the rollout: drop that link, run decommission, retire the worker, advance.
+Batched at 500 and tested. Next: reflect, then close.

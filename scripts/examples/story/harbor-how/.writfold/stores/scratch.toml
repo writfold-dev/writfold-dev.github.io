@@ -1,0 +1,6 @@
+schema = "writfold-store/1"
+name = "scratch"
+url = "git@example.org:harbor/scratch.git"
+role = "attached"
+paths = ["~/src/harbor-scratch"]
+description = "probes, timings and review notes"

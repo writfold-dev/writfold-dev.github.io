@@ -20,7 +20,7 @@ DROP = [
 SUBS = [
     (r"run-\d{8}T\d{6}Z-[0-9a-f]{6}", "run-…"),
     (r"\b\d{8}T\d{6}Z-[0-9a-f]{6}\b", "…"),                       # receipts, candidates, statements
-    (r"(/[\w.@-]+)+/home2?/src/", "~/src/"),                      # the demo directory
+    (r"(/[\w.@-]+)+/home2?(?=/)", "~"),                           # the demo's home directories
     (r"(/[\w.@-]+)+/harbor\.git", "…/harbor.git"),
     (r"templates/[0-9a-f]{64}", "templates/…"),
     (r"⟦cite [^⟧]*⟧", "⟦cite …⟧"),

@@ -1,0 +1,6 @@
+schema = "writfold-gate/1"
+id = "reflected"
+version = 1
+class = "run-record"
+require = ["run.reflected"]
+description = "the run ends with a reflection and a proposal or an explicit none"
