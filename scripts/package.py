@@ -45,8 +45,8 @@ def main():
         manifest = {
             "schema_version": 1,
             "canonical_origin": "https://writfold.dev",
-            "product_release": "v0.6.0-dev.64",
-            "product_source_commit": "5c3bc17468a965e9b4efb355c4cb9444f38d11df",
+            "product_release": "v0.6.0-dev.65",
+            "product_source_commit": "cb2ead77ff97653dcfbacd36e350ba5ccd75731d",
             "product_source_visibility": "public",
             "files": actual,
         }
