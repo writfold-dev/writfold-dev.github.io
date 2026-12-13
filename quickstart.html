@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light dark">
   <title>Quickstart — Writfold</title>
   <meta name="description" content="Writfold in five steps on one demo repository, with real output: install, recover what the project knows, plan and check, hand over to another machine, reflect.">
   <link rel="canonical" href="https://writfold.dev/quickstart.html">
@@ -17,8 +17,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.73.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#201E1C" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/theme.js"></script>
@@ -38,8 +38,9 @@
       <p class="lede">A small Rust service, <code>harbor</code>, and one task: <em>Batch ledger writes</em>. You install Writfold, recover what the project already knows, plan and check the change, hand it to another machine, and close it with a reflection. Every panel is real output of <code>writfold 0.6.0-dev.62</code>, trimmed: <code>…</code> stands for a run ID, a digest, a path or lines left out.</p>
     </section>
 
-    <section id="install" class="section" aria-labelledby="install-title">
+    <section id="install" class="section beat" aria-labelledby="install-title">
       <div class="section-heading"><p class="eyebrow">1 of 5</p><h2 id="install-title">Install and start</h2></div>
+      <div>
       <p>One static binary for Linux x86_64 or WSL2. The installer prints its plan first, with every path it will touch, and asks before it adds the Claude Code plugin.</p>
       <div class="copy-line"><code aria-label="Install command"><span class="syntax-prompt">$ </span>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" hidden>Copy</button></div>
             <p>To see the plan without installing, add <code>-s -- --dry-run</code>. Here the same script runs from a saved copy:</p>
@@ -78,11 +79,13 @@ Dry run: nothing was downloaded and nothing was written.</code></pre>
 wrote inventory/assets/.gitkeep
 <span class="syntax-comment"># note: next: writfold kb checkpoint --new-run --project NAME --task TEXT --note TEXT</span>
 <span class="syntax-comment">…</span></code></pre>
+      </div>
     </section>
 
 
-    <section id="recover" class="section" aria-labelledby="recover-title">
+    <section id="recover" class="section beat" aria-labelledby="recover-title">
       <div class="section-heading"><p class="eyebrow">2 of 5</p><h2 id="recover-title">Recover what the project knows</h2></div>
+      <div>
       <p>A new session reads a brief, not the whole project. harbor already holds a decision, accepted in review, that cites two lines of <code>src/ledger.rs</code>; a later commit moved those lines. (Citations into harbor are found through <code>WRITFOLD_KB_REPOS=~/src</code>.)</p>
             <p>The brief lists the decision and the recent commits, and says a citation has not been checked yet:</p>
       <pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb brief
@@ -103,11 +106,13 @@ kb . KB-wide brief: 0 project(s)
 <span class="syntax-function">  why:</span> One transaction per 500 rows keeps replay under a minute. <span class="syntax-path">@proposals/decision/2026-12-03-batch-ledger-writes/proposal.md:83</span>
 <span class="syntax-function">  cite:</span> code:harbor:src/ledger.rs:3-4 <span class="syntax-warn">[moved]</span> <span class="syntax-path">@proposals/decision/2026-12-03-batch-ledger-writes/proposal.md:48</span> <span class="syntax-stale">!moved→5-6</span>
 <span class="syntax-comment">…</span></code></pre>
+      </div>
     </section>
 
 
-    <section id="plan" class="section" aria-labelledby="plan-title">
+    <section id="plan" class="section beat" aria-labelledby="plan-title">
       <div class="section-heading"><p class="eyebrow">3 of 5</p><h2 id="plan-title">Plan and check</h2></div>
+      <div>
       <p>A run is one task. Its plan is a list of steps and the gates each one owes; a gate is a check you define, here the unit tests. Writfold records the steps and the agent does the work.</p>
       <figure class="file"><figcaption>.writfold/plans/change.toml</figcaption><pre class="code-panel lang-toml" tabindex="0" aria-label="The file .writfold/plans/change.toml"><code><span class="syntax-keyword">schema</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"writfold-plan/1"</span>
 <span class="syntax-keyword">name</span> <span class="syntax-punctuation">=</span> <span class="syntax-string">"change"</span>
@@ -144,11 +149,13 @@ kb . KB-wide brief: 0 project(s)
 <span class="syntax-function">  next:</span> writfold kb gate run reflected
 <span class="syntax-keyword">plan</span> incomplete step 2/2 open; 2 steps: 1 passed <span class="syntax-path">@runs/run-…/plan/</span>
 <span class="syntax-comment">…</span></code></pre>
+      </div>
     </section>
 
 
-    <section id="handover" class="section" aria-labelledby="handover-title">
+    <section id="handover" class="section beat" aria-labelledby="handover-title">
       <div class="section-heading"><p class="eyebrow">4 of 5</p><h2 id="handover-title">Hand it over</h2></div>
+      <div>
       <p>The run&rsquo;s files are plain text in the repository. Write a note for whoever picks it up, then commit and push them with everything else.</p>
             <p>On the first machine:</p>
       <pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb checkpoint <span class="syntax-flag">--note</span> <span class="syntax-string">"Batched at 500 and tested. Next: reflect, then close."</span>
@@ -170,11 +177,13 @@ kb . KB-wide brief: 0 project(s)
 <span class="syntax-function">  note:</span> Batched at 500 and tested. Next: reflect, then close. <span class="syntax-path">@runs/run-…/checkpoint.md:8</span>
 <span class="syntax-comment"># note: run-… is now the current run here (session session-b, the shared pointer); local pointers only, nothing to commit</span>
 <span class="syntax-comment">…</span></code></pre>
+      </div>
     </section>
 
 
-    <section id="reflect" class="section" aria-labelledby="reflect-title">
+    <section id="reflect" class="section beat" aria-labelledby="reflect-title">
       <div class="section-heading"><p class="eyebrow">5 of 5</p><h2 id="reflect-title">Reflect</h2></div>
+      <div>
       <p>The last step owes a reflection: a note that starts <code>reflection:</code>, and either a proposal or a line that starts <code>no proposal</code>. The gate shows that they were written, not that they are good; a person reads them.</p>
             <p>The agent records what it learned and proposes one ticket. A proposal is a record not yet written: it waits until you accept or drop it.</p>
       <pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb checkpoint <span class="syntax-flag">--note</span> <span class="syntax-string">"reflection: the unit gate covers a partial last batch; replay timing is not checked anywhere."</span>
@@ -196,6 +205,7 @@ kb . KB-wide brief: 0 project(s)
 <span class="syntax-keyword">plan</span> complete 2 steps: 2 passed; policy=same <span class="syntax-path">@runs/run-…/plan/</span>
 <span class="syntax-comment">…</span></code></pre>
       <p>Nothing is learned automatically and no model is trained. Using past reflections in later runs is <a href="https://github.com/writfold-dev/writfold/issues/108">planned</a>.</p>
+      </div>
     </section>
 
     <section id="next" class="section" aria-labelledby="next-title">
@@ -205,7 +215,7 @@ kb . KB-wide brief: 0 project(s)
   </main>
   <footer class="site-footer wrap">
     <div class="footer-line">
-      <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
+      <span class="footer-credit">© 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
       <a href="/quickstart.html">Quickstart</a><a href="/concepts.html">Concepts</a><a href="/assurance.html">Assurance</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Pre-release</span>
     </div>

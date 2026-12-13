@@ -16,7 +16,9 @@ def block(sid, title, body):
     return f'''
     <section id="{sid}" class="section" aria-labelledby="{sid}-title">
       <div class="section-heading"><h2 id="{sid}-title">{title}</h2></div>
+      <div>
 {body}
+      </div>
     </section>
 '''
 

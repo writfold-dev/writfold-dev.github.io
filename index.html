@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light dark">
   <title>Writfold — Git-native project continuity for coding agents</title>
   <meta name="description" content="Writfold keeps a coding agent's knowledge, plans, checks and reflections as plain files in Git, so a fresh session on any machine picks the work up and sees what still holds. Preview: v0.6.0-dev.73.">
   <link rel="canonical" href="https://writfold.dev/">
@@ -17,8 +17,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.73.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#201E1C" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/theme.js"></script>
@@ -32,19 +32,56 @@
     <label class="theme-control" hidden>Theme <select id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
   </header>
   <main id="main" class="wrap" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">Git-native project continuity for coding agents</p>
-      <h1 id="hero-title">Keep agent work moving<br><span>across sessions.</span></h1>
-      <p class="lede">Writfold keeps what a project knows, the plan an agent follows and the evidence of each check as plain files in Git, so a fresh session on any machine can pick the work up and see what still holds.</p>
+    <section class="hero overview" aria-labelledby="hero-title">
+      <p class="eyebrow">Git-native continuity for coding agents</p>
+      <svg class="folio" viewBox="0 0 480 450" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+        <defs>
+          <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.2" fill="var(--brand)" opacity=".25"/></pattern>
+          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" stroke="var(--brand)" opacity=".5"/></pattern>
+          <path id="sheet" d="M0 0H288V190H0Z"/>
+        </defs>
+        <rect x="16" y="16" width="448" height="416" fill="url(#dots)"/>
+        <path d="M16 24h16m-8-8v16m424-8h16m-8-8v16M16 424h16m-8-8v16m424-8h16m-8-8v16" stroke="var(--brand)"/>
+        <g fill="var(--paper-raised)" stroke="var(--brand)" stroke-width="1.7">
+          <g transform="matrix(.97 -.24 .43 .96 55 223)">
+            <use href="#sheet" x="-7" y="16" stroke="none" fill="url(#hatch)"/>
+            <use href="#sheet" fill="var(--brand)"/>
+            <path d="M16 170H272" stroke="var(--paper)" stroke-dasharray="5 5" opacity=".65"/>
+          </g>
+          <g transform="matrix(.97 -.24 .43 .96 55 165)">
+            <use href="#sheet"/>
+            <path d="M22 134H262M22 149H160M174 149H236M22 164H86M98 164H195" opacity=".55"/>
+            <path d="M0 147H288V0H0Z" fill="url(#hatch)" stroke="none" opacity=".55"/>
+          </g>
+          <g transform="matrix(.97 -.24 .43 .96 55 107)">
+            <path d="M0 0H233L288 55V190H0Z"/>
+            <path d="M233 0V55H288Z" fill="var(--accent)"/>
+            <g transform="translate(74 0) scale(1.45)" fill="var(--brand)" stroke="none">
+              <path d="M14 22H26L37 56L48 38L59 56L70 22H82L64 76H56L48 62L40 76H32Z"/>
+              <path fill="var(--accent)" d="M70 22H82L76.7 38H64.7Z"/>
+              <path opacity=".18" d="M64.7 38H76.7L59 56Z"/>
+            </g>
+            <g transform="translate(0 5)" stroke="var(--accent-text)" stroke-width="2.5">
+              <path d="M28 156H250M65 156C85 156 83 133 107 133H163C185 133 185 156 204 156" fill="none"/>
+              <circle cx="65" cy="156" r="6"/><circle cx="115" cy="133" r="6"/><circle cx="163" cy="133" r="6"/>
+              <circle cx="204" cy="156" r="6"/><circle cx="250" cy="156" r="6" fill="var(--accent-text)"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <h1 id="hero-title">Keep agent work moving <span>across sessions.</span></h1>
+      <p class="lede">Writfold stores project knowledge, plans and check results as plain files in Git. Start a fresh session on another machine and see what&rsquo;s done, what&rsquo;s next and which checks still hold.</p>
       <div class="hero-install">
+        <div class="actions"><a class="button" href="/quickstart.html">Five-minute quickstart <span aria-hidden="true">→</span></a><span>Linux x86_64 or WSL2</span></div>
         <div class="copy-line"><code aria-label="Install command"><span class="syntax-prompt">$ </span>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" hidden>Copy</button></div>
-        <p class="fine-print">Prints its plan first; asks before touching <code>~/.claude</code>. <a href="/quickstart.html">The five-minute quickstart <span aria-hidden="true">→</span></a></p>
+        <p class="fine-print">The <a href="/install.sh">installer</a> prints its plan first and asks before touching <code>~/.claude</code>.</p>
       </div>
-      <nav class="journey" aria-label="The journey"><a href="/concepts.html#knowledge">Knowledge</a><span aria-hidden="true"> → </span><a href="/concepts.html#execution">Plan</a><span aria-hidden="true"> → </span><a href="/concepts.html#execution">Governed execution</a><span aria-hidden="true"> → </span><a href="/concepts.html#evidence">Evidence</a><span aria-hidden="true"> → </span><a href="/concepts.html#improvement">Reviewed improvement</a></nav>
     </section>
+    <nav class="journey" aria-label="The journey"><a href="/concepts.html#knowledge">Knowledge</a><a href="/concepts.html#execution">Plan</a><a href="/concepts.html#execution">Governed execution</a><a href="/concepts.html#evidence">Evidence</a><a href="/concepts.html#improvement">Reviewed improvement</a></nav>
 
     <section id="resume" class="section" aria-labelledby="resume-title">
-      <div class="section-heading"><h2 id="resume-title">A fresh clone resumes the run</h2><p>On another machine, after <code>git clone</code>: where the plan stands, what is still owed and the last note. Real output of <code>writfold 0.6.0-dev.62</code> from <a href="/quickstart.html#handover">the quickstart</a>, trimmed.</p></div>
+      <div class="section-heading"><p class="eyebrow">Session handover</p><h2 id="resume-title">A fresh clone resumes the run</h2></div>
+      <p>After <code>git clone</code>, pick up the plan and the last note. Here the unit tests passed, but the reflection is still due. Trimmed output of <code>writfold 0.6.0-dev.62</code> from <a href="/quickstart.html#handover">the quickstart</a>.</p>
       <pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb resume run-… <span class="syntax-flag">--here</span>
 <span class="syntax-comment">…</span>
 <span class="syntax-keyword">plan</span> reflect#2/reflect <span class="syntax-badge">[current]</span> step 2/2 owes: reflected <span class="syntax-warn">[open]</span> <span class="syntax-path">@runs/run-…/plan/splice-reflect.2.json:1</span>
@@ -58,19 +95,19 @@
     </section>
 
     <section id="what" class="section" aria-labelledby="what-title">
-      <div class="section-heading"><h2 id="what-title" class="visually-hidden">What it does</h2></div>
-      <div class="two-up cols-3">
-        <div class="capability"><h3>Remember</h3><p>A session reads a short brief and the run&rsquo;s last note, and every answer names the file and line it came from. <a href="/concepts.html#continuity">Continuity</a></p></div>
-        <div class="capability"><h3>Verify</h3><p>Each check leaves a receipt tied to the bytes it checked, and what is done, owed or stale is computed from Git. <a href="/assurance.html">Assurance</a></p></div>
-        <div class="capability"><h3>Improve</h3><p>A run ends with a reflection and proposals that a person accepts or drops; no model is trained. <a href="/concepts.html#improvement">Reflection</a></p></div>
+      <h2 id="what-title" class="visually-hidden">What it does</h2>
+      <div class="capabilities">
+        <div><h3>Remember</h3><p>A session reads a short brief and the run&rsquo;s last note. Every answer names the file and line it came from.</p><a href="/concepts.html#continuity">Continuity</a></div>
+        <div><h3>Verify</h3><p>Each check leaves a receipt tied to the bytes it checked. Writfold computes what&rsquo;s done, owed or stale from Git.</p><a href="/assurance.html">Assurance</a></div>
+        <div><h3>Improve</h3><p>A run can end with a reflection and proposals that a person accepts or drops. No model is trained.</p><a href="/concepts.html#improvement">Reflection</a></div>
       </div>
-      <p>Git is the source of truth, the local index can always be rebuilt, and it works with your agent: no server, no account, no model of its own.</p>
-      <p class="maturity"><span class="badge badge-today">Preview</span> <span><a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.73">v0.6.0-dev.73</a>, 5 December 2026. Linux x86_64 or WSL2. <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/changes.md">Release notes</a> · <a href="/assurance.html#preview">Status</a></span></p>
+      <p>Git is the source of truth. You can rebuild the local index at any time. Writfold works with your agent, without a server, an account or a model of its own.</p>
+      <p class="maturity"><span class="chip">Preview</span> <a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.73">v0.6.0-dev.73</a> · 5 December 2026 · <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/changes.md">Release notes</a> · <a href="/assurance.html#preview">Status</a></p>
     </section>
   </main>
   <footer class="site-footer wrap">
     <div class="footer-line">
-      <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
+      <span class="footer-credit">© 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
       <a href="/quickstart.html">Quickstart</a><a href="/concepts.html">Concepts</a><a href="/assurance.html">Assurance</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Pre-release</span>
     </div>

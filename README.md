@@ -117,9 +117,13 @@ A website deployment does not release or qualify any Writfold build.
 
 ## Design
 
-The folded mark, navy and off-white surfaces and teal accent are Writfold's. Amber marks planned material; teal marks what runs. System is the default theme, following the operating system's light or dark setting. The native Theme control offers System, Light and the Paper Dark website palette; `assets/theme.js` stores an explicit choice in local storage, and choosing System clears it. With JavaScript disabled the control stays hidden and the system theme still works. If storage is unavailable, the choice applies to the current page only.
+The wordmark uses Writfold's original folded-W icons. An inline illustration on the overview repeats the fold on a stack of pages. The headings, body and commands use local system typefaces; only the captured terminal frame needs a font download.
 
-Code panels use static HTML highlighting written by `scripts/highlight.py`, not a client-side parser. They scroll sideways on narrow screens instead of wrapping.
+The light and dark colours in `assets/site.css` are paired roles from [Alder Linux's design tokens](https://github.com/alderlinux/alderlinux.github.io/blob/main/site/assets/tokens.css) (MIT). Paper, ink, green and copper follow `color-scheme` through `light-dark()`. The terminal capture keeps the program's own colours. When updating `--paper`, also update the theme-colour metadata in `scripts/build_pages.py` and `assets/theme.js`.
+
+System follows the operating system's light or dark setting. The native Theme control offers System, Light and Paper Dark; `assets/theme.js` stores an explicit choice in local storage, and choosing System clears it. With JavaScript disabled the control stays hidden and the system theme still works. If storage is unavailable, the choice applies to the current page only.
+
+Code panels use static HTML highlighting written by `scripts/highlight.py`, not a client-side parser. The overview excerpt wraps on narrow screens. Quickstart panels and the terminal frame scroll sideways to preserve line breaks and column alignment.
 
 ## License
 

@@ -7,9 +7,11 @@ from build_pages import *  # noqa: F401,F403  the shared parts: page, pre, shot,
 
 def beat(sid, n, title, body):
     return f'''
-    <section id="{sid}" class="section" aria-labelledby="{sid}-title">
+    <section id="{sid}" class="section beat" aria-labelledby="{sid}-title">
       <div class="section-heading"><p class="eyebrow">{n} of 5</p><h2 id="{sid}-title">{title}</h2></div>
+      <div>
 {body}
+      </div>
     </section>
 '''
 

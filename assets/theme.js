@@ -18,7 +18,7 @@
       else delete root.dataset.theme;
       source.media = theme === "system" ? "(prefers-color-scheme: light)" : theme === "light" ? "all" : "not all";
       for (const meta of metas) {
-        meta.content = theme === "paper-dark" ? "#151d19" : theme === "light" || meta.media.includes("light") ? "#f7f8f4" : "#101922";
+        meta.content = theme === "light" || (theme === "system" && meta.media.includes("light")) ? "#F7F4ED" : "#201E1C";
       }
       select.value = theme;
     }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light dark">
   <title>Assurance — Writfold</title>
   <meta name="description" content="What stands behind Writfold's answers: what is proved in Lean, model-checked in TLA+, tested and only trusted; partial and unknown answers; what a guard can hold; results you can rerun.">
   <link rel="canonical" href="https://writfold.dev/assurance.html">
@@ -17,8 +17,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. Below it: Git-native project continuity for coding agents. Preview v0.6.0-dev.73.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#101922" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F7F8F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#201E1C" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/theme.js"></script>
@@ -40,33 +40,42 @@
 
     <section id="boundary" class="section" aria-labelledby="boundary-title">
       <div class="section-heading"><h2 id="boundary-title">The boundary</h2></div>
+      <div>
       <p><strong>Proved.</strong> The decisions (which step is current, whether a gate is met, whether a receipt still holds, whether a guarded call passes) are Rust functions proved in Lean for every input (<a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#proved">the kernels</a>, <a href="https://github.com/writfold-dev/writfold/blob/main/docs/writfold/laws.md">the laws</a>).</p>
       <p><strong>Model-checked.</strong> The write protocol and the plan protocol, with a crash at any moment, in TLA+ (<a href="https://github.com/writfold-dev/writfold/blob/main/spec/KbWrite.tla">KbWrite</a>, <a href="https://github.com/writfold-dev/writfold/blob/main/spec/RunGraph.tla">RunGraph</a>).</p>
       <p><strong>Tested.</strong> Everything that reads files into those decisions; writes are kill-tested (<a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#tested">the tests</a>).</p>
       <p><strong>Trusted.</strong> That the agent cooperates, that hooks fire and that <code>--by</code> names who acted. Model output is not judged (<a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#trusted-not-checked">what is trusted</a>).</p>
+      </div>
     </section>
 
 
     <section id="unknown" class="section" aria-labelledby="unknown-title">
       <div class="section-heading"><h2 id="unknown-title">Partial and unknown answers</h2></div>
+      <div>
       <p>&ldquo;None&rdquo; is said only after the whole universe was read (<a href="https://github.com/writfold-dev/writfold/blob/main/docs/writfold/laws.md#calculusnone_needs_whole">none_needs_whole</a>); a failed read is <code>unknown</code>, never empty, and never meets a gate (<a href="https://github.com/writfold-dev/writfold/blob/main/docs/writfold/laws.md#calculusunknown_never_passes">unknown_never_passes</a>). Every such word is listed in <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#claims-register">the claims register</a>.</p>
+      </div>
     </section>
 
 
     <section id="receiver" class="section" aria-labelledby="receiver-title">
       <div class="section-heading"><h2 id="receiver-title">What a guard can hold</h2></div>
+      <div>
       <p>A guard sees only the calls the host shows it (<a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#limits">the limits</a>). The enforcement point is the receiver: a pre-receive hook lands a push only when <code>handoff check</code> finds a current mechanical pass for every required gate (<a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/receiver.md">receiving work</a>).</p>
+      </div>
     </section>
 
 
     <section id="replay" class="section" aria-labelledby="replay-title">
       <div class="section-heading"><h2 id="replay-title">Results you can rerun</h2></div>
+      <div>
       <p><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/recipes/ontology-journey.sh">The ontology journey recipe</a> runs on any binary (<a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/ontology-journey.md">the journey</a>). The instance replay on v0.6.0-dev.60 compared 1,000 generated knowledge bases with the Lean definition and found none differing (<a href="https://github.com/writfold-dev/writfold/blob/main/fixtures/instance-replay/results/v0.6.0-dev.60.md">the record</a>): bounded testing, not proof (<a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#what-the-replay-checks">what it checks</a>).</p>
+      </div>
     </section>
 
 
     <section id="preview" class="section" aria-labelledby="preview-title">
       <div class="section-heading"><h2 id="preview-title">Preview v0.6.0-dev.73</h2></div>
+      <div>
       <p>Released 5 December 2026, for Linux x86_64 or WSL2, for one person and their agents. A pre-release: formats and commands may still change.</p>
       <ul class="steps">
         <li><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/changes.md">Release notes</a>: what changed in each release</li>
@@ -75,12 +84,13 @@
         <li><a href="https://github.com/writfold-dev/writfold/milestones">What is planned</a>: the milestones</li>
         <li><a href="https://github.com/writfold-dev/writfold/issues/">Issues</a>: questions and reports</li>
       </ul>
+      </div>
     </section>
 
   </main>
   <footer class="site-footer wrap">
     <div class="footer-line">
-      <span class="footer-credit"><span class="footer-mark" aria-hidden="true"></span> © 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
+      <span class="footer-credit">© 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
       <a href="/quickstart.html">Quickstart</a><a href="/concepts.html">Concepts</a><a href="/assurance.html">Assurance</a><a href="/LICENSE.txt">MIT license</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Pre-release</span>
     </div>
