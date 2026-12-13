@@ -1,67 +1,28 @@
-"""The ontology ladder as inline SVG, drawn with the site's .fd classes so they
-follow the theme. Each has a wide drawing and a stacked one for narrow screens.
-They are drawings of how the product decides, not captured output."""
+"""An ordered, reflowable figure. SVG is only the ink; all labels are HTML."""
 
-
-def _arrow(x1, y1, x2, y2, read=False):
-    cls = "fd-arrow fd-arrow-read" if read else "fd-arrow"
-    return f'<path class="{cls}" d="M{x1} {y1} L{x2} {y2}" marker-end="url(#MARKER)"/>'
-
-
-def _defs(marker):
-    return (f'<defs><marker id="{marker}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
-            'markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M0 0 L10 5 L0 10 z"/></marker></defs>')
-
-
-def _box(x, y, w, h, title, lines=(), cls="fd-box", note_cls="fd-note"):
-    out = [f'<rect class="{cls}" x="{x}" y="{y}" width="{w}" height="{h}" rx="8"/>',
-           f'<text class="fd-item" x="{x + 14}" y="{y + 24}">{title}</text>']
-    for n, (text, c) in enumerate(lines):
-        out.append(f'<text class="{c or note_cls}" x="{x + 14}" y="{y + 46 + n * 19}">{text}</text>')
-    return "".join(out)
-
-
-def _svg(name, cls, w, h, label, body):
-    marker = f"fd-head-{name}-{cls}"
-    return (f'<svg class="fd {cls}" viewBox="0 0 {w} {h}" role="img" aria-label="{label}">'
-            f'{_defs(marker)}{body.replace("MARKER", marker)}</svg>')
-
-
-LADDER_LABEL = ("The ontology ladder: four rungs, each built on the one below. A taxonomy of kinds, an ontology "
-                "of relations and lifecycles, a knowledge base of records that are instances of both, and "
-                "guardrails that hold all three. Each rung is declared in files, flags the records that do not "
-                "fit when it reads, and refuses the writes that would not fit.")
-
-_RUNGS = [
-    ("4  Guardrails", "gates/*.toml, [needs]", "a receipt that went stale", "status --set, gated edge"),
-    ("3  Knowledge base", "inventory/: records, links", "find --where, vocab check", "record asset | link"),
-    ("2  Ontology", "relations/, lifecycles/", "vocab check, kb context", "record link, status --set"),
-    ("1  Taxonomy", "kinds/: is_a, required", "vocab check, kb context", "record asset"),
-]
+# One Harbor example from docs/guide/ontology-journey.md, from kind to gate.
+RUNGS = (
+    ('Taxonomy', 'A service is a kind of workload.', 'kinds/ · is_a', 'vocab check', 'record asset',
+     '<path d="M46 23v12H23v12m23-12h23v12"/><path class="wash" d="M31 7h30v16H31zM8 47h30v16H8z"/>'
+     '<path class="spot" d="M54 47h30v16H54z"/>'),
+    ('Ontology', 'Each service needs one owning team.', 'relations/ · each_from', 'vocab check', 'record link',
+     '<path d="M33 35h29m-7-6 7 6-7 6"/><circle class="wash" cx="19" cy="35" r="14"/>'
+     '<path class="wash" d="M63 21h26v28H63z"/><circle class="spot" cx="76" cy="35" r="5"/>'),
+    ('Knowledge base', 'The Harbor team owns the Harbor API.', 'inventory/', 'find --where', 'record asset or link',
+     '<path class="wash" d="M18 19 61 7l14 43-43 13z"/><path class="sheet" d="M32 11h31l12 12v39H32z"/>'
+     '<path class="spot" d="M63 11v12h12z"/><path d="M41 31h23M41 40h23M41 49h14"/>'),
+    ('Guardrails', 'A stale receipt blocks retirement of the API.', 'gates/ · [needs]', 'gate status', 'status --set',
+     '<path class="wash" d="M46 5 72 15v17q0 20-26 33Q20 52 20 32V15z"/>'
+     '<path class="tick" d="m33 33 9 9 18-20"/>'),
+)
 
 
 def ladder():
-    wide = ['<text class="fd-lane" x="226" y="22">DECLARED IN</text>',
-            '<text class="fd-lane" x="444" y="22">FLAGGED BY</text>',
-            '<text class="fd-lane" x="662" y="22">REFUSED BY</text>']
-    for n, (title, declared, flagged, refused) in enumerate(_RUNGS):
-        y = 34 + n * 66
-        cls = "fd-kb" if n == 0 else "fd-box"
-        wide += [f'<rect class="{cls}" x="16" y="{y}" width="848" height="54" rx="8"/>',
-                 f'<text class="fd-item" x="32" y="{y + 32}">{title}</text>',
-                 f'<text class="fd-cmd" x="226" y="{y + 32}">{declared}</text>',
-                 f'<text class="fd-cmd" x="444" y="{y + 32}">{flagged}</text>',
-                 f'<text class="fd-cmd" x="662" y="{y + 32}">{refused}</text>']
-        if n:
-            wide.append(_arrow(120, y - 1, 120, y - 11))
-    wide.append('<text class="fd-read" x="16" y="314">A rung only withholds: &#8220;none&#8221; is said only after every record was read. '
-                'Proved in Lean.</text>')
-    tall = []
-    for n, (title, declared, flagged, refused) in enumerate(_RUNGS):
-        y = 10 + n * 104
-        tall.append(_box(10, y, 400, 92, title, [
-            ("declared: " + declared, "fd-cmd"), ("flagged: " + flagged, "fd-cmd"),
-            ("refused: " + refused, "fd-cmd")], cls="fd-kb" if n == 0 else "fd-box"))
-    tall.append('<text class="fd-read" x="10" y="436">A rung only withholds. Proved in Lean.</text>')
-    return (_svg("ladder", "fd-wide", 880, 326, LADDER_LABEL, "".join(wide))
-            + _svg("ladder", "fd-tall", 420, 448, LADDER_LABEL, "".join(tall)))
+    items = []
+    for i, (title, example, declaration, read, write, art) in enumerate(RUNGS, 1):
+        items.append(f'''<li>
+          <svg viewBox="0 0 92 70" aria-hidden="true">{art}</svg>
+          <h3><span>0{i}</span>{title}</h3><p>{example}</p>
+          <dl><dt>Files</dt><dd>{declaration}</dd><dt>Read</dt><dd>{read}</dd><dt>Write</dt><dd>{write}</dd></dl>
+        </li>''')
+    return '<ol class="ladder" aria-label="From kinds to guardrails">' + ''.join(items) + '</ol>'

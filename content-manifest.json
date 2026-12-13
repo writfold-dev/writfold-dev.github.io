@@ -6,23 +6,23 @@
   "product_source_visibility": "public",
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "404.html": "119dd569d56903bbfb189c3d1391148b3b1e49001cca4ee0a748ce40f36b8e0c",
+    "404.html": "29db5f44275d5ca764776c9c6be1ce83eff2f8720cf26c9cccf5088abbdcc64b",
     "CNAME": "a37115b9fc6562ae56cd88bcdfaede70587a01428a9caf1f807106cc13fde3c6",
     "LICENSE.txt": "18feae608877cbc7b65118120c30a2c51d49647ebe6db7639ad734fa19349064",
-    "index.html": "982db8741f56743e66ff1e9352647b73226869c72b9aa3a62392955c797ab666",
-    "quickstart.html": "dfa200c38681f837ab98377858bda50ba9f43a31bc9bda7fec4e94e01d943ce9",
-    "concepts.html": "1757c798fe882ff20b03d0bcec836182567d0c68bada1c6b4415a86aff9d6363",
-    "assurance.html": "aad201f5a7092d7a4730879714c2406464acff2343796e18a8b9a1cd5d489347",
+    "index.html": "c7aa323f4a28fbb146a9aea8d5c7d1d9d7026bca42fbcd5557241256a8333bd1",
+    "quickstart.html": "2c5870dd2dac4be365d515fc1e0b454a5d1885c83f1e4f5293bb8285f392ea95",
+    "concepts.html": "f5a759d4fa266ea0655671123f9c4f6985460f2664e1d9d722359cea77a039e0",
+    "assurance.html": "33472abcccb24d341c3eb9807cb5e44bf703ec7b1b86ebab7614e4a7c40414c1",
     "install.sh": "19839422efef3bb24417c6e37ac23e981957e7ec31cdbdf85ee25dc9984af3c8",
     "assets/copy.js": "bdf23758d7ccfd87ed8370bfe11b8adb200cfb583cce90b5b699e537eeeba262",
-    "assets/favicon.svg": "09df37a9c7184b1427d4cb3dbb79f1df483d24aa8d3de33c50509f5f79440c7c",
-    "assets/og-image.png": "34bc547d3eea50ed12fd12d433727076b96bef7e2536c99fdbd6c1d0be9f6fd0",
-    "assets/site.css": "369851f99253d98099490d4256907984607c8b14d17f10b9b703984f6520262f",
+    "assets/favicon.svg": "281114b99b1bccfea7ae9ba9b37dd8c28103f628334089fd3b898827bd4b14a7",
+    "assets/og-image.png": "0610b949444ab2d95d4856ddc4108c58a02200a0992becd6a1848d38fe3623a5",
+    "assets/site.css": "cbe88f2785ef07f01ee4aa01c316f4d1c5c0fe035db50105265329b571c19a93",
     "assets/theme.js": "207e775fd23ae27943626d12310d50f4efca0e66fb154bc2c5d1387411a1f8b3",
     "assets/term-Regular.woff2": "e535410d46116f6633818e1e384bf5be7a60f1e2be4378ab3148347539166d27",
     "assets/term-Bold.woff2": "6e6eab69765c5596436c1ea0a88ae965e00fa55772160cfef4372d504aa09036",
     "assets/term-LICENSE.txt": "9483e1a3cfb2d817aab0fa757eb946cca42032fc61f4b9050c1c891719783ca1",
-    "assets/writfold-icon-dark.svg": "3e3b3a02ec657022033886191173e3d952fd17a6688d1cc30f99e4ba67cb80f5",
-    "assets/writfold-icon.svg": "8fcfb53dbed16fc8239657eaa5577f5afefdba7388642d48107f2a7027553fee"
+    "assets/writfold-icon-dark.svg": "d98358e554bdf29ee0101b754cb771b09157d3583a6d06217c0c4cca943cf36d",
+    "assets/writfold-icon.svg": "9669390835538254f26517017a5842d79306f1ad32c5c7e24b14c894bc268010"
   }
 }

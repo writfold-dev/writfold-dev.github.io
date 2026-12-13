@@ -1,4 +1,5 @@
 """The overview: the hero, the journey, one real excerpt. Built by scripts/build_pages.py, which imports this module."""
+from mark import paths, THEMED
 from build_pages import *  # noqa: F401,F403  the shared parts: page, pre, shot, file_panel, guide …
 
 DESC_HOME = ("Writfold keeps a coding agent's knowledge, plans, checks and reflections as plain files in Git, "
@@ -8,7 +9,7 @@ JOURNEY = [("knowledge", "Knowledge"), ("execution", "Plan"), ("execution", "Gov
 journey = ''.join(f'<a href="/concepts.html#{a}">{w}</a>' for a, w in JOURNEY)
 
 # Decorative frontispiece. Inline so that the sheets and the commit line follow the chosen palette.
-FOLIO = '''<svg class="folio" viewBox="0 0 480 450" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+FOLIO = f'''<svg class="folio" viewBox="0 0 480 450" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
         <defs>
           <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.2" fill="var(--brand)" opacity=".25"/></pattern>
           <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" stroke="var(--brand)" opacity=".5"/></pattern>
@@ -30,10 +31,8 @@ FOLIO = '''<svg class="folio" viewBox="0 0 480 450" aria-hidden="true" stroke-li
           <g transform="matrix(.97 -.24 .43 .96 55 107)">
             <path d="M0 0H233L288 55V190H0Z"/>
             <path d="M233 0V55H288Z" fill="var(--accent)"/>
-            <g transform="translate(74 0) scale(1.45)" fill="var(--brand)" stroke="none">
-              <path d="M14 22H26L37 56L48 38L59 56L70 22H82L64 76H56L48 62L40 76H32Z"/>
-              <path fill="var(--accent)" d="M70 22H82L76.7 38H64.7Z"/>
-              <path opacity=".18" d="M64.7 38H76.7L59 56Z"/>
+            <g transform="translate(82 6) scale(1.24)" stroke="none">
+              {paths(THEMED)}
             </g>
             <g transform="translate(0 5)" stroke="var(--accent-text)" stroke-width="2.5">
               <path d="M28 156H250M65 156C85 156 83 133 107 133H163C185 133 185 156 204 156" fill="none"/>

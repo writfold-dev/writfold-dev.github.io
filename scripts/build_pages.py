@@ -20,8 +20,8 @@ VERSION = "v0.6.0-dev.73"
 RELEASED = "5 December 2026"
 RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
-ALT = ("The folded-W Writfold mark on navy with the headline: Deterministic agent work that resumes where it stopped. "
-       f"Below it: Git-native project continuity for coding agents. Preview {VERSION}.")
+ALT = ("Writfold’s folded paper W on forest green. Keep agent work moving across sessions. "
+       f"Preview {VERSION}.")
 NAV = [("/quickstart.html", "Quickstart"), ("/concepts.html", "Concepts"), ("/assurance.html", "Assurance")]
 DOCS = "https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md"
 ISSUES = "https://github.com/writfold-dev/writfold/issues/"

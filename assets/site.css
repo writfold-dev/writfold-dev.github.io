@@ -140,16 +140,21 @@ code { font-family: var(--mono); font-size: .9em; }
 
 /* Ontology ladder */
 .diagram-figure figcaption { margin-top: 1rem; }
-.fd { display: block; width: 100%; height: auto; }
-.fd-tall { display: none; max-width: 420px; margin: auto; }
-.fd-box { fill: var(--paper-raised); stroke: var(--hairline-strong); stroke-width: 1.5; }
-.fd-kb { fill: var(--brand-soft); stroke: var(--brand-2); stroke-width: 2; }
-.fd-arrow { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
-.fd-head { fill: var(--ink-2); }
-.fd-item { fill: var(--ink); font-size: 14px; font-weight: 650; }
-.fd-cmd { fill: var(--ink); font: 12px var(--mono); }
-.fd-read { fill: var(--accent-text); font-size: 12.5px; }
-.fd-lane { fill: var(--ink-2); font: 650 9.5px var(--mono); letter-spacing: .12em; }
+.ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: .75rem 0; padding: 0; list-style: none; background: var(--paper-raised); border: 1px solid var(--hairline-strong); border-radius: 12px; }
+.ladder li { display: flex; flex-direction: column; position: relative; padding: 1.35rem; }
+.ladder li::before { content: ''; position: absolute; top: 3.6rem; left: 0; right: 0; border-top: 1px dashed var(--brand-2); }
+.ladder li:first-child::before { left: 50%; }
+.ladder li:last-child::before { right: 50%; }
+.ladder svg { position: relative; align-self: center; background: var(--paper-raised); width: 7rem; height: 4.5rem; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.ladder .sheet { fill: var(--paper-raised); }
+.ladder .wash { fill: var(--brand-soft); }
+.ladder .spot { fill: var(--accent); }
+.ladder .tick { stroke: var(--accent); stroke-width: 5; }
+.ladder h3 { margin: 1.2rem 0 .55rem; font-size: 1.5rem; }
+.ladder h3 span { font: 600 .85rem var(--mono); color: var(--accent-text); margin-right: .55rem; vertical-align: middle; }
+.ladder p { margin: 0 0 1.3rem; font-size: .95rem; line-height: 1.5; }
+.ladder dl { margin: auto 0 0; display: grid; grid-template-columns: auto 1fr; gap: .4rem .7rem; align-items: baseline; border-top: 1px solid var(--hairline-strong); padding-top: .85rem; font-size: .8rem; color: var(--ink-2); }
+.ladder dd { margin: 0; font: .78rem/1.5 var(--mono); color: var(--brand); }
 
 /* The terminal frame retains the program's own colours. Every cell must use
    the same subset font (scripts/build_term_font.py) or the columns drift. */
@@ -172,8 +177,10 @@ code { font-family: var(--mono); font-size: .9em; }
   .section > p { max-width: 70ch; }
   .journey { justify-content: center; font-size: .95rem; }
   .journey a { flex: initial; }
-  .fd-wide { display: none; }
-  .fd-tall { display: block; }
+}
+@media (max-width: 69em) {
+  .ladder { grid-template-columns: 1fr 1fr; }
+  .ladder li::before { display: none; }
 }
 @media (max-width: 52em) {
   .overview { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); padding-top: 1.4rem; }
@@ -186,6 +193,11 @@ code { font-family: var(--mono); font-size: .9em; }
   .footer-credit { width: 100%; }
 }
 @media (max-width: 36em) {
+  .ladder { grid-template-columns: 1fr; }
+  .ladder li + li { border-top: 1px solid var(--hairline-strong); }
+  .ladder svg { position: absolute; top: 1.1rem; left: 1rem; width: 4.2rem; height: 3.5rem; }
+  .ladder h3, .ladder p { margin: 0 0 .6rem 4.75rem; }
+  .ladder dl { margin-top: .45rem; }
   .site-header nav a { font-size: .82rem; }
   .site-header nav span { display: none; }
   .theme-control, .footer-line { font-size: .8rem; }
