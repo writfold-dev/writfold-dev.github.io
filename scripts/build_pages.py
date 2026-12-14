@@ -99,8 +99,9 @@ def copy_line(command, label):
     if not command.strip() or '\n' in command or '…' in command or command.startswith('$ '):
         raise ValueError(f'Expected one command without prompts, placeholders or output: {command!r}')
     text = escape(command)
-    return (f'<div class="copy-line"><code aria-label="{escape(label)}">{text}</code>'
-            f'<button type="button" class="copy" data-copy="{text}" aria-live="polite" hidden>Copy</button></div>')
+    return (f'<div class="copy-line"><code>{text}</code>'
+            f'<button type="button" class="copy" data-copy="{text}" aria-description="{escape(label)}" '
+            'aria-live="polite" hidden>Copy</button></div>')
 
 
 NOT_FOUND = '''  <main id="main" class="wrap error-page" tabindex="-1"><p class="eyebrow">404 / Page not found</p><h1>This page isn't in the record.</h1><p>The address may have changed, or the page may never have existed.</p><div class="actions"><a class="button" href="/">Back to the overview</a><a href="/quickstart.html">Quickstart</a><a href="/concepts.html">Concepts</a></div></main>

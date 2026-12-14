@@ -42,13 +42,13 @@
       <div class="section-heading"><p class="eyebrow">1 of 5</p><h2 id="install-title">Install and start</h2></div>
       <div>
       <p>Install the Linux x86_64 binary on Linux or WSL2. The installer checks the download and asks before adding the Claude Code plugin.</p>
-      <div class="copy-line"><code aria-label="Install command">curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" aria-description="Install command" aria-live="polite" hidden>Copy</button></div>
       <details class="manual"><summary>Preview the install</summary>
-        <div class="copy-line"><code aria-label="Preview installation">curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run" aria-live="polite" hidden>Copy</button></div>
+        <div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run" aria-description="Preview installation" aria-live="polite" hidden>Copy</button></div>
         <p>See the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/install.md">install guide</a> for manual setup and options.</p>
       </details>
       <p>In your Git repository, create a knowledge base. This commits nothing.</p>
-      <div class="copy-line"><code aria-label="writfold kb init">writfold kb init</code><button type="button" class="copy" data-copy="writfold kb init" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb init</code><button type="button" class="copy" data-copy="writfold kb init" aria-description="writfold kb init" aria-live="polite" hidden>Copy</button></div>
       </div>
     </section>
 
@@ -56,9 +56,9 @@
     <section id="recover" class="section beat" aria-labelledby="recover-title">
       <div class="section-heading"><p class="eyebrow">2 of 5</p><h2 id="recover-title">Find the reason</h2></div>
       <div>
-      <p>Why does Harbor batch ledger writes? Read the decision, then check whether its sources have moved.</p>
-      <div class="copy-line"><code aria-label="writfold kb stale">writfold kb stale</code><button type="button" class="copy" data-copy="writfold kb stale" aria-live="polite" hidden>Copy</button></div>
-      <div class="copy-line"><code aria-label="writfold kb why &quot;batch">writfold kb why &quot;batch writes&quot;</code><button type="button" class="copy" data-copy="writfold kb why &quot;batch writes&quot;" aria-live="polite" hidden>Copy</button></div>
+      <p>Why does Harbor batch ledger writes? Check whether the sources have moved, then read the decision.</p>
+      <div class="copy-line"><code>writfold kb stale</code><button type="button" class="copy" data-copy="writfold kb stale" aria-description="writfold kb stale" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb why &quot;batch writes&quot;</code><button type="button" class="copy" data-copy="writfold kb why &quot;batch writes&quot;" aria-description="writfold kb why &quot;batch writes&quot;" aria-live="polite" hidden>Copy</button></div>
       </div>
     </section>
 
@@ -67,11 +67,11 @@
       <div class="section-heading"><p class="eyebrow">3 of 5</p><h2 id="plan-title">Track the work</h2></div>
       <div>
       <p>Start a run and attach Harbor&rsquo;s <a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story/harbor/.writfold/plans/change.toml">change plan</a>.</p>
-      <div class="copy-line"><code aria-label="writfold kb checkpoint --new-run">writfold kb checkpoint --new-run --project harbor --task &quot;Batch ledger writes&quot; --note &quot;Use batches of 500.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --new-run --project harbor --task &quot;Batch ledger writes&quot; --note &quot;Use batches of 500.&quot;" aria-live="polite" hidden>Copy</button></div>
-      <div class="copy-line"><code aria-label="writfold kb plan set">writfold kb plan set change</code><button type="button" class="copy" data-copy="writfold kb plan set change" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb checkpoint --new-run --project harbor --task &quot;Batch ledger writes&quot; --note &quot;Use batches of 500.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --new-run --project harbor --task &quot;Batch ledger writes&quot; --note &quot;Use batches of 500.&quot;" aria-description="writfold kb checkpoint --new-run --project harbor --task &quot;Batch ledger writes&quot; --note &quot;Use batches of 500.&quot;" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb plan set change</code><button type="button" class="copy" data-copy="writfold kb plan set change" aria-description="writfold kb plan set change" aria-live="polite" hidden>Copy</button></div>
       <p>After editing the code, run the unit tests. The step advances only when its required checks pass.</p>
-      <div class="copy-line"><code aria-label="writfold kb gate run">writfold kb gate run unit</code><button type="button" class="copy" data-copy="writfold kb gate run unit" aria-live="polite" hidden>Copy</button></div>
-      <div class="copy-line"><code aria-label="writfold kb plan advance">writfold kb plan advance</code><button type="button" class="copy" data-copy="writfold kb plan advance" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb gate run unit</code><button type="button" class="copy" data-copy="writfold kb gate run unit" aria-description="writfold kb gate run unit" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb plan advance</code><button type="button" class="copy" data-copy="writfold kb plan advance" aria-description="writfold kb plan advance" aria-live="polite" hidden>Copy</button></div>
       </div>
     </section>
 
@@ -80,9 +80,9 @@
       <div class="section-heading"><p class="eyebrow">4 of 5</p><h2 id="handover-title">Hand it over</h2></div>
       <div>
       <p>Leave a note. Commit and push the run files with your change.</p>
-      <div class="copy-line"><code aria-label="writfold kb checkpoint --note">writfold kb checkpoint --note &quot;Batched at 500 and tested. Next: reflect, then close.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --note &quot;Batched at 500 and tested. Next: reflect, then close.&quot;" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb checkpoint --note &quot;Batched at 500 and tested. Next: reflect, then close.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --note &quot;Batched at 500 and tested. Next: reflect, then close.&quot;" aria-description="writfold kb checkpoint --note &quot;Batched at 500 and tested. Next: reflect, then close.&quot;" aria-live="polite" hidden>Copy</button></div>
       <p>In a fresh clone, read the plan, outstanding checks and last note.</p>
-      <div class="copy-line"><code aria-label="writfold kb resume">writfold kb resume</code><button type="button" class="copy" data-copy="writfold kb resume" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb resume</code><button type="button" class="copy" data-copy="writfold kb resume" aria-description="writfold kb resume" aria-live="polite" hidden>Copy</button></div>
       <p class="fine-print">To continue writing in that run, use <code>writfold kb resume RUN_ID --here</code> with the ID shown.</p>
       </div>
     </section>
@@ -92,11 +92,11 @@
       <div class="section-heading"><p class="eyebrow">5 of 5</p><h2 id="reflect-title">Record a lesson</h2></div>
       <div>
       <p>Harbor asks for a reflection and either a proposal or a reason to skip one. A person decides which proposals to keep.</p>
-      <div class="copy-line"><code aria-label="writfold kb checkpoint --note">writfold kb checkpoint --note &quot;reflection: replay timing is not checked.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --note &quot;reflection: replay timing is not checked.&quot;" aria-live="polite" hidden>Copy</button></div>
-      <div class="copy-line"><code aria-label="writfold kb propose ticket">writfold kb propose ticket HBR-131 --title &quot;Check replay time&quot; --summary &quot;Test the one-minute target.&quot;</code><button type="button" class="copy" data-copy="writfold kb propose ticket HBR-131 --title &quot;Check replay time&quot; --summary &quot;Test the one-minute target.&quot;" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb checkpoint --note &quot;reflection: replay timing is not checked.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --note &quot;reflection: replay timing is not checked.&quot;" aria-description="writfold kb checkpoint --note &quot;reflection: replay timing is not checked.&quot;" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb propose ticket HBR-131 --title &quot;Check replay time&quot; --summary &quot;Test the one-minute target.&quot;</code><button type="button" class="copy" data-copy="writfold kb propose ticket HBR-131 --title &quot;Check replay time&quot; --summary &quot;Test the one-minute target.&quot;" aria-description="writfold kb propose ticket HBR-131 --title &quot;Check replay time&quot; --summary &quot;Test the one-minute target.&quot;" aria-live="polite" hidden>Copy</button></div>
       <p>Check that the reflection was recorded, then finish the plan.</p>
-      <div class="copy-line"><code aria-label="writfold kb gate run">writfold kb gate run reflected</code><button type="button" class="copy" data-copy="writfold kb gate run reflected" aria-live="polite" hidden>Copy</button></div>
-      <div class="copy-line"><code aria-label="writfold kb plan advance">writfold kb plan advance</code><button type="button" class="copy" data-copy="writfold kb plan advance" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb gate run reflected</code><button type="button" class="copy" data-copy="writfold kb gate run reflected" aria-description="writfold kb gate run reflected" aria-live="polite" hidden>Copy</button></div>
+      <div class="copy-line"><code>writfold kb plan advance</code><button type="button" class="copy" data-copy="writfold kb plan advance" aria-description="writfold kb plan advance" aria-live="polite" hidden>Copy</button></div>
       </div>
     </section>
 

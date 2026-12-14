@@ -16,7 +16,7 @@ def beat(sid, n, title, body):
 
 
 def command(text):
-    return copy_line(text, ' '.join(text.split()[:4]))
+    return copy_line(text, text)
 
 
 quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
@@ -33,7 +33,7 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
       </details>
       <p>In your Git repository, create a knowledge base. This commits nothing.</p>
       {command('writfold kb init')}''')}
-{beat('recover', 2, 'Find the reason', f'''      <p>Why does Harbor batch ledger writes? Read the decision, then check whether its sources have moved.</p>
+{beat('recover', 2, 'Find the reason', f'''      <p>Why does Harbor batch ledger writes? Check whether the sources have moved, then read the decision.</p>
       {command('writfold kb stale')}
       {command('writfold kb why "batch writes"')}''')}
 {beat('plan', 3, 'Track the work', f'''      <p>Start a run and attach Harbor&rsquo;s <a href="{EXAMPLES}story/harbor/.writfold/plans/change.toml">change plan</a>.</p>
