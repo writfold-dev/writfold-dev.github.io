@@ -6,9 +6,9 @@ The pre-release introduction to Writfold at **writfold.dev**. Plain HTML and CSS
 
 Four pages, and the detail on GitHub. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them rather than restate them.
 
-- `index.html`: the overview, under 450 words: the hero and install line, the journey as one strip of links into Concepts, one real excerpt (a fresh clone resuming the run), Remember, Verify and Improve in a sentence each, and a preview line. No terminal frame or font.
-- `quickstart.html`: one demo repository, `harbor`, and one run, "Batch ledger writes", in five beats (install and start, recover knowledge, plan and check, hand over, reflect), each with real, trimmed output of the release binary.
-- `concepts.html`: the model in five anchors (`#knowledge`, `#execution`, `#evidence`, `#continuity`, `#improvement`), each one short paragraph and links to its guides; the ladder drawing and the one `writfold watch` capture.
+- `index.html`: the overview, under 450 words: the hero and install line, the journey as one strip of links into Concepts, a command to resume work, Remember, Track execution and Improve in a sentence each, and a preview line.
+- `quickstart.html`: one demo repository, `harbor`, and one run, "Batch ledger writes", in five beats (install and start, recover knowledge, plan and check, hand over, reflect). The command boxes link out to the complete story and transcripts.
+- `concepts.html`: the model in five anchors (`#knowledge`, `#execution`, `#evidence`, `#continuity`, `#improvement`), each one short paragraph and links to its guides; the ladder drawing and a `writfold watch` command.
 - `assurance.html`: what is proved, model-checked, tested and only trusted, partial and unknown answers, what a guard can hold, results a reader can rerun, and the release status (`#preview`). Every claim links to the law, guide section or recorded result behind it.
 - `install.sh`: the installer, served as `https://writfold.dev/install.sh` (see "Releasing the installer").
 - `404.html`: the missing-page response.
@@ -19,7 +19,7 @@ Describe only exercised capabilities as running; anything planned is a link to i
 
 ## Writing pages
 
-The HTML pages are written by `scripts/build_pages.py` from shared parts (head, header, footer, `page`, `pre`, `shot`, `file_panel`, the 404 page) and four page sources, `scripts/pages/{home,quickstart,concepts,assurance}.py`, with syntax highlighting from `scripts/highlight.py`. Highlighting happens here, at authoring time; the site loads no highlighting script.
+`scripts/build_pages.py` writes static HTML from shared parts (head, header, footer, `page`, `copy_line`, the 404 page) and four page sources in `scripts/pages/`.
 
 ```sh
 python3 scripts/build_pages.py
@@ -27,17 +27,10 @@ python3 scripts/build_pages.py
 
 Edit a page's copy in `scripts/pages/<name>.py`, run the script, and review the HTML it writes. The committed HTML is still the publication input: packaging and publishing never run these scripts.
 
-- Code panels take a language: `session` (lines starting with `$ ` are commands, the rest is `writfold` output), `shell`, `toml` or `md`.
-- The quickstart follows one demo repository, `harbor`, whose files are kept at their real paths in `scripts/examples/story/harbor/`; a file panel reads them from there. Output panels are never typed: `shot()` cuts them from `scripts/examples/story/output/<beat>.site.txt`, a command missing from the capture stops the build, and lines left out become `…`. To refresh after a release changes what the binary prints: `sh scripts/examples/story-demo.sh DIR OUT` with the release `writfold`, `git` and `cargo` on PATH (DIR must not exist), then `python3 scripts/examples/story-trim.py OUT`, copy `OUT/<beat>.site.txt`, `OUT/version.txt` and `OUT/checkpoint.md` into `scripts/examples/story/output/`, and rebuild. The page names the release from `version.txt`. A change to a repository file is made in `story/harbor/` and the demo run again; the demo stops if `writfold kb lint` does not read the repository clean.
+- Keep one command per box. No shell prompt, transcript, placeholder ID or receipt dump. Link to the full demonstration rather than squeezing it onto a page.
+- The Harbor demo files and transcripts live under `scripts/examples/story/`, outside the publication package. To refresh them, run `sh scripts/examples/story-demo.sh DIR OUT` with the release `writfold`, `git` and `cargo` on PATH (DIR must not exist), then `python3 scripts/examples/story-trim.py OUT`. Review and copy `OUT/<beat>.site.txt`, `OUT/version.txt` and `OUT/checkpoint.md` into `scripts/examples/story/output/`.
 - A command with a Copy button is written with `copy_line`. `assets/copy.js` shows the button only when the clipboard is usable; without JavaScript the command is plain selectable text.
-- Output shown as real must be real: run the command with the release binary against an invented demo knowledge base and paste what it printed, shortening only run IDs, digests and paths with `…`. Anything drawn rather than printed is captioned "Illustration" (invented content) or "From real output" (a drawing of real output).
 - The release the site describes is `VERSION` and `RELEASED` at the top of `scripts/build_pages.py`, and `product_release` in `scripts/package.py`. A release sets `VERSION` and `RELEASED` and nothing else in the copy; `scripts/release site` in the product repository then stamps the installer pins, `product_release` and the social card. Page copy changes at a release only when a command shown on a page prints something different.
-
-### Terminal captures
-
-A captured `writfold watch` frame is the `<span>` fragment the capture tool writes, kept as `scripts/frames/home.html` (shown on Concepts, the only page that loads the terminal font). To publish a new capture, replace the file, adjust its `FRAME_LABELS` entry in `scripts/build_pages.py` if the picture changed, and run the script again. Captions carry the `Captured` chip and say the knowledge base is a test fixture.
-
-Every cell of a frame is drawn with one font, Writfold Term: a subset of DejaVu Sans Mono (regular and bold, about 8 KB each) in `assets/term-*.woff2`, with its licence in `assets/term-LICENSE.txt`. A system monospace lacks some of the symbols a frame uses, and a fallback glyph of another width moves every column after it. The characters the font holds are listed in `scripts/term_glyphs.py`; `build_pages.py` refuses a frame that uses any other character, or any style other than regular and bold. To add a character, extend that list and run `python3 scripts/build_term_font.py` (needs `fontTools`, `brotli` and the DejaVu fonts; authoring time only).
 
 ## Serve locally
 
@@ -64,7 +57,7 @@ python3 -m http.server 8081 --bind 127.0.0.1 --directory _site
 Before publishing, check:
 
 - every internal link and anchor resolves, IDs are unique and every budget holds (`python3 scripts/check_site.py --check`, which `scripts/package.py` also runs); the HTML is well-formed;
-- the four pages at 1440 and 360 pixels wide, in light and dark, with no horizontal overflow, the code panels and the install command included, and the box borders of each terminal capture in straight columns;
+- the four pages at 1440 and 360 pixels wide, in light and dark, with no horizontal overflow, including the command boxes and Copy buttons;
 - the System, Light and Paper Dark theme choices, disabled JavaScript, 200% text zoom, and the keyboard skip link and focus;
 - the packaged artifact in `_site/`, not only the working tree.
 
@@ -119,13 +112,13 @@ A website deployment does not release or qualify any Writfold build.
 
 ## Design
 
-The wordmark uses Writfold's original folded-W icons. An inline illustration on the overview repeats the fold on a stack of pages. The headings, body and commands use local system typefaces; only the captured terminal frame needs a font download.
+The wordmark uses Writfold's original folded-W icons. An inline illustration on the overview repeats the fold on a stack of pages. The headings, body and commands use local system typefaces without a font download.
 
-The light and dark colours in `assets/site.css` are paired roles from [Alder Linux's design tokens](https://github.com/alderlinux/alderlinux.github.io/blob/main/site/assets/tokens.css) (MIT). Paper, ink, green and copper follow `color-scheme` through `light-dark()`. The terminal capture keeps the program's own colours. When updating `--paper`, also update the theme-colour metadata in `scripts/build_pages.py` and `assets/theme.js`.
+The light and dark colours in `assets/site.css` are paired roles from [Alder Linux's design tokens](https://github.com/alderlinux/alderlinux.github.io/blob/main/site/assets/tokens.css) (MIT). Paper, ink, green and copper follow `color-scheme` through `light-dark()`. When updating `--paper`, also update the theme-colour metadata in `scripts/build_pages.py` and `assets/theme.js`.
 
 System follows the operating system's light or dark setting. The native Theme control offers System, Light and Paper Dark; `assets/theme.js` stores an explicit choice in local storage, and choosing System clears it. With JavaScript disabled the control stays hidden and the system theme still works. If storage is unavailable, the choice applies to the current page only.
 
-Code panels use static HTML highlighting written by `scripts/highlight.py`, not a client-side parser. The overview excerpt wraps on narrow screens. Quickstart panels and the terminal frame scroll sideways to preserve line breaks and column alignment.
+Command boxes wrap on narrow screens. The visible command and the clipboard text must match exactly.
 
 ## License
 

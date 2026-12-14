@@ -71,7 +71,7 @@
       <p class="lede">Writfold stores project knowledge, plans and check results as plain files in Git. Start a fresh session on another machine and see what&rsquo;s done, what&rsquo;s next and which checks still hold.</p>
       <div class="hero-install">
         <div class="actions"><a class="button" href="/quickstart.html">Five-minute quickstart <span aria-hidden="true">→</span></a><span>Linux x86_64 or WSL2</span></div>
-        <div class="copy-line"><code aria-label="Install command"><span class="syntax-prompt">$ </span>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" hidden>Copy</button></div>
+        <div class="copy-line"><code aria-label="Install command">curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" aria-live="polite" hidden>Copy</button></div>
         <p class="fine-print">The <a href="/install.sh">installer</a> prints its plan first and asks before touching <code>~/.claude</code>.</p>
       </div>
     </section>
@@ -79,24 +79,17 @@
 
     <section id="resume" class="section" aria-labelledby="resume-title">
       <div class="section-heading"><p class="eyebrow">Session handover</p><h2 id="resume-title">A fresh clone resumes the run</h2></div>
-      <p>After <code>git clone</code>, pick up the plan and the last note. Here the unit tests passed, but the reflection is still due. Trimmed output of <code>writfold 0.6.0-dev.62</code> from <a href="/quickstart.html#handover">the quickstart</a>.</p>
-      <pre class="code-panel lang-session" tabindex="0" aria-label="Command and its output"><code><span class="syntax-prompt">$ </span><span class="syntax-function">writfold</span> kb resume run-… <span class="syntax-flag">--here</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-keyword">plan</span> reflect#2/reflect <span class="syntax-badge">[current]</span> step 2/2 owes: reflected <span class="syntax-warn">[open]</span> <span class="syntax-path">@runs/run-…/plan/splice-reflect.2.json:1</span>
-<span class="syntax-function">  next:</span> writfold kb gate run reflected
-<span class="syntax-keyword">gate</span> reflected <span class="syntax-warn">[open]</span> run-record no receipt in this run for harbor <span class="syntax-path">@.writfold/gates/reflected.toml:1</span> <span class="syntax-stale">!open</span>
-<span class="syntax-function">  next:</span> writfold kb gate run reflected
-<span class="syntax-keyword">gate</span> unit <span class="syntax-ok">[satisfied]</span> mechanical pass exit=0 at harbor@424a180ece9b+dirty:1 scope=8d8e758821e6 paths=3 <span class="syntax-path">@runs/run-…/gates/unit-….json:1</span>
-<span class="syntax-comment">…</span>
-<span class="syntax-function">  note:</span> Batched at 500 and tested. Next: reflect, then close. <span class="syntax-path">@runs/run-…/checkpoint.md:8</span>
-<span class="syntax-comment">…</span></code></pre>
+      <div><p>Read the last note, see which checks still hold and find the next step.</p>
+        <div class="copy-line"><code aria-label="Read the run">writfold kb resume</code><button type="button" class="copy" data-copy="writfold kb resume" aria-live="polite" hidden>Copy</button></div>
+        <a href="/quickstart.html#handover">How to hand over a run →</a>
+      </div>
     </section>
 
     <section id="what" class="section" aria-labelledby="what-title">
       <h2 id="what-title" class="visually-hidden">What it does</h2>
       <div class="capabilities">
         <div><h3>Remember</h3><p>A session reads a short brief and the run&rsquo;s last note. Every answer names the file and line it came from.</p><a href="/concepts.html#continuity">Continuity</a></div>
-        <div><h3>Verify</h3><p>Each check leaves a receipt tied to the bytes it checked. Writfold computes what&rsquo;s done, owed or stale from Git.</p><a href="/assurance.html">Assurance</a></div>
+        <div><h3>Track execution</h3><p>Follow each step from plan to receipt. The same recorded inputs and policy give the same verdict, even when the agent changes.</p><a href="/concepts.html#execution">Plans and checks</a></div>
         <div><h3>Improve</h3><p>A run can end with a reflection and proposals that a person accepts or drops. No model is trained.</p><a href="/concepts.html#improvement">Reflection</a></div>
       </div>
       <p>Git is the source of truth. You can rebuild the local index at any time. Writfold works with your agent, without a server, an account or a model of its own.</p>

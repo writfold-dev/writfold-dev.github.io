@@ -13,8 +13,6 @@ FILES = (
     # content type from the extension (application/x-sh); `curl … | sh` ignores it.
     "install.sh",
     "assets/copy.js", "assets/favicon.svg", "assets/og-image.png", "assets/site.css", "assets/theme.js",
-    # The terminal-capture font (scripts/build_term_font.py) and the licence it ships under.
-    "assets/term-Regular.woff2", "assets/term-Bold.woff2", "assets/term-LICENSE.txt",
     "assets/writfold-icon-dark.svg", "assets/writfold-icon.svg",
 )
 MANIFEST = ROOT / "content-manifest.json"

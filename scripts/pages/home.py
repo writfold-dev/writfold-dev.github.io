@@ -1,6 +1,6 @@
-"""The overview: the hero, the journey, one real excerpt. Built by scripts/build_pages.py, which imports this module."""
+"""The overview and a single command to resume work."""
 from mark import paths, THEMED
-from build_pages import *  # noqa: F401,F403  the shared parts: page, pre, shot, file_panel, guide …
+from build_pages import GUIDE, ONE_LINER, REL, RELEASED, VERSION, copy_line, page
 
 DESC_HOME = ("Writfold keeps a coding agent's knowledge, plans, checks and reflections as plain files in Git, "
              f"so a fresh session on any machine picks the work up and sees what still holds. Preview: {VERSION}.")
@@ -59,15 +59,17 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
 
     <section id="resume" class="section" aria-labelledby="resume-title">
       <div class="section-heading"><p class="eyebrow">Session handover</p><h2 id="resume-title">A fresh clone resumes the run</h2></div>
-      <p>After <code>git clone</code>, pick up the plan and the last note. Here the unit tests passed, but the reflection is still due. Trimmed output of <code>writfold {CAPTURED}</code> from <a href="/quickstart.html#handover">the quickstart</a>.</p>
-      {pre("Command and its output", shot("handover", "--here", keep=[r"^plan", r"^  next", r"^gate", r"^  note:"]))}
+      <div><p>Read the last note, see which checks still hold and find the next step.</p>
+        {copy_line("writfold kb resume", "Read the run")}
+        <a href="/quickstart.html#handover">How to hand over a run →</a>
+      </div>
     </section>
 
     <section id="what" class="section" aria-labelledby="what-title">
       <h2 id="what-title" class="visually-hidden">What it does</h2>
       <div class="capabilities">
         <div><h3>Remember</h3><p>A session reads a short brief and the run&rsquo;s last note. Every answer names the file and line it came from.</p><a href="/concepts.html#continuity">Continuity</a></div>
-        <div><h3>Verify</h3><p>Each check leaves a receipt tied to the bytes it checked. Writfold computes what&rsquo;s done, owed or stale from Git.</p><a href="/assurance.html">Assurance</a></div>
+        <div><h3>Track execution</h3><p>Follow each step from plan to receipt. The same recorded inputs and policy give the same verdict, even when the agent changes.</p><a href="/concepts.html#execution">Plans and checks</a></div>
         <div><h3>Improve</h3><p>A run can end with a reflection and proposals that a person accepts or drops. No model is trained.</p><a href="/concepts.html#improvement">Reflection</a></div>
       </div>
       <p>Git is the source of truth. You can rebuild the local index at any time. Writfold works with your agent, without a server, an account or a model of its own.</p>

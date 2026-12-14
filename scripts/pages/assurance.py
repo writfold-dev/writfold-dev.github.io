@@ -1,5 +1,5 @@
 """Assurance: what is proved, tested and only trusted, and the release status. Built by scripts/build_pages.py, which imports this module."""
-from build_pages import *  # noqa: F401,F403  the shared parts: page, pre, shot, file_panel, guide …
+from build_pages import GUIDE, ISSUES, MILESTONES, RELEASED, RELEASES, VERSION, guide, page
 
 # What stands behind each answer, by strength. Every claim links to the law, the guide
 # section or the recorded result behind it, in the product repository on main.

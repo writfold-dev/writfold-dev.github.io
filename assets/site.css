@@ -98,7 +98,7 @@ code { font-family: var(--mono); font-size: .9em; }
   .beat .section-heading { position: sticky; top: 2rem; align-self: start; }
 }
 .section > p { margin: 0; }
-.section > figure, .section > pre, .section > figure + .guide-link { grid-column: 1 / -1; }
+.section > figure, .section > figure + .guide-link { grid-column: 1 / -1; }
 .guide-link { grid-column: 2; font-size: .96rem; font-weight: 550; }
 .guide-link span { color: var(--accent-text); margin-right: .35rem; }
 #what { display: block; }
@@ -112,31 +112,20 @@ code { font-family: var(--mono); font-size: .9em; }
 .error-page p { max-width: 36rem; }
 .error-page h1 { margin-bottom: 1.5rem; }
 
-/* Install line, source files and highlighted output */
-.copy-line, .code-panel, .file, .term-frame { max-width: 100%; border: 1px solid var(--hairline-strong); border-radius: 10px; background: var(--terminal-background); color: var(--terminal-foreground); }
-.copy-line { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; padding: .65rem .7rem .65rem 1rem; margin-bottom: .7rem; }
-.copy-line code { font-size: .875rem; min-width: 0; }
-.copy { margin-left: auto; padding: .4rem .8rem; border-radius: 6px; border: 1px solid transparent; background: var(--brand-soft); color: var(--brand); font: 600 .84rem/1.5 system-ui, sans-serif; cursor: pointer; }
+/* Each box is exactly one copyable command. */
+.copy-line { display: flex; gap: .75rem; align-items: center; max-width: 100%; padding: .7rem .75rem .7rem 1rem; margin-bottom: .65rem; border: 1px solid var(--hairline-strong); border-radius: 10px; background: var(--terminal-background); color: var(--terminal-foreground); }
+.copy-line code { min-width: 0; font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere; }
+.copy-line + p { margin-top: 1.5rem; }
+#execution > .copy-line { grid-column: 2; margin: 0; }
+#resume .copy-line { margin-bottom: 1rem; }
+.copy { flex: none; white-space: nowrap; margin-left: auto; padding: .4rem .8rem; border-radius: 6px; border: 1px solid transparent; background: var(--brand-soft); color: var(--brand); font: 600 .84rem/1.5 system-ui, sans-serif; cursor: pointer; }
 .copy:hover { border-color: currentColor; }
-.code-panel { padding: 1.15rem 1.3rem; overflow: auto; margin: 1.25rem 0 1.75rem; }
-.code-panel:last-child { margin-bottom: 0; }
-.code-panel code { display: block; font-size: .875rem; line-height: 1.75; white-space: pre; overflow-wrap: normal; tab-size: 4; }
-#resume .code-panel { margin-top: 0; }
-#resume code { white-space: pre-wrap; overflow-wrap: anywhere; }
-.syntax-prompt { color: var(--accent-text); user-select: none; }
-.syntax-keyword, .syntax-badge { color: var(--terminal-magenta); }
-.syntax-function { color: var(--terminal-cyan); }
-.syntax-string, .syntax-ok { color: var(--terminal-green); }
-.syntax-number, .syntax-flag, .syntax-warn, .syntax-stale { color: var(--terminal-yellow); }
-.syntax-comment, .syntax-path, .syntax-operator, .syntax-punctuation { color: var(--ink-2); }
-.syntax-ok, .syntax-warn, .syntax-stale, .syntax-badge { font-weight: 650; }
+.copy:focus-visible { outline-offset: 2px; }
 .steps { padding-left: 1.25rem; margin: 1rem 0; }
 .steps li { margin-block: .45rem; }
 .manual { margin-block: 1.5rem; }
 .manual summary { color: var(--brand); font-weight: 600; cursor: pointer; }
-.file { margin-bottom: 1.5rem; }
-.file figcaption { padding: .65rem 1.2rem; font-family: var(--mono); border-bottom: 1px solid var(--hairline-strong); }
-.file .code-panel { margin: 0; border: 0; }
+.manual .copy-line { margin-top: .8rem; }
 
 /* Ontology ladder */
 .diagram-figure figcaption { margin-top: 1rem; }
@@ -156,18 +145,8 @@ code { font-family: var(--mono); font-size: .9em; }
 .ladder dl { margin: auto 0 0; display: grid; grid-template-columns: auto 1fr; gap: .4rem .7rem; align-items: baseline; border-top: 1px solid var(--hairline-strong); padding-top: .85rem; font-size: .8rem; color: var(--ink-2); }
 .ladder dd { margin: 0; font: .78rem/1.5 var(--mono); color: var(--brand); }
 
-/* The terminal frame retains the program's own colours. Every cell must use
-   the same subset font (scripts/build_term_font.py) or the columns drift. */
-@font-face { font-family: "Writfold Term"; src: url("/assets/term-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
-@font-face { font-family: "Writfold Term"; src: url("/assets/term-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
-.term-frame { margin: .8rem 0 0; padding: .9rem 1rem; overflow: auto; container-type: inline-size; background: #191918; color: #ececea; }
-.term-frame code { display: block; width: max-content; font: .6rem/1.2 "Writfold Term", "DejaVu Sans Mono", Menlo, Consolas, monospace; white-space: pre; overflow-wrap: normal; font-variant-ligatures: none; font-synthesis: none; font-kerning: none; text-rendering: geometricPrecision; }
-/* Fit --cols cells (.602em each) to the panel, then scroll at the lower bound. */
-@supports (width: 1cqw) {
-  .term-frame code { font-size: clamp(.58rem, calc(100cqw / var(--cols, 160) / .6025), .78rem); }
-}
-
 @media (max-width: 62em) {
+  #execution > .copy-line { grid-column: 1; }
   .site-header nav { order: 1; width: 100%; justify-content: space-between; gap: .25rem .6rem; }
   .site-header { padding-block: 1rem .75rem; gap: .55rem; }
   .hero:not(.overview), .section { grid-template-columns: minmax(0, 1fr); }
@@ -205,16 +184,16 @@ code { font-family: var(--mono); font-size: .9em; }
   .wordmark { font-size: 1.3rem; }
   .section, .lede { font-size: 1rem; }
   .actions { gap: .5rem 1rem; }
-  .copy-line, .code-panel { padding: .85rem; }
-  .code-panel code, .copy-line code { font-size: .82rem; }
+  .copy-line { padding: .75rem; gap: .5rem; }
+  .copy { padding: .4rem .55rem; }
+  .copy-line:has(.copy:not([hidden])) code { flex: 1; }
+  .copy-line code { font-size: .82rem; }
   .journey { justify-content: flex-start; gap: .4rem .8rem; }
   .journey a { gap: .8rem; }
-  .term-frame { padding: .6rem; }
 }
 @media print {
   :root, :root[data-theme] { color-scheme: light; background: white; }
   .site-header nav, .skip-link, .theme-control, .copy, .folio { display: none; }
   .hero, .section { display: block; padding-block: 1.5rem; }
   .wrap { width: 100%; }
-  .code-panel code { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
