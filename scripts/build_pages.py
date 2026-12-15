@@ -6,8 +6,8 @@ from pathlib import Path
 import re
 
 SITE = Path(__file__).resolve().parent.parent
-VERSION = "v0.6.0-dev.76"
-RELEASED = "14 December 2026"
+VERSION = "v0.6.0-dev.78"
+RELEASED = "15 December 2026"
 RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
 ALT = ("Writfold’s folded paper W on forest green. Keep agent work moving across sessions. "
