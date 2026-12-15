@@ -96,7 +96,7 @@ Then:
 
 ## Social card
 
-`scripts/mark.py` defines the pleated W with a copper corner. The home page and both header icons use the same folds. `python3 scripts/brand.py` (authoring only, Pillow 13 and DejaVu fonts) renders the SVGs, the 1200×630 social card and [`writfold-avatar.png`](writfold-avatar.png), a 1024px square for the GitHub organization. The avatar stays out of the site package. When changing the headline, update `ALT` in `scripts/build_pages.py`; run that script and repackage. The product's `scripts/release` independently checks the two-digit version stamp before replacing it.
+`scripts/mark.py` defines the pleated W with a copper corner. The home page and both header icons use the same folds. `python3 scripts/brand.py` (authoring only, Pillow 13 and DejaVu fonts) renders the SVGs, the 1200×630 social card and [`writfold-avatar.png`](writfold-avatar.png), a 1024px square for the GitHub organization. The avatar stays out of the site package. When changing the headline, update `ALT` in `scripts/build_pages.py`; run that script and repackage. The product's `scripts/release` independently checks the full dev suffix (including any patch number) before replacing it.
 
 `scripts/diagrams.py` draws the Harbor ontology sequence on Concepts. Small inline illustrations share the site palette; the ordered list and its selectable labels reflow without scaling text.
 

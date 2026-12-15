@@ -40,10 +40,11 @@ def card(version):
     draw.text((394, 204), 'Keep agent work', fill=FOREST, font=serif)
     draw.text((394, 282), 'moving across sessions.', fill='#9A4A1E', font=serif)
     draw.line((399, 401, 1126, 401), fill='#C8CEC4', width=2)
-    # Keep the release script's independent two-digit stamp check at x=602.5.
-    prefix = 'BUILD  ' + version[:-2]
+    # Keep the full dev suffix at x=602.5 for the independent release check.
+    base, marker, suffix = version.partition('-dev.')
+    prefix = 'BUILD  ' + base + marker
     draw.text((602.5 - mono.getlength(prefix), 440), prefix, fill=FOREST, font=mono)
-    draw.text((602.5, 440), version[-2:], fill=FOREST, font=mono)
+    draw.text((602.5, 440), suffix, fill=FOREST, font=mono)
     draw.text((1126, 440), 'writfold.dev', anchor='ra', fill=FOREST, font=mono)
     return image
 
