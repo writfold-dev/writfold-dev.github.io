@@ -41,7 +41,7 @@
           >Loops
         </button>
       </div>
-      <span class="label">Interactive mockup</span>
+      <span class="label">Design preview</span>
     </div>
     <div class="window">
       <div class="bar">
@@ -58,7 +58,7 @@
           <p class="prompt">Fix the resolver bug and have two agents review the changes.</p>
           <details class="tool">
             <summary>
-              <b>Read</b>(crates/resolver/src/graph.rs)<span class="result">Read 184 lines</span>
+              <b>Read</b>(crates/resolver/src/graph.rs)<span class="result">Lines 92–95 of 184</span>
             </summary>
             <pre>
  92  fn visit(&amp;mut self, node: NodeId) {
@@ -71,7 +71,7 @@
             <summary>
               <b>Edit</b>(crates/resolver/src/graph.rs)<span class="result"
                 ><span class="green">+4</span> <span class="red">−1</span>
-                <span class="aside">· ctrl+o to toggle</span></span
+                <span class="aside">· private patch · ctrl+o to toggle</span></span
               >
             </summary>
             <pre><span class="green">+    if self.visited.contains(&amp;node) {
@@ -87,7 +87,7 @@
         <div class="scene" data-scene="messages" hidden>
           <p class="prompt">Ask the test agent in my other session about cycle coverage.</p>
           <p class="mail">
-            <b>scout</b> → tester@fixtures <small>same host · included</small
+            <b>scout</b> → tester@fixtures <small>paired locally · included</small
             ><span class="result">Does the suite cover a dependency pointing to itself?</span>
           </p>
           <p class="mail">
@@ -139,7 +139,7 @@ runs = pl.scan_parquet(<span class="green">"runs/*.parquet"</span>)
 top = (runs.filter(~pl.col(<span class="green">"passed"</span>)).group_by(<span class="green">"test"</span>)
        .len().top_k(5, by=<span class="green">"len"</span>).collect())
 <span class="blue">await</span> send(handles.reviewer, top.to_dicts())</pre>
-          <p class="result">1,204,185 rows scanned · 5 results sent</p>
+          <p class="result">5 failures · queued for reviewer</p>
         </div>
         <div class="scene" data-scene="tree" hidden>
           <p class="prompt">/tree</p>
@@ -194,7 +194,7 @@ top = (runs.filter(~pl.col(<span class="green">"passed"</span>)).group_by(<span 
       </div>
     </div>
     <p class="caption" aria-live="polite">
-      Design preview. Open Read or Edit to inspect a sample tool result.
+      Design preview. Open Read or Edit to inspect a sample result.
     </p>
     <details class="customize">
       <summary>Customize the status line</summary>

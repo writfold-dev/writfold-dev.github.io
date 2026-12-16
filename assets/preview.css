@@ -96,7 +96,7 @@ dialog::backdrop { background: #0f201cc7; }
 dialog .window { font-size: clamp(.95rem,1.2vw,1.1rem); }
 html:has(dialog[open]) { overflow: hidden; }
 
-/* Available CLI */
+/* Agent tour and available CLI */
 .chapter { border-top: 1px solid var(--hairline-strong); padding-block: clamp(38px,5vw,72px); color: var(--ink-2); }
 .chapter h2 { font-size: clamp(2rem,3.6vw,3.2rem); margin-bottom: 18px; }
 .chapter h3 { font-size: 1.48rem; letter-spacing: -.035em; margin: 12px 0; }
@@ -107,7 +107,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .layers a { margin-top: auto; text-decoration: none; font-size: .94rem; font-weight: 600; }
 .layers a:hover { text-decoration: underline; }
 .install, .handover { display: grid; align-items: center; grid-template-columns: 39fr 55fr; gap: 6%; }
-.install { border-left: 3px solid var(--accent); padding: 22px 28px; background: var(--brand-soft); border-radius: 0 8px 8px 0; }
+.install { margin-top: 2rem; border-left: 3px solid var(--accent); padding: 22px 28px; background: var(--brand-soft); border-radius: 0 8px 8px 0; }
 .install h3 { margin: 0 0 6px; }
 .install .copy-line + p { margin-top: .6rem; }
 .release { font-size: .88rem; color: var(--ink-2); margin-bottom: 2rem; }

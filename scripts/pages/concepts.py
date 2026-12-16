@@ -1,42 +1,89 @@
-"""Concepts: the model in five anchors, in the journey's order. Built by scripts/build_pages.py, which imports this module."""
-from build_pages import DOCS, ISSUES, copy_line, guide, more, page
-import diagrams
-
-# One model in five parts, in the order of the quickstart's journey. Each part is one
-# short paragraph and links to the guides that hold the detail.
-def part(sid, eyebrow, title, body, figure, links):
-    return f'''
-    <section id="{sid}" class="section" aria-labelledby="{sid}-title">
-      <div class="section-heading"><p class="eyebrow">{eyebrow}</p><h2 id="{sid}-title">{title}</h2></div>
-{body}
-      {figure}
-      {more(*links, lead="The guides")}
-    </section>
-'''
+"""The resolver incident from the terminal, from first read to a clean clone."""
+from build_pages import ISSUES, chapter, copy_line, guide, page
+from diagrams import route
 
 concepts = f'''  <main id="main" class="wrap" tabindex="-1">
     <section class="hero" aria-labelledby="concepts-title">
-      <p class="eyebrow">Concepts</p>
-      <h1 id="concepts-title">Knowledge, a plan,<br><span>and evidence that holds.</span></h1>
-      <p class="lede">Writfold keeps what a project knows, what an agent is doing and what has been checked as plain files in Git. Every answer it gives is computed from those files, the same on every machine. This page is the model behind the <a href="/quickstart.html">quickstart</a>, in five parts.</p>
+      <p class="eyebrow">Agent tour · Design preview</p>
+      <h1 id="concepts-title">One bug.<br><span>Two ways out.</span></h1>
+      <p class="lede">A package depends on itself. Your build hangs. Follow the bug from the <a href="/#terminal">interactive preview</a> as you compare two fixes, ask for a review and pick up the work the next day.</p>
     </section>
-{part("knowledge", "1 / Knowledge", "Your project&rsquo;s words, in four rungs", """      <p>Records (decisions, tickets, assets and the links between them) are plain files; a local index derived from them can always be rebuilt, and every answer names the file and line it came from. You can declare your own vocabulary in four rungs: a <strong>taxonomy</strong> of kinds, an <strong>ontology</strong> of relations and lifecycles, the <strong>knowledge base</strong> of records, and <strong>guardrails</strong> that hold them. A record that does not fit is flagged; a write that would not fit is refused.</p>""",
-     f'<figure class="diagram-figure">{diagrams.ladder()}<figcaption><span class="chip chip-parts">Harbor example</span> Kinds and relations live in <code>.writfold/vocabulary/</code>, gates in <code>.writfold/gates/</code>. The inventory holds the records. <a href="{DOCS}/ontology-journey.md">Follow the example →</a></figcaption></figure>',
-     [guide("ontology-ladder", "the ontology ladder"), guide("vocabulary", "vocabulary"), guide("kb-layout", "the knowledge base layout")])}
-{part("execution", "2 / Execution", "Track each step and its checks", """      <p>A <strong>run</strong> tracks one task. Its <strong>plan</strong> lists steps and the checks each step needs. Your <strong>policy</strong> defines which results count. The same evidence and rules give the same verdict, not the same model output. Watch the run in a read-only terminal view:</p>""",
-     copy_line("writfold watch", "Watch the run"),
-     [guide("run-graph", "plans"), guide("gates", "gates"), guide("policy", "policy"), guide("skills", "skills"), guide("hooks", "guard rules"), guide("delivery-modes", "delivery modes"), guide("watch", "watch")])}
-{part("evidence", "3 / Evidence", "Receipts tied to bytes", """      <p>A gate&rsquo;s <strong>receipt</strong> is tied to the exact bytes it checked; edit them and it is <code>stale</code>. A statement shows as attested and a waiver as waived, never as passed, and a check that could not run is <code>unknown</code>. A <strong>citation</strong> pins a source to a commit and a digest of its lines, and <code>kb stale</code> says whether it is fresh, moved, changed or gone.</p>""",
-     "",
-     [guide("gates", "gates"), guide("validation", "validation"), guide("assets", "what a citation points at")])}
-{part("continuity", "4 / Continuity", "Runs that survive the session", """      <p>Each agent session works in its own run. A <strong>checkpoint</strong> is a note for whoever picks the run up; push the run&rsquo;s files with the code and a fresh clone resumes it with <code>kb resume</code>. Evidence not worth curating can live in an <strong>attached store</strong>, cited at the commit it names.</p>""",
-     "",
-     [guide("hooks", "sessions and hooks"), guide("stores", "attached stores"), guide("feeding-back", "writing records")])}
-{part("improvement", "5 / Improvement", "Reflection a person reviews", f"""      <p>A run can end with a <strong>reflection</strong> and up to three <strong>proposals</strong>, records not yet written that wait for you to accept or drop them. The gate shows a reflection was written, not that it is good. Nothing is learned on its own; using past lessons in later runs is <a href="{ISSUES}108">planned</a>.</p>""",
-     "",
-     [guide("feeding-back", "writing records and reflection"), guide("skills", "the writfold:evaluate skill")])}
+    {route(('knowledge', 'Read', 'read'), ('execution', 'Edit', 'edit'), ('branches', 'Branch', 'branch'), ('evidence', 'Run', 'run'), ('continuity', 'Resume', 'resume'))}
+{chapter('knowledge', '01 / Read', 'Why does it hang?', '''<p>Choose the project and confirm the run, the record of this fix. Writfold brings back yesterday’s note: the build only hangs when a dependency leads back to a package you’ve already visited.</p>
+        <details class="sample" open>
+          <summary>❯ Find the cycle in the resolver.</summary>
+          <pre>graph.rs · lines 92–95 of 184
+
+fn visit(&amp;mut self, node: NodeId) {
+    self.visit_deps(node);
+    <b>self.visited.insert(node);</b>
+}</pre>
+          <p>The node gets marked on the way out. A package that points back to itself never gets that far.</p>
+        </details>
+        <p>Start with <code>read</code>. Search for callers, open a few lines or look up an earlier decision without giving the agent a shell. If a result gets cut short, see where it stopped and ask for the next page.</p>
+        <p>Every session uses Writfold Core. That’s where the agent finds the project’s knowledge base, skills and last checkpoint. Core also applies your project’s rules and tracks the checks each step needs.</p>''')}
+{chapter('execution', '02 / Edit', 'Mark it on the way in.', '''<p>Ask the agent to skip nodes it’s already seen. The <code>edit</code> tool replaces only text the agent read, and only if it matches once in the file. If a change needs your approval, review the exact diff first.</p>
+        <details class="sample" open>
+          <summary>edit · graph.rs · patch A</summary>
+          <pre><ins>+ if self.visited.contains(&amp;node) {
++     return;
++ }
++ self.visited.insert(node);</ins>
+  self.visit_deps(node);
+<del>− self.visited.insert(node);</del></pre>
+          <p>Try the change in a private copy. Your checkout stays untouched. Export the patch for review when you’re ready.</p>
+        </details>
+        <details class="sample">
+          <summary>What if you save the file while reviewing?</summary>
+          <p>Even a change above the highlighted lines invalidates the old approval. Writfold asks for a fresh read so you can compare against the new version.</p>
+        </details>''')}
+{chapter('branches', '03 / Branch &amp; review', 'Keep both ideas open.', '''<p>What happens with a chain ten thousand packages deep? Leave the small fix with a reviewer. Open <code>/tree</code>, preview the failing case and submit a new prompt there to try a walk without recursion.</p>
+        <details class="sample" open>
+          <summary>A · Keep the recursive walk</summary>
+          <pre><b>scout → tester@fixtures</b>
+Does the suite cover a package pointing to itself?
+
+<b>tester@fixtures → scout</b>
+Only two-node cycles. I’ll add a self-loop fixture.</pre>
+          <p>Pair two sessions on your machine to ask the test agent directly. A queued question is still waiting in the inbox. You can watch the reviewer work without redirecting the answer.</p>
+        </details>
+        <details class="sample">
+          <summary>B · Try an explicit stack</summary>
+          <pre><b>❯ Try an iterative walk. Keep dependency order.</b></pre>
+          <p>Start from the earlier files in a separate workspace. Choose what the new branch can do and how much of the remaining budget it can spend. The reviewer and its messages stay on A.</p>
+        </details>
+        <p>Keep typing while the agents work. Collapse routine reads, expand a diff and choose which rows and meters to keep below the prompt. Failures, questions and approval requests stay visible.</p>''')}
+{chapter('evidence', '04 / Run', 'Give it five tries.', '''<p>Try the smaller patch first. Use <code>run</code> to test it in isolation. Want the agent to keep working until the test passes? Set a limit and review the command and permissions before it starts.</p>
+        <details class="sample" open>
+          <summary>/loop 5 --until 'cargo test -p resolver'</summary>
+          <pre>1   Reproduce the cycle       2 failed
+2   Track visited packages    1 failed
+3   Check the root first      exit 0
+
+<b>Stopped · 2 attempts unused</b></pre>
+          <p>If the same test fails and the agent has no new idea, it pauses early. Running out of tries leaves the work incomplete.</p>
+        </details>
+        <details class="sample">
+          <summary>Optional code mode · sort a test archive</summary>
+          <p>Ask the agent to count failures in Python and send the top five to the reviewer. The script runs in isolation with the same limits on what it can read and send. If part of the archive is missing, the reviewer sees that too.</p>
+        </details>
+        <p>The test passed. Your project also requires a check called <strong>unit</strong>. Run that check on the patch so Core can record exactly what passed. If you edit a file it covered, the old result no longer counts. <a href="/assurance.html">See what counts →</a></p>''')}
+{chapter('continuity', '05 / Resume', 'Close the laptop.', '''<p>Tomorrow, type <code>/resume</code> and search your saved sessions for “resolver”. Writfold compares the files with the versions you left behind. If you quit mid-test, it looks for that result. If it can’t tell what happened, it stops for you to investigate.</p>
+        <details class="sample" open>
+          <summary>Checkpoint draft · resolver fix</summary>
+          <pre><b>Keep</b>     Mark each node before following its dependencies.
+<b>Why</b>      Break the cycle with the smaller patch.
+<b>Open</b>     Review the new self-loop test.
+<b>Next</b>     Run unit again after applying the patch.</pre>
+          <p>Share the note with the patch. Your conversation and approvals stay local.</p>
+        </details>
+        <p>When a conversation gets too long, Writfold reloads the checkpoint, plan and unfinished checks from Core. If a required piece won’t fit, the agent pauses. Switching machines? Commit and push the parts you want to take with you.</p>''')}
+{chapter('improvement', 'Available now / Core CLI', 'Leave a test for next time.', f'''<p>You can use Core on its own today. Follow a shared run in the read-only {guide('watch', 'watch view')}, without running an agent.</p>
+        {copy_line('writfold watch', 'Watch recorded work')}
+        <p>Propose a ticket for the deep dependency test. You decide whether to keep it. See {guide('feeding-back', 'proposals')}, {guide('skills', 'skills')} and {guide('ontology-ladder', 'project vocabulary')} in the guides.</p>
+        <p><a href="/quickstart.html">Try a real handover with Core →</a> · <a href="{ISSUES}450">Agent roadmap</a></p>''')}
   </main>
 '''
-page("concepts.html", "Concepts — Writfold",
-     "The model behind Writfold in five parts: knowledge in your own words, a plan of steps that owe gates, evidence tied to bytes, runs that survive the session, and reflection a person reviews.",
-     "/concepts.html", concepts)
+page('concepts.html', 'Agent tour — Writfold',
+     'Design preview: trace a resolver bug, branch a session, ask another agent for review and check the patch. Core carries the run into the next session.',
+     '/concepts.html', concepts)

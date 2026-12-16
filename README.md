@@ -6,16 +6,16 @@ The pre-release introduction to Writfold at **writfold.dev**. Static HTML, CSS a
 
 Four pages, and the detail on GitHub. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them rather than restate them.
 
-- `index.html`: the planned coding agent, six interactive design scenes and the current Writfold Core CLI. The installer is for the existing CLI, not the mockup. The terminal is scripted; it runs no commands, calls no provider and shows no real execution records.
-- `quickstart.html`: one demo repository, `harbor`, and one run, "Batch ledger writes", in five beats (install and start, recover knowledge, plan and check, hand over, reflect). The command boxes link out to the complete story and transcripts.
-- `concepts.html`: the model in five anchors (`#knowledge`, `#execution`, `#evidence`, `#continuity`, `#improvement`), each one short paragraph and links to its guides; the ladder drawing and a `writfold watch` command.
-- `assurance.html`: what is proved, model-checked, tested and only trusted, partial and unknown answers, what a guard can hold, results a reader can rerun, and the release status (`#preview`). Every claim links to the law, guide section or recorded result behind it.
+- `index.html`: six scripted terminal scenes and a read/edit/run tour of the planned coding agent. The installer is for the standalone Core CLI. The preview runs no commands, calls no provider and shows no real execution records.
+- `concepts.html` (Agent tour): follow the resolver bug from the terminal through a private patch, a second branch, review, checks and handover. Keep the existing `#knowledge`, `#execution`, `#evidence`, `#continuity` and `#improvement` links. The closing section switches to what Core can do today.
+- `assurance.html`: distinguish the proposed native checks from Core’s two-clone replay, receiver controls, proof and test boundaries. `#preview` identifies the Core release.
+- `quickstart.html` (Core CLI): install the standalone CLI, optionally use Claude Code (`#claude`), then follow a real change to Harbor across two clones. The command boxes are highlights, not a script for an empty repository.
 - `install.sh`: the installer, served as `https://writfold.dev/install.sh` (see "Releasing the installer").
 - `404.html`: the missing-page response.
 
 Old addresses (`how.html`, `how/*.html`, `status.html` and earlier stubs) were deleted on 3 December 2026 by the owner's decision, not redirected. The release log, roadmap, what runs today and the FAQ are not on the site: release notes are `docs/guide/changes.md`, what is built is the status column of `docs/guide/README.md`, and what is planned is the GitHub milestones.
 
-Describe only exercised capabilities as running. Keep the [terminal preview](https://github.com/writfold-dev/writfold/issues/449) visibly distinct from the released CLI and link to the milestone tracker.
+Describe only exercised capabilities as running. The [agent design](https://github.com/writfold-dev/writfold/issues/450) uses Core in every native session. Keep the [site preview](https://github.com/writfold-dev/writfold/issues/449) visibly distinct from the available CLI and link to the milestone tracker.
 
 ## Writing pages
 
@@ -99,7 +99,7 @@ Then:
 
 `scripts/mark.py` defines the pleated W with a copper corner. The home page and both header icons use the same folds. `python3 scripts/brand.py` (authoring only, Pillow 13 and DejaVu fonts) renders the SVGs, the 1200×630 social card and [`writfold-avatar.png`](writfold-avatar.png), a 1024px square for the GitHub organization. The avatar stays out of the site package. When changing the headline, update `ALT` in `scripts/build_pages.py`; run that script and repackage. The product's `scripts/release` independently checks the full dev suffix (including any patch number) before replacing it.
 
-`scripts/diagrams.py` draws the Harbor ontology sequence on Concepts. Small inline illustrations share the site palette; the ordered list and its selectable labels reflow without scaling text.
+`scripts/diagrams.py` draws the linked chapter markers on the three supporting pages. The SVG is decorative; the text links and fold-out examples work without scripts. Test the markers and the open and closed examples on narrow screens too.
 
 ## Publish with GitHub Pages
 

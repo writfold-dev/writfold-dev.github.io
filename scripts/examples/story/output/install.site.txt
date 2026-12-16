@@ -2,16 +2,16 @@ $ sh install.sh --dry-run
 Writfold installer
 
 Plan
-  version    0.6.0-dev.62 (the default pinned in this installer)
+  version    0.6.0-dev.80 (the default pinned in this installer)
   platform   Linux x86_64 (WSL)
-  download   https://github.com/writfold-dev/writfold/releases/download/v0.6.0-dev.62/writfold-x86_64-linux-musl
-             https://github.com/writfold-dev/writfold/releases/download/v0.6.0-dev.62/writfold-x86_64-linux-musl.sha256
+  download   https://github.com/writfold-dev/writfold/releases/download/v0.6.0-dev.80/writfold-x86_64-linux-musl
+             https://github.com/writfold-dev/writfold/releases/download/v0.6.0-dev.80/writfold-x86_64-linux-musl.sha256
              with curl, into a fresh temporary directory under /tmp
              (removed when the installer exits)
              GitHub redirects these to its release-asset host; HTTPS only
   verify     SHA-256 of the binary against the release's .sha256 file (sha256sum)
              and against the checksum pinned in this installer:
-             b2180158236459d8cee3348e87d323f44a764aa488252d6871958bc529ade512
+             e94fafa9a93b608d42e905b93f1275b7c9d0942210f33d77f42e8c52033a4450
              nothing is installed unless it matches
   install    ~/.local/bin/writfold (mode 755)
              new file; nothing is there now

@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Quickstart — Writfold</title>
-  <meta name="description" content="Follow a change through Harbor: find a decision, track a plan, check the work and hand it over.">
+  <title>Writfold Core CLI — Install and quickstart</title>
+  <meta name="description" content="Install the standalone Core CLI and optional Claude Code hooks. Follow a recorded Rust change from project decision to unit test to a second clone.">
   <link rel="canonical" href="https://writfold.dev/quickstart.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Writfold">
-  <meta property="og:title" content="Quickstart — Writfold">
-  <meta property="og:description" content="Follow a change through Harbor: find a decision, track a plan, check the work and hand it over.">
+  <meta property="og:title" content="Writfold Core CLI — Install and quickstart">
+  <meta property="og:description" content="Install the standalone Core CLI and optional Claude Code hooks. Follow a recorded Rust change from project decision to unit test to a second clone.">
   <meta property="og:url" content="https://writfold.dev/quickstart.html">
   <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Writfold’s folded paper W on forest green. Keep agent work moving across sessions. Preview v0.6.0-dev.80.">
+  <meta property="og:image:alt" content="Writfold’s folded W. Pick up where you left off. Coding agent design preview. Core v0.6.0-dev.80.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#16221E" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
@@ -29,90 +29,106 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header wrap">
     <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>Writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/quickstart.html" aria-current="page">Quickstart</a><a href="/concepts.html">Concepts</a><a href="/assurance.html">Assurance</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Docs <span aria-hidden="true">↗</span></a><a href="https://github.com/writfold-dev/writfold">GitHub <span aria-hidden="true">↗</span></a></nav>
+    <nav aria-label="Main navigation"><a href="/concepts.html">Agent tour</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html" aria-current="page">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Docs <span aria-hidden="true">↗</span></a><a href="https://github.com/writfold-dev/writfold">GitHub <span aria-hidden="true">↗</span></a></nav>
     <label class="theme-control" hidden><span class="visually-hidden">Theme</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 13.3a9 9 0 0 1-10.1-10A9 9 0 1 0 20.8 13.3Z"/></svg><select title="Theme" id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
   </header>
   <main id="main" class="wrap" tabindex="-1">
     <section class="hero" aria-labelledby="qs-title">
-      <p class="eyebrow">Quickstart</p>
-      <h1 id="qs-title">One repository.<br><span>One run, five steps.</span></h1>
-      <p class="lede">Follow a change to Harbor, a small Rust service. The <a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story-demo.sh">demo script</a> sets up the example files and runs the full story. These are the key commands.</p>
+      <p class="eyebrow">Core CLI · Quickstart · <a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.80">v0.6.0-dev.80</a></p>
+      <h1 id="qs-title">Two machines.<br><span>One run.</span></h1>
+      <p class="lede">Start a fix, run the tests and pick it up in another clone with Core and Git. You can use Core today, on its own or with Claude Code. The <a href="/concepts.html">planned coding agent</a> uses that same Core in every session.</p>
     </section>
+    <nav class="route" aria-label="On this page"><a href="#install"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M12 36l10-13h48l10 13v21H12z"/><path class="sheet" d="M12 36h22l4 8h16l4-8h22v21H12z"/><path class="spot" d="M42 6h8v17h8L46 36 34 23h8z"/></svg>Install</a><a href="#recover"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M16 10h38l10 10v38H16z"/><path d="M54 10v10h10M25 23h17m-17 9h12m-12 9h9"/><circle class="sheet" cx="56" cy="39" r="14"/><path d="M66 49l12 12M50 39h12"/><circle class="spot" cx="56" cy="39" r="3"/></svg>Find</a><a href="#plan"><svg viewBox="0 0 92 70" aria-hidden="true"><rect class="wash" x="11" y="10" width="62" height="46" rx="5"/><path d="M12 21h60M18 16h2m5 0h2m-6 13 9 7-9 7m15 0h8"/><circle class="sheet" cx="66" cy="47" r="15"/><path class="tick" d="M59 47l5 5 10-11"/></svg>Check</a><a href="#handover"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M9 12h43v33H9z"/><path class="sheet" d="M41 25h42v33H41z"/><path d="M9 20h43m-11 13h42"/><path class="tick" d="M22 32v17h11m-5-5 5 5-5 5M68 45H54m5-5-5 5 5 5"/></svg>Share</a><a href="#reflect"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M18 19 61 7l14 43-43 13z"/><path class="sheet" d="M32 11h31l12 12v39H32z"/><path class="spot" d="M63 11v12h12z"/><path d="M41 31h23M41 40h23M41 49h14"/></svg>Reflect</a></nav>
 
-    <section id="install" class="section beat" aria-labelledby="install-title">
-      <div class="section-heading"><p class="eyebrow">1 of 5</p><h2 id="install-title">Install and start</h2></div>
+    <section id="install" class="section" aria-labelledby="install-title">
+      <div class="section-heading"><p class="eyebrow">01 / Install</p><h2 id="install-title">Get Writfold Core.</h2></div>
       <div>
-      <p>Install the Linux x86_64 binary on Linux or WSL2. The installer checks the download and asks before adding the Claude Code plugin.</p>
-      <div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" aria-description="Install command" aria-live="polite" hidden>Copy</button></div>
-      <details class="manual"><summary>Preview the install</summary>
-        <div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run" aria-description="Preview installation" aria-live="polite" hidden>Copy</button></div>
-        <p>See the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/install.md">install guide</a> for manual setup and options.</p>
-      </details>
-      <p>In your Git repository, create a knowledge base. This commits nothing.</p>
-      <div class="copy-line"><code>writfold kb init</code><button type="button" class="copy" data-copy="writfold kb init" aria-description="writfold kb init" aria-live="polite" hidden>Copy</button></div>
+        <p>Linux x86_64 or WSL2. The <a href="/install.sh">installer</a> verifies the download and puts <code>writfold</code> in <code>~/.local/bin</code>. No agent, model or server required.</p>
+        <div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" aria-description="Install Writfold Core" aria-live="polite" hidden>Copy</button></div>
+        <details class="manual"><summary>Preview the install first</summary>
+          <div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run" aria-description="Preview installation" aria-live="polite" hidden>Copy</button></div>
+          <p>Nothing is installed. See the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/install.md">install guide</a> for manual setup and options.</p>
+        </details>
+        <p>In your own Git repository, initialize the project knowledge base. This commits nothing.</p>
+        <div class="copy-line"><code>writfold kb init</code><button type="button" class="copy" data-copy="writfold kb init" aria-description="writfold kb init" aria-live="polite" hidden>Copy</button></div>
+        <details id="claude" class="sample" open>
+          <summary>Using Claude Code?</summary>
+          <p>The installer asks before adding the optional plugin. Its <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/hooks.md">hooks</a> bring the project brief, last checkpoint and unfinished checks into Claude Code when you start a session. When Claude shortens a long conversation, they restore your place in the plan. The hooks never call a model.</p>
+          <p>Open a second terminal in the repository for a read-only view of recorded work. Check which run is selected in <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/watch.md">watch</a>.</p>
+          <div class="copy-line"><code>writfold watch</code><button type="button" class="copy" data-copy="writfold watch" aria-description="writfold watch" aria-live="polite" hidden>Copy</button></div>
+        </details>
       </div>
     </section>
 
-
-    <section id="recover" class="section beat" aria-labelledby="recover-title">
-      <div class="section-heading"><p class="eyebrow">2 of 5</p><h2 id="recover-title">Find the reason</h2></div>
+    <section id="recover" class="section" aria-labelledby="recover-title">
+      <div class="section-heading"><p class="eyebrow">02 / Find</p><h2 id="recover-title">Why 500 rows?</h2></div>
       <div>
-      <p>Why does Harbor batch ledger writes? Check whether the sources have moved, then read the decision.</p>
-      <div class="copy-line"><code>writfold kb stale</code><button type="button" class="copy" data-copy="writfold kb stale" aria-description="writfold kb stale" aria-live="polite" hidden>Copy</button></div>
-      <div class="copy-line"><code>writfold kb why &quot;batch writes&quot;</code><button type="button" class="copy" data-copy="writfold kb why &quot;batch writes&quot;" aria-description="writfold kb why &quot;batch writes&quot;" aria-live="polite" hidden>Copy</button></div>
+        <p>From here we’re in <strong>Harbor</strong>, a small Rust service. These commands are highlights from a <a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story-demo.sh">runnable demo</a>, not a sequence for an empty repository. The script creates both clones and their history using Core, Git, Python 3 and Cargo.</p>
+        <p>A reviewer wants to batch ledger writes. Find the decision and check its sources.</p>
+        <div class="copy-line"><code>writfold kb stale</code><button type="button" class="copy" data-copy="writfold kb stale" aria-description="writfold kb stale" aria-live="polite" hidden>Copy</button></div>
+        <div class="copy-line"><code>writfold kb why &quot;batch writes&quot;</code><button type="button" class="copy" data-copy="writfold kb why &quot;batch writes&quot;" aria-description="writfold kb why &quot;batch writes&quot;" aria-live="polite" hidden>Copy</button></div>
+        <p>The decision sets a goal: replay in under a minute. The <a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story/output/recover.site.txt">citation moved</a> when someone added a comment. The same lines now sit at 5–6 instead of 3–4.</p>
       </div>
     </section>
 
-
-    <section id="plan" class="section beat" aria-labelledby="plan-title">
-      <div class="section-heading"><p class="eyebrow">3 of 5</p><h2 id="plan-title">Track the work</h2></div>
+    <section id="plan" class="section" aria-labelledby="plan-title">
+      <div class="section-heading"><p class="eyebrow">03 / Check</p><h2 id="plan-title">Change one line.</h2></div>
       <div>
-      <p>Start a run and attach Harbor&rsquo;s <a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story/harbor/.writfold/plans/change.toml">change plan</a>.</p>
-      <div class="copy-line"><code>writfold kb checkpoint --new-run --project harbor --task &quot;Batch ledger writes&quot; --note &quot;Use batches of 500.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --new-run --project harbor --task &quot;Batch ledger writes&quot; --note &quot;Use batches of 500.&quot;" aria-description="writfold kb checkpoint --new-run --project harbor --task &quot;Batch ledger writes&quot; --note &quot;Use batches of 500.&quot;" aria-live="polite" hidden>Copy</button></div>
-      <div class="copy-line"><code>writfold kb plan set change</code><button type="button" class="copy" data-copy="writfold kb plan set change" aria-description="writfold kb plan set change" aria-live="polite" hidden>Copy</button></div>
-      <p>After editing the code, run the unit tests. The step advances only when its required checks pass.</p>
-      <div class="copy-line"><code>writfold kb gate run unit</code><button type="button" class="copy" data-copy="writfold kb gate run unit" aria-description="writfold kb gate run unit" aria-live="polite" hidden>Copy</button></div>
-      <div class="copy-line"><code>writfold kb plan advance</code><button type="button" class="copy" data-copy="writfold kb plan advance" aria-description="writfold kb plan advance" aria-live="polite" hidden>Copy</button></div>
+        <p>Start a run to track this fix. Give it Harbor’s <a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story/harbor/.writfold/plans/change.toml">change plan</a>. Its first step requires a check named <code>unit</code>.</p>
+        <div class="copy-line"><code>writfold kb checkpoint --new-run --project harbor --task &quot;Batch ledger writes&quot; --note &quot;harbor-api writes the ledger itself, 500 rows a transaction.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --new-run --project harbor --task &quot;Batch ledger writes&quot; --note &quot;harbor-api writes the ledger itself, 500 rows a transaction.&quot;" aria-description="writfold kb checkpoint --new-run --project harbor --task &quot;Batch ledger writes&quot; --note &quot;harbor-api writes the ledger itself, 500 rows a transaction.&quot;" aria-live="polite" hidden>Copy</button></div>
+        <div class="copy-line"><code>writfold kb plan set change</code><button type="button" class="copy" data-copy="writfold kb plan set change" aria-description="writfold kb plan set change" aria-live="polite" hidden>Copy</button></div>
+        <p>In <code>src/ledger.rs</code>, change <code>BATCH</code> from 1 to 500. Run the project’s <a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story/harbor/.writfold/gates/unit.toml">unit gate</a>, then advance.</p>
+        <div class="copy-line"><code>writfold kb gate run unit</code><button type="button" class="copy" data-copy="writfold kb gate run unit" aria-description="writfold kb gate run unit" aria-live="polite" hidden>Copy</button></div>
+        <div class="copy-line"><code>writfold kb plan advance</code><button type="button" class="copy" data-copy="writfold kb plan advance" aria-description="writfold kb plan advance" aria-live="polite" hidden>Copy</button></div>
+        <p>Core records a receipt for the covered files. The <a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story/output/plan.site.txt">test passes</a>. But did it measure replay time?</p>
       </div>
     </section>
 
-
-    <section id="handover" class="section beat" aria-labelledby="handover-title">
-      <div class="section-heading"><p class="eyebrow">4 of 5</p><h2 id="handover-title">Hand it over</h2></div>
+    <section id="handover" class="section" aria-labelledby="handover-title">
+      <div class="section-heading"><p class="eyebrow">04 / Share</p><h2 id="handover-title">Switch machines.</h2></div>
       <div>
-      <p>Leave a note. Commit and push the run files with your change.</p>
-      <div class="copy-line"><code>writfold kb checkpoint --note &quot;Batched at 500 and tested. Next: reflect, then close.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --note &quot;Batched at 500 and tested. Next: reflect, then close.&quot;" aria-description="writfold kb checkpoint --note &quot;Batched at 500 and tested. Next: reflect, then close.&quot;" aria-live="polite" hidden>Copy</button></div>
-      <p>In a fresh clone, read the plan, outstanding checks and last note.</p>
-      <div class="copy-line"><code>writfold kb resume</code><button type="button" class="copy" data-copy="writfold kb resume" aria-description="writfold kb resume" aria-live="polite" hidden>Copy</button></div>
-      <p class="fine-print">To continue writing in that run, use <code>writfold kb resume RUN_ID --here</code> with the ID shown.</p>
+        <p>Leave a checkpoint. Commit and push the run files with the code.</p>
+        <div class="copy-line"><code>writfold kb checkpoint --note &quot;Batched at 500 and tested. Next: reflect, then close.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --note &quot;Batched at 500 and tested. Next: reflect, then close.&quot;" aria-description="writfold kb checkpoint --note &quot;Batched at 500 and tested. Next: reflect, then close.&quot;" aria-live="polite" hidden>Copy</button></div>
+        <p>In the new clone, find the run by its task.</p>
+        <div class="copy-line"><code>writfold kb runs --open</code><button type="button" class="copy" data-copy="writfold kb runs --open" aria-description="writfold kb runs --open" aria-live="polite" hidden>Copy</button></div>
+        <p>Use its ID in <code>writfold kb resume RUN_ID --here</code> to make that run current. Now you can read it again by default:</p>
+        <div class="copy-line"><code>writfold kb resume</code><button type="button" class="copy" data-copy="writfold kb resume" aria-description="writfold kb resume" aria-live="polite" hidden>Copy</button></div>
+        <details class="sample" open>
+          <summary>Batch ledger writes · second clone</summary>
+          <pre>unit        satisfied
+reflected   <b>open</b></pre>
+          <p>The <a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story/output/handover.site.txt">second clone</a> shows the original test result, the last note and the one check left. You don’t have to rerun the tests to find out what happened.</p>
+        </details>
       </div>
     </section>
 
-
-    <section id="reflect" class="section beat" aria-labelledby="reflect-title">
-      <div class="section-heading"><p class="eyebrow">5 of 5</p><h2 id="reflect-title">Record a lesson</h2></div>
+    <section id="reflect" class="section" aria-labelledby="reflect-title">
+      <div class="section-heading"><p class="eyebrow">05 / Reflect</p><h2 id="reflect-title">Name the missing test.</h2></div>
       <div>
-      <p>Harbor asks for a reflection and either a proposal or a reason to skip one. A person decides which proposals to keep.</p>
-      <div class="copy-line"><code>writfold kb checkpoint --note &quot;reflection: replay timing is not checked.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --note &quot;reflection: replay timing is not checked.&quot;" aria-description="writfold kb checkpoint --note &quot;reflection: replay timing is not checked.&quot;" aria-live="polite" hidden>Copy</button></div>
-      <div class="copy-line"><code>writfold kb propose ticket HBR-131 --title &quot;Check replay time&quot; --summary &quot;Test the one-minute target.&quot;</code><button type="button" class="copy" data-copy="writfold kb propose ticket HBR-131 --title &quot;Check replay time&quot; --summary &quot;Test the one-minute target.&quot;" aria-description="writfold kb propose ticket HBR-131 --title &quot;Check replay time&quot; --summary &quot;Test the one-minute target.&quot;" aria-live="polite" hidden>Copy</button></div>
-      <p>Check that the reflection was recorded, then finish the plan.</p>
-      <div class="copy-line"><code>writfold kb gate run reflected</code><button type="button" class="copy" data-copy="writfold kb gate run reflected" aria-description="writfold kb gate run reflected" aria-live="polite" hidden>Copy</button></div>
-      <div class="copy-line"><code>writfold kb plan advance</code><button type="button" class="copy" data-copy="writfold kb plan advance" aria-description="writfold kb plan advance" aria-live="polite" hidden>Copy</button></div>
+        <p>The unit test checks the number of transactions, not the clock. Propose a timing check for review.</p>
+        <div class="copy-line"><code>writfold kb checkpoint --note &quot;reflection: replay timing is not checked.&quot;</code><button type="button" class="copy" data-copy="writfold kb checkpoint --note &quot;reflection: replay timing is not checked.&quot;" aria-description="writfold kb checkpoint --note &quot;reflection: replay timing is not checked.&quot;" aria-live="polite" hidden>Copy</button></div>
+        <div class="copy-line"><code>writfold kb propose ticket HBR-131 --title &quot;Check replay time in CI&quot; --summary &quot;Batching was chosen to keep replay under a minute; nothing checks that.&quot;</code><button type="button" class="copy" data-copy="writfold kb propose ticket HBR-131 --title &quot;Check replay time in CI&quot; --summary &quot;Batching was chosen to keep replay under a minute; nothing checks that.&quot;" aria-description="writfold kb propose ticket HBR-131 --title &quot;Check replay time in CI&quot; --summary &quot;Batching was chosen to keep replay under a minute; nothing checks that.&quot;" aria-live="polite" hidden>Copy</button></div>
+        <p>Harbor’s last gate checks for a reflection and a proposal or a reason to skip one. The proposal stays local until you accept it.</p>
+        <div class="copy-line"><code>writfold kb gate run reflected</code><button type="button" class="copy" data-copy="writfold kb gate run reflected" aria-description="writfold kb gate run reflected" aria-live="polite" hidden>Copy</button></div>
+        <div class="copy-line"><code>writfold kb plan advance</code><button type="button" class="copy" data-copy="writfold kb plan advance" aria-description="writfold kb plan advance" aria-live="polite" hidden>Copy</button></div>
+        <p><a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story/output/reflect.site.txt">Both steps are complete.</a> The one-minute goal is still untested.</p>
       </div>
     </section>
 
     <section id="next" class="section" aria-labelledby="next-title">
-      <div class="section-heading"><h2 id="next-title">Go further</h2></div>
-      <p>See the <a href="https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/story/output/">demo transcripts</a>, take the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/tour.md">tour</a> or browse the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">guides</a>.</p>
+      <div class="section-heading"><p class="eyebrow">Keep exploring</p><h2 id="next-title">Follow the evidence.</h2></div>
+      <div>
+        <p>Read the <a href="https://github.com/writfold-dev/writfold-dev.github.io/tree/main/scripts/examples/story/output/">recorded demo</a> and the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/tour.md">Core tour</a>, or browse the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">guides</a>. See <a href="/assurance.html">how Core decides what passes →</a></p>
+      </div>
     </section>
   </main>
   <footer class="site-footer wrap">
     <div class="footer-line">
       <span class="footer-credit">© 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/quickstart.html">Quickstart</a><a href="/concepts.html">Concepts</a><a href="/assurance.html">Assurance</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
-      <span class="footer-state">Pre-release</span>
+      <a href="/concepts.html">Agent tour</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Guides</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <span class="footer-state">Core pre-release</span>
     </div>
-    <p class="footer-note">No accounts, no analytics.</p>
+    <p class="footer-note">This site uses no analytics.</p>
   </footer>
 </body>
 </html>

@@ -1,8 +1,8 @@
-$ writfold kb checkpoint --note "reflection: the unit gate covers a partial last batch; replay timing is not checked anywhere."
+$ writfold kb checkpoint --note "reflection: replay timing is not checked."
 run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
 …
-checkpoint 2026-12-03T19:21:00Z entry 3 of 3 @runs/run-…/checkpoint.md:10
-  note: reflection: the unit gate covers a partial last batch; replay timing is not checked anywhere. @runs/run-…/checkpoint.md:12
+checkpoint 2026-12-16T23:10:15Z entry 3 of 3 @runs/run-…/checkpoint.md:10
+  note: reflection: replay timing is not checked. @runs/run-…/checkpoint.md:12
 …
 $ writfold kb propose ticket HBR-131 --title "Check replay time in CI" --summary "Batching was chosen to keep replay under a minute; nothing checks that."
 proposal 5e744f64794ede90 [pending] ticket HBR-131: Check replay time in CI @~/src/harbor/.git/writfold/proposals/5e744f64794ede90.json !proposal !local
@@ -11,7 +11,7 @@ proposal 5e744f64794ede90 [pending] ticket HBR-131: Check replay time in CI @~/s
 # note: queued locally (untracked; lost with this clone). Accept with `writfold kb proposals accept 5e744f64794ede90` when the user asks
 …
 $ writfold kb gate run reflected
-gate reflected [satisfied] run-record pass exit=0 at harbor@7b449b5d2f32 scope=871be9cd0d1b paths=1 @runs/run-…/gates/reflected-….json:1
+gate reflected [satisfied] run-record pass exit=0 at harbor@0fee8331dd88 scope=912efc86d5f8 paths=1 @runs/run-…/gates/reflected-….json:1
 …
 # note: judged over the run's own records (1 counted); the receipt goes stale when they change
 …

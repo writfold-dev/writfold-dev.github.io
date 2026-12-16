@@ -109,7 +109,7 @@ cd "$HOME/src/harbor"
 run "writfold kb resume $RUN --here"
 
 beat reflect
-run 'writfold kb checkpoint --note "reflection: the unit gate covers a partial last batch; replay timing is not checked anywhere."'
+run 'writfold kb checkpoint --note "reflection: replay timing is not checked."'
 run 'writfold kb propose ticket HBR-131 --title "Check replay time in CI" --summary "Batching was chosen to keep replay under a minute; nothing checks that."'
 run 'writfold kb gate run reflected'
 run 'writfold kb plan advance'

@@ -5,14 +5,14 @@
   const scenes = {
     agents: {
       caption:
-        'Open Read or Edit to inspect the tool output. The rows below the prompt track each agent separately.',
+        'Open Read or Edit to inspect the patch. The rows below the prompt track each agent separately.',
       activity: 'working',
       count: '2 agents',
       work: ['Coordinating reviews', 'Reviewing cycle detection', 'Checking test coverage'],
     },
     messages: {
       caption:
-        'Agents can talk directly, even across sessions on the same host. A queued message isn’t an answer.',
+        'Pair two local sessions to exchange messages. A queued question isn’t an answer.',
       activity: 'waiting',
       count: '2 agents',
       work: ['Waiting for results', 'Reading graph.rs', 'Awaiting fixture'],
@@ -24,10 +24,10 @@
       work: [],
     },
     code: {
-      caption: 'A Python script scans the full dataset. Only the shortlist goes into the reviewer’s context.',
+      caption: 'An optional Python cell works through the archive. The reviewer gets a shortlist, not the raw logs.',
       activity: 'working',
       count: '1 agent',
-      work: ['Sent failure summary', 'Reading top failures'],
+      work: ['Queued failure summary', 'Awaiting summary'],
     },
     tree: {
       caption:
@@ -37,8 +37,8 @@
       work: [],
     },
     loops: {
-      caption: 'The first passing check ends the loop. A restart won’t reset the five-attempt limit.',
-      activity: 'done',
+      caption: 'Exit zero stops this trial. The project’s unit gate still needs a fresh check.',
+      activity: 'stopped',
       count: '3/5 attempts',
       work: [],
     },
@@ -55,7 +55,6 @@
     demo.querySelector('.caption').textContent = caption;
     screen.querySelector('#activity').textContent = `» ${activity}`;
     screen.querySelector('#count').textContent = count;
-    screen.querySelector('.gate').textContent = tab.id === 'loops' ? ' :: tests passed' : ' :: unit stale';
     screen.querySelectorAll('#fleet > div').forEach((row, i) => {
       row.hidden = !work[i];
       if (work[i]) row.querySelector('span').textContent = work[i];

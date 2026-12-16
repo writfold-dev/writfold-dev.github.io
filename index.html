@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Writfold — A coding agent with a memory</title>
-  <meta name="description" content="Explore the Writfold terminal design and use the Git-backed CLI today to keep project decisions, plans and evidence across coding sessions.">
+  <title>Writfold — A coding agent for work that spans sessions</title>
+  <meta name="description" content="Preview the Writfold coding agent. Pick up a fix with the reasons behind it, see what changed and find the tests still due. Install the Core CLI today.">
   <link rel="canonical" href="https://writfold.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Writfold">
-  <meta property="og:title" content="Writfold — A coding agent with a memory">
-  <meta property="og:description" content="Explore the Writfold terminal design and use the Git-backed CLI today to keep project decisions, plans and evidence across coding sessions.">
+  <meta property="og:title" content="Writfold — A coding agent for work that spans sessions">
+  <meta property="og:description" content="Preview the Writfold coding agent. Pick up a fix with the reasons behind it, see what changed and find the tests still due. Install the Core CLI today.">
   <meta property="og:url" content="https://writfold.dev/">
   <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Writfold’s folded paper W on forest green. Keep agent work moving across sessions. Preview v0.6.0-dev.80.">
+  <meta property="og:image:alt" content="Writfold’s folded W. Pick up where you left off. Coding agent design preview. Core v0.6.0-dev.80.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#16221E" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
@@ -32,14 +32,14 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header wrap">
     <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>Writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/quickstart.html">Quickstart</a><a href="/concepts.html">Concepts</a><a href="/assurance.html">Assurance</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Docs <span aria-hidden="true">↗</span></a><a href="https://github.com/writfold-dev/writfold">GitHub <span aria-hidden="true">↗</span></a></nav>
+    <nav aria-label="Main navigation"><a href="/concepts.html">Agent tour</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Docs <span aria-hidden="true">↗</span></a><a href="https://github.com/writfold-dev/writfold">GitHub <span aria-hidden="true">↗</span></a></nav>
     <label class="theme-control" hidden><span class="visually-hidden">Theme</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 13.3a9 9 0 0 1-10.1-10A9 9 0 1 0 20.8 13.3Z"/></svg><select title="Theme" id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
   </header>
   <main id="main" class="wrap" tabindex="-1">
     <section class="front" aria-labelledby="hero-title">
       <div class="intro">
-        <h1 id="hero-title">A coding agent<br>with a <em>memory.</em></h1>
-        <p>We’re building a Rust terminal where agents can review a fix together, try a different approach and pick up where the last session left off.</p>
+        <h1 id="hero-title">Pick up where<br>you <em>left off.</em></h1>
+        <p>Preview Writfold, a coding agent for work that spans sessions. Come back to a fix and see what changed, why you chose it and which tests still need to run.</p>
         <div class="actions">
           <a class="button primary" href="#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9-1h7"/></svg>Try the preview</a>
           <a class="button" href="#what">Get the CLI <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
@@ -90,7 +90,7 @@
           >Loops
         </button>
       </div>
-      <span class="label">Interactive mockup</span>
+      <span class="label">Design preview</span>
     </div>
     <div class="window">
       <div class="bar">
@@ -107,7 +107,7 @@
           <p class="prompt">Fix the resolver bug and have two agents review the changes.</p>
           <details class="tool">
             <summary>
-              <b>Read</b>(crates/resolver/src/graph.rs)<span class="result">Read 184 lines</span>
+              <b>Read</b>(crates/resolver/src/graph.rs)<span class="result">Lines 92–95 of 184</span>
             </summary>
             <pre>
  92  fn visit(&amp;mut self, node: NodeId) {
@@ -120,7 +120,7 @@
             <summary>
               <b>Edit</b>(crates/resolver/src/graph.rs)<span class="result"
                 ><span class="green">+4</span> <span class="red">−1</span>
-                <span class="aside">· ctrl+o to toggle</span></span
+                <span class="aside">· private patch · ctrl+o to toggle</span></span
               >
             </summary>
             <pre><span class="green">+    if self.visited.contains(&amp;node) {
@@ -136,7 +136,7 @@
         <div class="scene" data-scene="messages" hidden>
           <p class="prompt">Ask the test agent in my other session about cycle coverage.</p>
           <p class="mail">
-            <b>scout</b> → tester@fixtures <small>same host · included</small
+            <b>scout</b> → tester@fixtures <small>paired locally · included</small
             ><span class="result">Does the suite cover a dependency pointing to itself?</span>
           </p>
           <p class="mail">
@@ -188,7 +188,7 @@ runs = pl.scan_parquet(<span class="green">"runs/*.parquet"</span>)
 top = (runs.filter(~pl.col(<span class="green">"passed"</span>)).group_by(<span class="green">"test"</span>)
        .len().top_k(5, by=<span class="green">"len"</span>).collect())
 <span class="blue">await</span> send(handles.reviewer, top.to_dicts())</pre>
-          <p class="result">1,204,185 rows scanned · 5 results sent</p>
+          <p class="result">5 failures · queued for reviewer</p>
         </div>
         <div class="scene" data-scene="tree" hidden>
           <p class="prompt">/tree</p>
@@ -243,7 +243,7 @@ top = (runs.filter(~pl.col(<span class="green">"passed"</span>)).group_by(<span 
       </div>
     </div>
     <p class="caption" aria-live="polite">
-      Design preview. Open Read or Edit to inspect a sample tool result.
+      Design preview. Open Read or Edit to inspect a sample result.
     </p>
     <details class="customize">
       <summary>Customize the status line</summary>
@@ -255,33 +255,39 @@ top = (runs.filter(~pl.col(<span class="green">"passed"</span>)).group_by(<span 
 </section>
 <dialog aria-label="Expanded terminal preview"></dialog>
 
+    <section class="chapter" id="tools" aria-labelledby="tools-title">
+      <p class="eyebrow">Agent design preview</p>
+      <h2 id="tools-title">One fix. Three tools.</h2>
+      <p class="lede">Keep typing while the agent works. Open a diff, answer a reviewer or steer the next attempt.</p>
+      <div class="layers">
+        <article><span>01 / Read</span><h3>Trace the bug.</h3><p>Jump from a failing test to the function that keeps calling itself. See the lines the agent read and what it skipped.</p><a href="/concepts.html#knowledge">Follow the bug →</a></article>
+        <article><span>02 / Edit</span><h3>Try both fixes.</h3><p>Review a small patch. Branch from the failing test to try a second approach while another agent reviews the first.</p><a href="/concepts.html#branches">Branch the session →</a></article>
+        <article><span>03 / Run</span><h3>Check the patch.</h3><p>Give the agent five tries. Stop when the test passes, then check the patch against your project’s rules.</p><a href="/assurance.html">Inspect the evidence →</a></article>
+      </div>
+      <a class="button" href="/concepts.html">Take the agent tour →</a>
+    </section>
     <section class="chapter" id="what" aria-labelledby="what-title">
       <p class="eyebrow">Available now · Writfold Core</p>
-      <h2 id="what-title">Keep your agent. Give it a memory.</h2>
-      <p class="lede">The terminal is a <a href="https://github.com/writfold-dev/writfold/milestones">design preview</a>. Today’s release includes the <code>writfold</code> CLI, <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/watch.md">watch</a> and <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/hooks.md">Claude Code hooks</a>. Keep decisions, plans and check results in Git without a server or another model.</p>
-      <div class="layers">
-        <article><span>01 / Knowledge</span><h3>Why this fix?</h3><p>Look up the decision that ruled out a previous approach. Follow the citation to its source and see if it changed.</p><a href="/concepts.html#knowledge">Explore the KB →</a></article>
-        <article><span>02 / Evidence</span><h3>Does it still pass?</h3><p>Trace a completed step to the check that let it advance. If a covered file changes, the old pass goes stale.</p><a href="/concepts.html#evidence">Inspect a receipt →</a></article>
-        <article><span>03 / Continuity</span><h3>What’s next?</h3><p>Share the run with the code. From a fresh clone, read the last checkpoint and see which checks you still owe.</p><a href="/quickstart.html#handover">Hand over a run →</a></article>
-      </div>
+      <h2 id="what-title">Keep the work with your code.</h2>
+      <p class="lede">Core powers every session in the <a href="https://github.com/writfold-dev/writfold/issues/450">agent design</a>. Use the offline CLI today. Keep decisions, plans and test results in Git, follow a run in <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/watch.md">watch</a> or bring it into <a href="/quickstart.html#claude">Claude Code</a> with model-free hooks.</p>
       <div class="install">
-        <div><h3>Install the CLI</h3><p>Linux x86_64 or WSL2 · <a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.80">v0.6.0-dev.80</a></p></div>
-        <div><div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" aria-description="Install the Writfold CLI" aria-live="polite" hidden>Copy</button></div><p class="fine-print">The <a href="/install.sh">installer</a> shows its plan and asks before touching <code>~/.claude</code>. <a href="/quickstart.html">Quickstart →</a></p></div>
+        <div><h3>Install Writfold Core</h3><p>Linux x86_64 or WSL2 · <a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.80">v0.6.0-dev.80</a></p></div>
+        <div><div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" aria-description="Install Writfold Core" aria-live="polite" hidden>Copy</button></div><p class="fine-print">The <a href="/install.sh">installer</a> asks before adding the plugin. <a href="/quickstart.html">Core quickstart →</a></p></div>
       </div>
     </section>
     <section class="chapter handover" id="resume" aria-labelledby="resume-title">
-      <div><p class="eyebrow">Session handover</p><h2 id="resume-title">Back at the keyboard?</h2></div>
-      <div><div class="copy-line"><code>writfold kb resume</code><button type="button" class="copy" data-copy="writfold kb resume" aria-description="Read the current run" aria-live="polite" hidden>Copy</button></div><p>Recover the work without replaying the conversation. <a href="/assurance.html">See what Writfold can verify →</a></p></div>
+      <div><p class="eyebrow">Core CLI · Session handover</p><h2 id="resume-title">Back at the keyboard?</h2></div>
+      <div><div class="copy-line"><code>writfold kb resume</code><button type="button" class="copy" data-copy="writfold kb resume" aria-description="Read the current run" aria-live="polite" hidden>Copy</button></div><p>See where you stopped and which checks are left. <a href="/quickstart.html#handover">Continue in another clone →</a></p></div>
     </section>
-    <p class="release">CLI preview · 15 December 2026 · <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/changes.md">Release notes</a> · <a href="/assurance.html#preview">Status</a> · <a href="https://github.com/writfold-dev/writfold/milestones">Roadmap</a></p>
+    <p class="release">Core pre-release · 15 December 2026 · <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/changes.md">Release notes</a> · <a href="/assurance.html#preview">Status</a> · <a href="https://github.com/writfold-dev/writfold/milestones">Roadmap</a></p>
   </main>
   <footer class="site-footer wrap">
     <div class="footer-line">
       <span class="footer-credit">© 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/quickstart.html">Quickstart</a><a href="/concepts.html">Concepts</a><a href="/assurance.html">Assurance</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
-      <span class="footer-state">Pre-release</span>
+      <a href="/concepts.html">Agent tour</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Guides</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <span class="footer-state">Core pre-release</span>
     </div>
-    <p class="footer-note">No accounts, no analytics.</p>
+    <p class="footer-note">This site uses no analytics.</p>
   </footer>
 </body>
 </html>

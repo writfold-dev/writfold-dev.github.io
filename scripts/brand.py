@@ -37,12 +37,13 @@ def card(version):
     serif = ImageFont.truetype('DejaVuSerif.ttf', 60)
     mono = ImageFont.truetype('DejaVuSansMono.ttf', 18.6)
     draw.text((397, 132), 'writfold', fill=FOREST, font=ImageFont.truetype('DejaVuSans-Bold.ttf', 32))
-    draw.text((394, 204), 'Keep agent work', fill=FOREST, font=serif)
-    draw.text((394, 282), 'moving across sessions.', fill='#9A4A1E', font=serif)
+    draw.text((1126, 140), 'CODING AGENT · DESIGN PREVIEW', anchor='ra', fill='#9A4A1E', font=mono)
+    draw.text((394, 204), 'Pick up where', fill=FOREST, font=serif)
+    draw.text((394, 282), 'you left off.', fill='#9A4A1E', font=serif)
     draw.line((399, 401, 1126, 401), fill='#C8CEC4', width=2)
     # Keep the full dev suffix at x=602.5 for the independent release check.
     base, marker, suffix = version.partition('-dev.')
-    prefix = 'BUILD  ' + base + marker
+    prefix = 'CORE   ' + base + marker
     draw.text((602.5 - mono.getlength(prefix), 440), prefix, fill=FOREST, font=mono)
     draw.text((602.5, 440), suffix, fill=FOREST, font=mono)
     draw.text((1126, 440), 'writfold.dev', anchor='ra', fill=FOREST, font=mono)
