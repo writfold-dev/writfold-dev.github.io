@@ -28,5 +28,11 @@
       "words": 800
     }
   },
-  "exceptions": []
+  "exceptions": [
+    {"file": "index.html", "measure": "words", "limit": 580, "reason": "#449: includes the text of six illustrative terminal scenes, even the five inactive tabs."},
+    {"file": "totals", "measure": "css_raw", "limit": 24576, "reason": "#449: responsive terminal, full-screen dialog, and the CLI install section."},
+    {"file": "totals", "measure": "js_raw", "limit": 7680, "reason": "#449: local preview tabs, keyboard controls, session tree and expanded view; no framework."},
+    {"file": "totals", "measure": "home_cold_gzip", "limit": 245760, "reason": "#449: include the train illustration (110 KiB AVIF) and two local subset variable fonts (97 KiB)."},
+    {"file": "totals", "measure": "allowlist_raw", "limit": 393216, "reason": "#449: include the illustration, fonts and OFL notices as well as the interactive preview."}
+  ]
 }

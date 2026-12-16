@@ -1,12 +1,12 @@
 # Writfold website
 
-The pre-release introduction to Writfold at **writfold.dev**. Plain HTML and CSS with a small local theme script; no third-party requests, analytics, dependency installation or product build. One self-hosted subset font draws the terminal captures. The source files are the publication input. The folded-W assets are unchanged copies of Writfold's brand files.
+The pre-release introduction to Writfold at **writfold.dev**. Static HTML, CSS and local scripts for theme selection, copying commands and the interactive terminal mockup. No third-party requests, analytics, dependency installation or product build. The source files are the publication input. The folded-W assets are unchanged copies of Writfold's brand files.
 
 ## Pages
 
 Four pages, and the detail on GitHub. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them rather than restate them.
 
-- `index.html`: the overview, under 450 words: the hero and install line, the journey as one strip of links into Concepts, a command to resume work, Remember, Track execution and Improve in a sentence each, and a preview line.
+- `index.html`: the planned coding agent, six interactive design scenes and the current Writfold Core CLI. The installer is for the existing CLI, not the mockup. The terminal is scripted; it runs no commands, calls no provider and shows no real execution records.
 - `quickstart.html`: one demo repository, `harbor`, and one run, "Batch ledger writes", in five beats (install and start, recover knowledge, plan and check, hand over, reflect). The command boxes link out to the complete story and transcripts.
 - `concepts.html`: the model in five anchors (`#knowledge`, `#execution`, `#evidence`, `#continuity`, `#improvement`), each one short paragraph and links to its guides; the ladder drawing and a `writfold watch` command.
 - `assurance.html`: what is proved, model-checked, tested and only trusted, partial and unknown answers, what a guard can hold, results a reader can rerun, and the release status (`#preview`). Every claim links to the law, guide section or recorded result behind it.
@@ -15,7 +15,7 @@ Four pages, and the detail on GitHub. The site is a short introduction; the prod
 
 Old addresses (`how.html`, `how/*.html`, `status.html` and earlier stubs) were deleted on 3 December 2026 by the owner's decision, not redirected. The release log, roadmap, what runs today and the FAQ are not on the site: release notes are `docs/guide/changes.md`, what is built is the status column of `docs/guide/README.md`, and what is planned is the GitHub milestones.
 
-Describe only exercised capabilities as running; anything planned is a link to its issue or left out.
+Describe only exercised capabilities as running. Keep the [terminal preview](https://github.com/writfold-dev/writfold/issues/449) visibly distinct from the released CLI and link to the milestone tracker.
 
 ## Writing pages
 
@@ -27,7 +27,8 @@ python3 scripts/build_pages.py
 
 Edit a page's copy in `scripts/pages/<name>.py`, run the script, and review the HTML it writes. The committed HTML is still the publication input: packaging and publishing never run these scripts.
 
-- Keep one command per box. No shell prompt, transcript, placeholder ID or receipt dump. Link to the full demonstration rather than squeezing it onto a page.
+- The terminal markup lives in `scripts/pages/terminal.html`; `assets/terminal.js` and `assets/preview.css` load only on the home page. Try all tabs, arrow keys, tool disclosures, the checkpoint picker, footer controls and Escape in the expanded view. With scripts disabled, the first scene, its disclosures and footer controls still work. The size exceptions in `budgets.json` count every tab, the compressed illustration, fonts, styles and interactions.
+- For real CLI examples, keep one command per box. No shell prompt, transcript, placeholder ID or receipt dump. Link to the full demonstration rather than squeezing it onto a page.
 - The Harbor demo files and transcripts live under `scripts/examples/story/`, outside the publication package. To refresh them, run `sh scripts/examples/story-demo.sh DIR OUT` with the release `writfold`, `git` and `cargo` on PATH (DIR must not exist), then `python3 scripts/examples/story-trim.py OUT`. Review and copy `OUT/<beat>.site.txt`, `OUT/version.txt` and `OUT/checkpoint.md` into `scripts/examples/story/output/`.
 - A command with a Copy button is written with `copy_line`. `assets/copy.js` shows the button only when the clipboard is usable; without JavaScript the command is plain selectable text.
 - The release the site describes is `VERSION` and `RELEASED` at the top of `scripts/build_pages.py`, and `product_release` in `scripts/package.py`. A release sets `VERSION` and `RELEASED` and nothing else in the copy; `scripts/release site` in the product repository then stamps the installer pins, `product_release` and the social card. Page copy changes at a release only when a command shown on a page prints something different.
@@ -112,7 +113,7 @@ A website deployment does not release or qualify any Writfold build.
 
 ## Design
 
-The wordmark uses Writfold's original folded-W icons. An inline illustration on the overview repeats the fold on a stack of pages. The headings, body and commands use local system typefaces without a font download.
+The wordmark uses Writfold's original folded-W icons. The train crossing the valley is a local 1350 × 758 AVIF. The site uses Latin subsets of Inter and JetBrains Mono served locally; the SIL Open Font License notices ship as `Inter-OFL.txt` and `JetBrainsMono-OFL.txt`.
 
 The light and dark colours in `assets/site.css` are paired roles from [Alder Linux's design tokens](https://github.com/alderlinux/alderlinux.github.io/blob/main/site/assets/tokens.css) (MIT). Paper, ink, green and copper follow `color-scheme` through `light-dark()`. When updating `--paper`, also update the theme-colour metadata in `scripts/build_pages.py` and `assets/theme.js`.
 
@@ -122,4 +123,4 @@ Command boxes wrap on narrow screens. The visible command and the clipboard text
 
 ## License
 
-The product and this website use the MIT license. `LICENSE.txt` is included in the published artifact.
+The product and website code use the MIT license. `LICENSE.txt` is included in the published artifact.

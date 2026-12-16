@@ -1,0 +1,207 @@
+<section id="terminal" aria-label="Interactive terminal mockups">
+  <div id="demo">
+    <div class="toolbar">
+      <div class="tabs" hidden role="tablist" aria-label="Terminal scenes">
+        <button role="tab" id="agents" aria-selected="true" aria-controls="screen">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5" />
+            <path
+              d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1m0-15a3.5 3.5 0 0 1 0 6.5m2 3a5 5 0 0 1 4 5.5"
+            /></svg
+          >Agents
+        </button>
+        <button role="tab" id="messages" aria-selected="false" aria-controls="screen" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5"
+            /></svg
+          >Messages
+        </button>
+        <button role="tab" id="memory" aria-selected="false" aria-controls="screen" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" /></svg
+          >Memory
+        </button>
+        <button role="tab" id="code" aria-selected="false" aria-controls="screen" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" /></svg
+          ><span>Code<span class="wide-label"> mode</span></span>
+        </button>
+        <button role="tab" id="tree" aria-selected="false" aria-controls="screen" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="6" cy="5" r="2.5" />
+            <circle cx="18" cy="7" r="2.5" />
+            <circle cx="6" cy="19" r="2.5" />
+            <path d="M6 8v8m0 0c0-5 12-1 12-6" /></svg
+          ><span><span class="wide-label">Session </span>Tree</span>
+        </button>
+        <button role="tab" id="loops" aria-selected="false" aria-controls="screen" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10a7 7 0 0 1 7-6h9l-3-3m3 3-3 3M21 14a7 7 0 0 1-7 6H5l3 3m-3-3 3-3" /></svg
+          >Loops
+        </button>
+      </div>
+      <span class="label">Interactive mockup</span>
+    </div>
+    <div class="window">
+      <div class="bar">
+        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span
+        ><span>writfold <span class="dim">—</span> <span class="desktop">~/workspace/gripsack</span><span class="mobile-label">design preview</span></span>
+        <button class="icon" hidden id="expand" title="Expand preview" aria-label="Expand preview">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" />
+          </svg>
+        </button>
+      </div>
+      <div id="screen" role="tabpanel" aria-labelledby="agents" tabindex="0">
+        <div class="scene" data-scene="agents">
+          <p class="prompt">Fix the resolver bug and have two agents review the changes.</p>
+          <details class="tool">
+            <summary>
+              <b>Read</b>(crates/resolver/src/graph.rs)<span class="result">Read 184 lines</span>
+            </summary>
+            <pre>
+ 92  fn visit(&amp;mut self, node: NodeId) {
+ 93      self.visit_deps(node);
+ 94      self.visited.insert(node);
+ 95  }</pre
+            >
+          </details>
+          <details class="tool">
+            <summary>
+              <b>Edit</b>(crates/resolver/src/graph.rs)<span class="result"
+                ><span class="green">+4</span> <span class="red">−1</span>
+                <span class="aside">· ctrl+o to toggle</span></span
+              >
+            </summary>
+            <pre><span class="green">+    if self.visited.contains(&amp;node) {
++        return;
++    }
++    self.visited.insert(node);</span>
+     self.visit_deps(node);
+<span class="red">−    self.visited.insert(node);</span></pre>
+          </details>
+          <div class="tool busy"><b>Spawn</b>(2 agents)<span class="result">reviewer · scout</span></div>
+          <p class="working">Reviewing changes… <span class="dim">(42s · ↓ 8.4k tokens)</span></p>
+        </div>
+        <div class="scene" data-scene="messages" hidden>
+          <p class="prompt">Ask the test agent in my other session about cycle coverage.</p>
+          <p class="mail">
+            <b>scout</b> → tester@fixtures <small>same host · included</small
+            ><span class="result">Does the suite cover a dependency pointing to itself?</span>
+          </p>
+          <p class="mail">
+            <b>tester@fixtures</b> → scout <small>answered</small
+            ><span class="result">Only two-node cycles. I’ll add a self-loop fixture.</span>
+          </p>
+          <p class="mail">
+            <b>scout</b> → main <small>queued</small
+            ><span class="result">A new fixture is on the way. Wait for it before merging.</span>
+          </p>
+          <p class="working">Waiting for the fixture…</p>
+        </div>
+        <div class="scene" data-scene="memory" hidden>
+          <p class="prompt">New session. Where did we leave the resolver fix?</p>
+          <details class="tool">
+            <summary>
+              <b>Read</b>(last checkpoint)<span class="result"
+                >Mark each node before visiting its dependencies.</span
+              >
+            </summary>
+            <pre>
+Previous attempt: marking nodes on return allowed a cycle to revisit its own root.
+Source: resolver-fix/checkpoint.md:8</pre
+            >
+          </details>
+          <details class="tool failed">
+            <summary>
+              <b>Check</b>(unit gate)<span class="result red"
+                >Stale · graph.rs changed since the last pass</span
+              >
+            </summary>
+            <pre>
+The last test run passed before the edit. It covered the old graph.rs, not this version.</pre
+            >
+          </details>
+          <p>
+            The reviewer asked for a self-loop test. I’ll check for that fixture before running the suite
+            again.
+          </p>
+          <p class="working">Next step: verify cycle coverage</p>
+        </div>
+        <div class="scene" data-scene="code" hidden>
+          <p class="prompt">Scan the test archives and send the five most common failures to the reviewer.</p>
+          <div class="tool"><b>Code</b>(Python · Polars)</div>
+          <pre><span class="blue">import</span> polars <span class="blue">as</span> pl
+<span class="blue">from</span> writfold <span class="blue">import</span> send, handles
+
+runs = pl.scan_parquet(<span class="green">"runs/*.parquet"</span>)
+top = (runs.filter(~pl.col(<span class="green">"passed"</span>)).group_by(<span class="green">"test"</span>)
+       .len().top_k(5, by=<span class="green">"len"</span>).collect())
+<span class="blue">await</span> send(handles.reviewer, top.to_dicts())</pre>
+          <p class="result">1,204,185 rows scanned · 5 results sent</p>
+        </div>
+        <div class="scene" data-scene="tree" hidden>
+          <p class="prompt">/tree</p>
+          <p class="dim">Session history · Select a checkpoint to inspect it</p>
+          <div class="branches">
+            <button aria-pressed="false" data-info="Initial failure · no edits yet">
+              ● Fix the resolver bug
+            </button>
+            <button aria-pressed="false" data-info="Original branch · 1 failing test">
+              └─● Reproduce dependency cycle
+            </button>
+            <button aria-pressed="false" data-info="Original branch · reviewer still working here">
+              ├─● Add a visited set
+            </button>
+            <button aria-pressed="true" data-info="New branch · isolated checkout · no pending messages">
+              └─● Try an iterative walk
+            </button>
+          </div>
+          <p class="green" id="checkpoint" aria-live="polite">
+            New branch · isolated checkout · no pending messages
+          </p>
+        </div>
+        <div class="scene" data-scene="loops" hidden>
+          <p class="prompt">/loop 5 --until 'cargo test -p resolver'</p>
+          <div class="tool failed">
+            <b>Attempt 1</b> · Reproduce the cycle<span class="result">142 passed, 2 failed</span>
+          </div>
+          <div class="tool failed">
+            <b>Attempt 2</b> · Track visited packages<span class="result">143 passed, 1 failed</span>
+          </div>
+          <div class="tool">
+            <b>Attempt 3</b> · Check the root node first<span class="result green">144 passed, 0 failed</span>
+          </div>
+          <p class="green">Stopped on exit code 0 · 2 attempts unused</p>
+        </div>
+        <div class="editor" aria-hidden="true">❯ <span></span></div>
+        <div class="status">
+          <div>
+            ╭─ <strong>GPT-6.3 ASTRA</strong> <span class="desktop">:: ~/workspace/gripsack </span>::
+            <span class="green">main</span><span class="context"> :: ctx 31%</span><span class="gate"> :: unit stale</span>
+          </div>
+          <div>╰─ <strong id="activity">» working</strong> · <span id="count">2 agents</span></div>
+          <span class="meter">Run budget <i></i> 62%</span>
+        </div>
+        <div id="fleet">
+          <div><b>main</b><span id="main-work">Coordinating reviews</span><span>42s · ↓ 8.4k</span></div>
+          <div>
+            <b>reviewer</b><span id="review-work">Reviewing cycle detection</span><span>23s · ↓ 3.1k</span>
+          </div>
+          <div><b>scout</b><span id="scout-work">Checking test coverage</span><span>18s · ↓ 2.6k</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="caption" aria-live="polite">
+      Design preview. Open Read or Edit to inspect a sample tool result.
+    </p>
+    <details class="customize">
+      <summary>Customize the status line</summary>
+      <label><input type="checkbox" id="show-context" checked> Context</label>
+      <label><input type="checkbox" id="show-gate"> Gate status</label>
+      <label><input type="checkbox" id="show-agents" checked> Agent rows</label>
+    </details>
+  </div>
+</section>
+<dialog aria-label="Expanded terminal preview"></dialog>

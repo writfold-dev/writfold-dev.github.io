@@ -1,80 +1,40 @@
-"""The overview and a single command to resume work."""
-from mark import paths, THEMED
-from build_pages import GUIDE, ONE_LINER, REL, RELEASED, VERSION, copy_line, page
+"""Interactive design preview and the separately usable, released CLI."""
+from build_pages import GUIDE, MILESTONES, ONE_LINER, REL, RELEASED, SITE, VERSION, copy_line, page
 
-DESC_HOME = ("Writfold keeps a coding agent's knowledge, plans, checks and reflections as plain files in Git, "
-             f"so a fresh session on any machine picks the work up and sees what still holds. Preview: {VERSION}.")
-JOURNEY = [("knowledge", "Knowledge"), ("execution", "Plan"), ("execution", "Governed execution"),
-           ("evidence", "Evidence"), ("improvement", "Reviewed improvement")]
-journey = ''.join(f'<a href="/concepts.html#{a}">{w}</a>' for a, w in JOURNEY)
-
-# Decorative frontispiece. Inline so that the sheets and the commit line follow the chosen palette.
-FOLIO = f'''<svg class="folio" viewBox="0 0 480 450" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
-        <defs>
-          <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.2" fill="var(--brand)" opacity=".25"/></pattern>
-          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" stroke="var(--brand)" opacity=".5"/></pattern>
-          <path id="sheet" d="M0 0H288V190H0Z"/>
-        </defs>
-        <rect x="16" y="16" width="448" height="416" fill="url(#dots)"/>
-        <path d="M16 24h16m-8-8v16m424-8h16m-8-8v16M16 424h16m-8-8v16m424-8h16m-8-8v16" stroke="var(--brand)"/>
-        <g fill="var(--paper-raised)" stroke="var(--brand)" stroke-width="1.7">
-          <g transform="matrix(.97 -.24 .43 .96 55 223)">
-            <use href="#sheet" x="-7" y="16" stroke="none" fill="url(#hatch)"/>
-            <use href="#sheet" fill="var(--brand)"/>
-            <path d="M16 170H272" stroke="var(--paper)" stroke-dasharray="5 5" opacity=".65"/>
-          </g>
-          <g transform="matrix(.97 -.24 .43 .96 55 165)">
-            <use href="#sheet"/>
-            <path d="M22 134H262M22 149H160M174 149H236M22 164H86M98 164H195" opacity=".55"/>
-            <path d="M0 147H288V0H0Z" fill="url(#hatch)" stroke="none" opacity=".55"/>
-          </g>
-          <g transform="matrix(.97 -.24 .43 .96 55 107)">
-            <path d="M0 0H233L288 55V190H0Z"/>
-            <path d="M233 0V55H288Z" fill="var(--accent)"/>
-            <g transform="translate(82 6) scale(1.24)" stroke="none">
-              {paths(THEMED)}
-            </g>
-            <g transform="translate(0 5)" stroke="var(--accent-text)" stroke-width="2.5">
-              <path d="M28 156H250M65 156C85 156 83 133 107 133H163C185 133 185 156 204 156" fill="none"/>
-              <circle cx="65" cy="156" r="6"/><circle cx="115" cy="133" r="6"/><circle cx="163" cy="133" r="6"/>
-              <circle cx="204" cy="156" r="6"/><circle cx="250" cy="156" r="6" fill="var(--accent-text)"/>
-            </g>
-          </g>
-        </g>
-      </svg>'''
-
+terminal = (SITE / 'scripts/pages/terminal.html').read_text(encoding='utf-8')
 index = f'''  <main id="main" class="wrap" tabindex="-1">
-    <section class="hero overview" aria-labelledby="hero-title">
-      <p class="eyebrow">Git-native continuity for coding agents</p>
-      {FOLIO}
-      <h1 id="hero-title">Keep agent work moving <span>across sessions.</span></h1>
-      <p class="lede">Writfold stores project knowledge, plans and check results as plain files in Git. Start a fresh session on another machine and see what&rsquo;s done, what&rsquo;s next and which checks still hold.</p>
-      <div class="hero-install">
-        <div class="actions"><a class="button" href="/quickstart.html">Five-minute quickstart <span aria-hidden="true">→</span></a><span>Linux x86_64 or WSL2</span></div>
-        {copy_line(ONE_LINER, "Install command")}
-        <p class="fine-print">The <a href="/install.sh">installer</a> prints its plan first and asks before touching <code>~/.claude</code>.</p>
+    <section class="front" aria-labelledby="hero-title">
+      <div class="intro">
+        <h1 id="hero-title">A coding agent<br>with a <em>memory.</em></h1>
+        <p>We’re building a Rust terminal where agents can review a fix together, try a different approach and pick up where the last session left off.</p>
+        <div class="actions">
+          <a class="button primary" href="#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9-1h7"/></svg>Try the preview</a>
+          <a class="button" href="#what">Get the CLI <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
+      </div>
+      <img class="landscape" width="1350" height="758" fetchpriority="high" src="/assets/valley.avif" alt="A steam train crosses a forested valley beneath snowy peaks and a copper sun.">
+    </section>
+{terminal}
+    <section class="chapter" id="what" aria-labelledby="what-title">
+      <p class="eyebrow">Available now · Writfold Core</p>
+      <h2 id="what-title">Keep your agent. Give it a memory.</h2>
+      <p class="lede">The terminal is a <a href="{MILESTONES}">design preview</a>. Today’s release includes the <code>writfold</code> CLI, <a href="{GUIDE}watch.md">watch</a> and <a href="{GUIDE}hooks.md">Claude Code hooks</a>. Keep decisions, plans and check results in Git without a server or another model.</p>
+      <div class="layers">
+        <article><span>01 / Knowledge</span><h3>Why this fix?</h3><p>Look up the decision that ruled out a previous approach. Follow the citation to its source and see if it changed.</p><a href="/concepts.html#knowledge">Explore the KB →</a></article>
+        <article><span>02 / Evidence</span><h3>Does it still pass?</h3><p>Trace a completed step to the check that let it advance. If a covered file changes, the old pass goes stale.</p><a href="/concepts.html#evidence">Inspect a receipt →</a></article>
+        <article><span>03 / Continuity</span><h3>What’s next?</h3><p>Share the run with the code. From a fresh clone, read the last checkpoint and see which checks you still owe.</p><a href="/quickstart.html#handover">Hand over a run →</a></article>
+      </div>
+      <div class="install">
+        <div><h3>Install the CLI</h3><p>Linux x86_64 or WSL2 · <a href="{REL}">{VERSION}</a></p></div>
+        <div>{copy_line(ONE_LINER, 'Install the Writfold CLI')}<p class="fine-print">The <a href="/install.sh">installer</a> shows its plan and asks before touching <code>~/.claude</code>. <a href="/quickstart.html">Quickstart →</a></p></div>
       </div>
     </section>
-    <nav class="journey" aria-label="The journey">{journey}</nav>
-
-    <section id="resume" class="section" aria-labelledby="resume-title">
-      <div class="section-heading"><p class="eyebrow">Session handover</p><h2 id="resume-title">A fresh clone resumes the run</h2></div>
-      <div><p>Read the last note, see which checks still hold and find the next step.</p>
-        {copy_line("writfold kb resume", "Read the run")}
-        <a href="/quickstart.html#handover">How to hand over a run →</a>
-      </div>
+    <section class="chapter handover" id="resume" aria-labelledby="resume-title">
+      <div><p class="eyebrow">Session handover</p><h2 id="resume-title">Back at the keyboard?</h2></div>
+      <div>{copy_line('writfold kb resume', 'Read the current run')}<p>Recover the work without replaying the conversation. <a href="/assurance.html">See what Writfold can verify →</a></p></div>
     </section>
-
-    <section id="what" class="section" aria-labelledby="what-title">
-      <h2 id="what-title" class="visually-hidden">What it does</h2>
-      <div class="capabilities">
-        <div><h3>Remember</h3><p>A session reads a short brief and the run&rsquo;s last note. Every answer names the file and line it came from.</p><a href="/concepts.html#continuity">Continuity</a></div>
-        <div><h3>Track execution</h3><p>Follow each step from plan to receipt. The same recorded inputs and policy give the same verdict, even when the agent changes.</p><a href="/concepts.html#execution">Plans and checks</a></div>
-        <div><h3>Improve</h3><p>A run can end with a reflection and proposals that a person accepts or drops. No model is trained.</p><a href="/concepts.html#improvement">Reflection</a></div>
-      </div>
-      <p>Git is the source of truth. You can rebuild the local index at any time. Writfold works with your agent, without a server, an account or a model of its own.</p>
-      <p class="maturity"><span class="chip">Preview</span> <a href="{REL}">{VERSION}</a> · {RELEASED} · <a href="{GUIDE}changes.md">Release notes</a> · <a href="/assurance.html#preview">Status</a></p>
-    </section>
+    <p class="release">CLI preview · {RELEASED} · <a href="{GUIDE}changes.md">Release notes</a> · <a href="/assurance.html#preview">Status</a> · <a href="{MILESTONES}">Roadmap</a></p>
   </main>
 '''
-page("index.html", "Writfold — Git-native project continuity for coding agents", DESC_HOME, "/", index)
+page('index.html', 'Writfold — A coding agent with a memory',
+     'Explore the Writfold terminal design and use the Git-backed CLI today to keep project decisions, plans and evidence across coding sessions.', '/', index)
