@@ -64,8 +64,8 @@ Only two-node cycles. I’ll add a self-loop fixture.</pre>
           <p>If the same test fails and the agent has no new idea, it pauses early. Running out of tries leaves the work incomplete.</p>
         </details>
         <details class="sample">
-          <summary>Optional code mode · sort a test archive</summary>
-          <p>Ask the agent to count failures in Python and send the top five to the reviewer. The script runs in isolation with the same limits on what it can read and send. If part of the archive is missing, the reviewer sees that too.</p>
+          <summary>What about Code Mode?</summary>
+          <p>The preview shows an idea we’ve <a href="https://github.com/writfold-dev/writfold/issues/459">set aside for now</a>: let a script call the agent’s tools to share a shortlist of failures. First we want to see how far a regular test command and a few targeted reads can take us.</p>
         </details>
         <p>The test passed. Your project also requires a check called <strong>unit</strong>. Run that check on the patch so Core can record exactly what passed. If you edit a file it covered, the old result no longer counts. <a href="/assurance.html">See what counts →</a></p>''')}
 {chapter('continuity', '05 / Resume', 'Close the laptop.', '''<p>Tomorrow, type <code>/resume</code> and search your saved sessions for “resolver”. Writfold compares the files with the versions you left behind. If you quit mid-test, it looks for that result. If it can’t tell what happened, it stops for you to investigate.</p>

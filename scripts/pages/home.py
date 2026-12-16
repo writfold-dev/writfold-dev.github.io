@@ -6,7 +6,7 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
     <section class="front" aria-labelledby="hero-title">
       <div class="intro">
         <h1 id="hero-title">Pick up where<br>you <em>left off.</em></h1>
-        <p>Preview Writfold, a coding agent for work that spans sessions. Come back to a fix and see what changed, why you chose it and which tests still need to run.</p>
+        <p>We’re building a coding agent for your terminal. Come back to a fix tomorrow and see what changed, why you chose that approach and which tests still need to run.</p>
         <div class="actions">
           <a class="button primary" href="#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9-1h7"/></svg>Try the preview</a>
           <a class="button" href="#what">Get the CLI <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>

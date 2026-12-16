@@ -24,7 +24,7 @@
       work: [],
     },
     code: {
-      caption: 'An optional Python cell works through the archive. The reviewer gets a shortlist, not the raw logs.',
+      caption: 'An idea we’ve set aside for now: a script could send the reviewer a shortlist instead of raw logs.',
       activity: 'working',
       count: '1 agent',
       work: ['Queued failure summary', 'Awaiting summary'],
