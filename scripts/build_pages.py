@@ -31,7 +31,7 @@ def head(title, desc, path):
   <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/preview.css">
   <script src="/assets/terminal.js" defer></script>'''
-    if path in ("harness.html", "harness-ideas.html"):
+    if path in ("harness.html", "harness-ideas.html", "decisions.html"):
         preview = '''
   <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/preview.css">

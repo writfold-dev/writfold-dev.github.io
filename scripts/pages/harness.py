@@ -61,7 +61,7 @@ harness = f'''  <main id="main" class="wrap" tabindex="-1">
       <h1 id="harness-title">How it will look.<br><span>What is built.</span></h1>
       <p class="lede">Ten screens of the Writfold harness, drawn from its <a href="{RFC}direction.md">direction</a> and <a href="{RFC}machinery.md">machinery</a> designs in the glyphs of today’s scripted demo. They are mocks, not captures, except where a frame says it is the demo’s own output. No model, project or command ran.</p>
     </section>
-    <nav class="scenes" aria-label="Screens">{index}</nav>
+    <nav class="scenes" aria-label="Screens">{index}<a href="/decisions.html">Decisions <span class="state planned">planned</span></a></nav>
     <p class="fine-print key"><span class="state built">built</span> matches code on the product’s main branch today. <span class="state partial">partial</span> mixes both, frame by frame. <span class="state planned">planned</span> names the issue that will build it. Proposals, not yet decided: the ◆ on lines the harness wrote itself, the call head above a refusal, the boxed status line and every colour. Today’s renderer paints whole rows in six terminal tones. harbor is an invented project.</p>
 {chr(10).join(section(n, s) for n, s in enumerate(scenes, 1))}
     <section class="mock" id="before" aria-labelledby="before-title">
@@ -74,3 +74,20 @@ harness = f'''  <main id="main" class="wrap" tabindex="-1">
 page('harness.html', 'Harness screens — Writfold',
      'Design mocks of the Writfold harness in the terminal: session start, refusals, receipts, subagents, contained runs, the pager and resume, each marked built or planned.',
      '/harness.html', harness)
+
+asks = parse((SITE / 'scripts/pages/decisions-scenes.txt').read_text(encoding='utf-8'))
+ASK_RFC = 'https://github.com/writfold-dev/writfold/blob/main/docs/rfcs/2026-12-18-operator-decisions.md'
+index = ''.join(f'<a href="#{s["id"]}">{escape(s["title"])}</a>' for s in asks)
+decisions = f'''  <main id="main" class="wrap" tabindex="-1">
+    <section class="hero" aria-labelledby="decisions-title">
+      <p class="eyebrow">Harness screens · Design mocks · Planned</p>
+      <h1 id="decisions-title">How it will ask.<br><span>What you approve.</span></h1>
+      <p class="lede">The box the operator answers, drawn from the <a href="{ASK_RFC}">operator decisions design</a>. None of it is built: these are mocks, and each names the issue that will build it. One box at a time takes the prompt’s place; agent rows stay under the status line. <a href="/harness.html">The other screens</a>.</p>
+    </section>
+    <nav class="scenes" aria-label="Screens">{index}</nav>
+{chr(10).join(section(n, s) for n, s in enumerate(asks, 1))}
+  </main>
+'''
+page('decisions.html', 'How the harness asks — Writfold',
+     'Design mocks of how the Writfold harness asks its operator: a question with options, a permission box for a command outside the sandbox, auto mode, tool roots and a child that asks.',
+     '/harness.html', decisions)

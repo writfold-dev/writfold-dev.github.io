@@ -8,7 +8,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = (
-    ".nojekyll", "404.html", "CNAME", "LICENSE.txt", "index.html", "quickstart.html", "concepts.html", "harness.html", "harness-ideas.html", "assurance.html",
+    ".nojekyll", "404.html", "CNAME", "LICENSE.txt", "index.html", "quickstart.html", "concepts.html", "harness.html", "harness-ideas.html", "decisions.html", "assurance.html",
     # The installer, served as https://writfold.dev/install.sh. GitHub Pages picks the
     # content type from the extension (application/x-sh); `curl … | sh` ignores it.
     "install.sh",

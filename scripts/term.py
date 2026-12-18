@@ -4,7 +4,8 @@ A row is a tone letter, a space and the text: p plain, c call or prompt, w a cal
 g receipt, r refusal or failed call, y next, d dim, h host block, a agent row (a leading `❯` is the
 picker's focus, `✉ …` at its end is waiting mail), `-` and `+` diff
 rows, s and t the two status lines (`{>}` sends the rest of s to the right edge); `=` is a rule
-and `~` a note that is not terminal output. The glyph at the head of a row decides its marks.
+and `~` a note that is not terminal output. b is a row of the operator's box: `╭ title{>}right`,
+`│ text` (`❯ 1. label  what it means` is the focused option, `$ ` the command, `· ` dim), `╰ keys`. The glyph at the head of a row decides its marks.
 """
 from html import escape as e
 import re
@@ -16,6 +17,7 @@ GUTTER = re.compile(r'^\s*(?:(?:[⎿●◆✗❯·○?+*>x]|\|_|<>) )?')
 CHILD = re.compile(r'^\w+ │ ')
 HEAD = re.compile(r'^(●|◆|\*|<>) (\w+)(\([^)]*\))(.*)$')
 AGENT = re.compile(r'^(❯?)(\s*)([●○✓✗]) (\S+)(\s+)(.*?)(✉ .*)?$')
+OPTION = re.compile(r'^(❯| ) (\d\.(?: \[[x ]\])?) (.*?)(  +.*)?$')
 GLYPH = {'●': 'ok', '○': 'f', '✓': 'ok', '✗': 'err'}
 
 
@@ -114,6 +116,26 @@ def status(tone, text):
     return 'err' if moved else 'st', out
 
 
+def box(text):
+    """One row of the operator's box, open on the right like the status line."""
+    edge, body = text[:1], text[2:]
+    if len(body) + 3 > WIDTH:
+        raise SystemExit(f'a box row is over {WIDTH} cells: {text!r}')
+    if edge == '╭':
+        title, _, right = body.partition('{>}')
+        gap = ' ' * (WIDTH - 3 - len(title) - len(right))
+        return '', f'{i("f", "╭─ ")}{i("warn" if title[:1] == "!" else "ac", title)}{gap}{i("dim", right)}'
+    if edge == '╰':
+        return '', i('f', '╰─ ') + i('dim', body)
+    if m := OPTION.match(body):
+        focus, number, label, says = m.groups()
+        row = f'{i("ac", focus)} {i("dim", number)} {e(label)}{i("dim", says or "")}'
+        return ('sel' if focus == '❯' else ''), i('f', '│  ') + row
+    if body[:2] == '$ ':
+        return '', f'{i("f", "│  ")}{i("dim", "$")} <b>{e(body[2:])}</b>'
+    return '', i('f', '│  ') + (i('dim', body) if body[:2] == '· ' else e(body))
+
+
 def rows(lines):
     out = []
     for line in lines:
@@ -127,6 +149,8 @@ def rows(lines):
             painted = [('note', e(text))]
         elif tone in 'st':
             painted = [status(tone, text)]
+        elif tone == 'b':
+            painted = [box(text)]
         elif tone in BASE:
             painted = paint(tone, text)
         else:
