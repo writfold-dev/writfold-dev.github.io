@@ -1,293 +1,184 @@
-## fold | Quiet
-Short receipts and mail flags save space. Expanding a transcript can push lower agents out of sight.
-@@ Start
-d $ writfold-agent
-h ◆ Session(harbor) · fix/timeout-default · Rust guidelines loaded
+## fold | Quiet | Inline
+An inline preview keeps main’s reply visible. Only the agent’s last few lines fit.
+## split | Workshop | Split
+Inspect calls and diffs as you go. A split keeps both conversations live, with less room for each.
+## switch | Ledger | Switch
+One click swaps the transcript above the prompt. You get the full history, but main’s output stays hidden until you return.
 
-c ❯ Raise the default timeout to 5 ms. Keep explicit overrides.
-p ● I’ll check the fallback first.
+@@ Start
+## A
+d $ writfold-agent
+p ❯ Set the default timeout to 5 ms. Keep overrides.
+
+p ● The default in src/config.rs is 3 ms.
+d   Read lines 90–95 · 178 lines unseen · receipt 1
+## B
+d $ writfold-agent
+p ❯ Set the default timeout to 5 ms. Keep overrides.
+
 c ● Read(src/config.rs)
-d   ⎿ Lines 90–95 · 178 lines unseen · #4
-p ● The default is 3 ms. I’ll change just that constant.
-
-c ❯ Message main…
-d Working · esc interrupt · ctrl+o receipts
-@@ Refusal
-r ● Edit(src/config.rs)
-r   ✗ Not applied · #5
-y   Add a CHANGELOG.md entry before editing src/.
-d   changelog-entry · .writfold/guards/changelog-entry.toml
-
-p ● I’ll ask to make the code change first.
-c ❯ Message main…
-d Working · esc interrupt · ctrl+o receipts
-@@ Approval | No text prompt.
-d Edit(src/config.rs) · refused twice · changelog-entry
-y Allow this edit once?  DEFAULT_MS: 3 → 5
-p ❯ Keep refusing     Allow once     Explain
-d ←→ choose · enter confirm
-@@ Edit | Ctrl+O shows the receipt.
-h ◆ Approved(once) · by you · #9
-c ● Edit(src/config.rs)
-d   ⎿ 1 replacement · #10
--   92 - const DEFAULT_MS: u64 = 3;
-+   92 + const DEFAULT_MS: u64 = 5;
-
-p ● I’ll ask for a review, tests and a docs check.
-c ❯ Message main…
-d Working · esc interrupt · ctrl+o receipts
-@@ Focus | ↓ at an empty prompt, then ↑↓, or click tester. One note waits.
-p ● Three agents are checking the change.
-c ❯ Message main…
-d ↑↓ move · enter expand · x stop · esc prompt
-a   ○ reviewer  Reading env.rs  15.2k tokens
-a ❯ ○ tester    Running tests    8.1k tokens ✉ 1
-a   ○ docs      Reading guide    4.6k tokens
-@@ Follow | Enter or click again to expand. The check means delivered.
-p ● Three agents are checking the change.
-c ❯ Message main…
-d tester · live · ↑↓ scroll · esc collapse
-a   ○ reviewer  Reading env.rs  15.2k tokens
-a ❯ ○ tester    Planning test    9.9k tokens ✉ ✓
-c tester │ ● Run(cargo test timeout)
-d tester │   ⎿ 2 passed · exit 0
-h tester │ ◆ Mail(reviewer) · request 3
-p tester │   TIMEOUT_MS=0 means unset. Test zero.
-p tester │ ● I’ll add a case for zero.
-a   ○ docs      Reading guide    4.6k tokens
-@@ Stop | Esc folds the row. Press x, then y to stop only tester.
-r ● Spawn(tester)
-d   ⎿ Stopped by you before the next edit. No command was running.
-c ❯ Message main…
-d ↑↓ move · enter expand · esc prompt
-a   ○ reviewer  Reading config  15.8k tokens
-a ❯ ✗ tester    Stopped          9.9k tokens
-a   ○ docs      Finding uses     5.1k tokens
-@@ Finish
-p ● I added the zero case in tests/timeout.rs.
-h ◆ Stop(blocked) · unit gate still owed
-c ● Run(cargo test -p harbor)
-d   ⎿ 3 passed · #24
-p ● Zero now falls back to 5 ms. Explicit overrides still win.
-h ◆ Turn(complete) · 2 files changed · unit passed · nothing owed
-
-c ❯ █
-d Ready · ctrl+o receipts
-
-## split | Workshop
-A split view keeps both conversations visible. Arrows identify senders but get tangled in busy sessions.
-@@ Start
+d   ⎿ Lines 90–95 · 178 lines unseen · receipt 1
+p ● Line 92 sets the default to 3 ms.
+## C
 d $ writfold-agent
-h ◆ Session(harbor)
-d   ⎿ Rust guidelines loaded · unit gate owed
-=
-c ❯ Raise the default timeout to 5 ms. Keep explicit overrides.
-p ● I’ll check the fallback first.
-c ● Read(src/config.rs)
-d   ⎿ Lines 90–95 · 178 lines unseen · #4
-p ● The default is 3 ms. I’ll change just that constant.
-c ❯ Message main…
-s fable-5.2 · fix/timeout-default · ctx 9% · owes: unit
-t Working · esc interrupt · ctrl+o receipts
+p ❯ Set the default timeout to 5 ms. Keep overrides.
+
+c 01 │ ● Read(src/config.rs)
+d        Lines 90–95 at 4f2a91c · 178 lines unseen · receipt 1
+p      ● Line 92 sets the default to 3 ms.
+## Shared
+> █
+s harbor · fix/timeout · owes: unit
+t Working · ctrl+o output · esc interrupt
+
 @@ Refusal
-r ● Edit(src/config.rs)
-r   ✗ Not applied · #5
-p     Source changes need a changelog entry first.
+## A
+r ● Edit(src/config.rs) · not applied
+p   Source changes need a changelog entry.
+y   Next: add a note to CHANGELOG.md.
+## B
+r ● Edit(src/config.rs) · not applied
+p   Source changes need a changelog entry.
+y   Next: add a note to CHANGELOG.md.
+d   Rule: changelog-entry
+## C
+r 02 │ ● Edit(src/config.rs) · not applied
+p        Source changes need a changelog entry.
+y        Next: add a note to CHANGELOG.md.
+d        Rule: .writfold/guards/changelog-entry.toml
+## Same as Start
 
-d     Rule    changelog-entry
-d             .writfold/guards/changelog-entry.toml
-y     Owed    Add an entry to CHANGELOG.md
+@@ Approval | Typing a message cannot approve an edit.
+## A
+p   src/config.rs · DEFAULT_MS: 3 → 5
+d   Refused twice by changelog-entry
+## B
+h ◆ Approval(src/config.rs) · refused twice by changelog-entry
+-   - const DEFAULT_MS: u64 = 3;
++   + const DEFAULT_MS: u64 = 5;
+## C
+r 02 │ ● Edit(src/config.rs) · not applied
+r 03 │ ● Edit(src/config.rs) · refused again
+d        DEFAULT_MS: 3 → 5
+## Shared
+y Allow just this edit before the changelog entry?
+p   [Keep refusing]   Allow once   Explain
+>
+s harbor · fix/timeout · owes: unit
+t Approval · ←→ choose · enter confirm
 
-p ● I’ll ask to make the code change first.
-c ❯ Message main…
-s fable-5.2 · fix/timeout-default · ctx 10% · owes: unit
-t Working · esc interrupt · ctrl+o receipts
-@@ Approval | Review the diff.
-h ◆ Approval(changelog-entry) · Edit(src/config.rs) refused twice
--   92 - const DEFAULT_MS: u64 = 3;
-+   92 + const DEFAULT_MS: u64 = 5;
-=
-y Allow this edit once? The rule stays in place.
-p ❯ Keep refusing
-p   Allow once
-p   Explain the rule
-s fable-5.2 · fix/timeout-default · ctx 11% · owes: unit
-t Waiting for you · ↑↓ choose · enter confirm
 @@ Edit
-h ◆ Approved(once) · by you · #9
+## A
+h ◆ Approved(once) · by you
+p ● I changed the default to 5 ms.
+d   Line 92 · coverage unknown · receipt 2
+## B
+h ◆ Approved(once) · by you
 c ● Edit(src/config.rs)
-d   ⎿ 1 replacement at line 92 · #10
--   92 - const DEFAULT_MS: u64 = 3;
-+   92 + const DEFAULT_MS: u64 = 5;
+-   - const DEFAULT_MS: u64 = 3;
++   + const DEFAULT_MS: u64 = 5;
+d   Line 92 · coverage unknown · receipt 2
+## C
+h 04 │ ◆ Approved(once) · by you
+c 05 │ ● Edit(src/config.rs) · DEFAULT_MS: 3 → 5
+d        Line 92 · coverage unknown · receipt 2
+## Shared
+> █
+s harbor · fix/timeout · owes: unit
+t Working · ctrl+o output · esc interrupt
+
+@@ Focus | Tab to agents. Main has mail waiting.
+## A
+p ● I changed the default to 5 ms.
+p ● The reviewer says overrides still win.
+p ● I’ll ask tester to check the fallback.
+## B
+y main · live
+c ● Edit(src/config.rs)
+-   - const DEFAULT_MS: u64 = 3;
++   + const DEFAULT_MS: u64 = 5;
+c ● Spawn(reviewer) · done
+p ● The reviewer says overrides still win.
+w ● Spawn(tester) · running
+## C
+y main · live
+c 06 │ ● Spawn(reviewer) · done
+p      ● The reviewer says overrides still win.
+p      ● I’ll ask tester to check the fallback.
+w 07 │ ● Spawn(tester) · running
+h 09 │ ◆ Mail(tester → main) · queued
+## Shared
+> Show the diff
+s harbor · fix/timeout · owes: unit
+t Agents · ↑↓ · ↵ view · x stop · esc back
+a   ● main      Waiting  19.5k tokens  ✉ 1
+a   ✓ reviewer  Done     15.2k tokens
+a ❯ ○ tester    Testing   8.1k tokens
+
+@@ Follow
+## A | Click tester or press Enter for a live preview.
+p ● I’ll ask tester to check the fallback.
+c tester │ ● Mail(main) · queued
+w tester │ ● Run(cargo test timeout)
+## B | Click tester or press Enter to split the view.
+y main · live
+w ● Spawn(tester) · running
 =
-p ● I’ll ask for a review, tests and a docs check.
-c ❯ Message main…
-s fable-5.2 · fix/timeout-default · ctx 12% · owes: unit
-t Working · esc interrupt · ctrl+o receipts
-@@ Focus | F6 and ↑↓, or click tester. The draft stays.
-c ● Edit(src/config.rs)
-d   ⎿ DEFAULT_MS: 3 → 5 · 1 replacement · #10
-c ❯ Check the release notes too
-s fable-5.2 · fix/timeout-default · ctx 19% · owes: unit
-t ↑↓ select · enter split · x stop · f6 draft
-a   ○ reviewer  Read(env.rs)        15.2k tokens
-y     ╰─→ tester · 1 waiting
-a ❯ ○ tester    Run(cargo test …)    8.1k tokens
-a   ○ docs      Read(guide.md)       4.6k tokens
-@@ Follow | Enter or double-click pins tester below main.
-d main · live
-c ● Edit(src/config.rs)
-d   ⎿ DEFAULT_MS: 3 → 5 · 1 replacement · #10
-=
-d tester · live
-c ● Run(cargo test timeout)
-d   ⎿ 2 passed · exit 0
-h ◆ Mail(reviewer) · TIMEOUT_MS=0 means unset. Test zero.
-p ● I’ll add a case for zero.
-c ❯ Check the release notes too
-s fable-5.2 · fix/timeout-default · ctx 19% · owes: unit
-t tester · ↑↓ scroll · esc close split
-a   ○ reviewer  Read(env.rs)        15.2k tokens
-y     ╰─→ tester · received on request 3
-a ❯ ○ tester    Planning next edit   9.9k tokens
-a   ○ docs      Read(guide.md)       4.6k tokens
-@@ Stop | Esc closes the split. Press x, then y; F6 restores the draft.
-r ● Spawn(tester)
-d   ⎿ stopped by operator · 3 requests · 0 edits · 1 run
-c ❯ Check the release notes too█
-s fable-5.2 · fix/timeout-default · ctx 19% · owes: unit
-t main · enter send · f6 agents
-a   ○ reviewer  Read(config.rs)     15.8k tokens
-a   ✗ tester    Stopped              9.9k tokens
-a   ○ docs      Search(TIMEOUT_MS)   5.1k tokens
+y tester · live
+p ● Zero means unset. I’ll tell main.
+c ● Mail(main) · queued
+w ● Run(cargo test timeout)
+## C | Click tester or press Enter. Your draft stays addressed to main.
+y [main] › tester · live
+p      ❯ Check the fallback.
+c 08 │ ● Read(tests/timeout.rs) · whole file
+p      ● Zero means unset. I’ll tell main.
+c 09 │ ● Mail(main) · queued
+w 10 │ ● Run(cargo test timeout)
+## Same as Focus
+
+@@ Stop
+## A | Esc closes the preview. X then Y stops only tester.
+h ◆ Stop(tester) · confirmed by you
+y   Test run interrupted. Effects unknown.
+d   No result was recorded.
+## B | Esc closes the split. X then Y stops only tester.
+h ◆ Stop(tester) · confirmed by you
+d   Run(cargo test timeout)
+y   Test run interrupted. Effects unknown.
+d   No result was recorded.
+## C | Esc or a click on main returns. X then Y stops only tester.
+y main · live
+h 11 │ ◆ Stop(tester) · confirmed by you
+d        Run(cargo test timeout)
+y        Test run interrupted. Effects unknown.
+d        No result was recorded.
+## Shared
+
+p ● I got tester’s note. I’ll add a test for zero.
+> Show the diff
+s harbor · fix/timeout · owes: unit
+t Agents · ↑↓ · ↵ view · esc back
+a   ● main      Writing  20.1k tokens  ✉ new
+a   ✓ reviewer  Done     15.2k tokens
+a ❯ ✗ tester    Stopped   8.1k tokens
+
 @@ Finish
-p ● I added the zero case in tests/timeout.rs.
-h ◆ Stop(blocked)
-y   ⎿ Unit gate has not run against this edit.
-c ● Run(cargo test -p harbor)
-d   ⎿ 3 passed · exit 0 · #24
-p ● Zero now falls back to 5 ms. Explicit overrides still win.
-=
-h ◆ Turn(complete)
-d   ⎿ 2 files changed · unit passed · nothing owed
-c ❯ Check the release notes too█
-s fable-5.2 · fix/timeout-default · ctx 24%
-t Ready · enter send · ctrl+o receipts
-
-## switch | Ledger
-One click swaps the transcript without moving the prompt or agent list. You lose sight of main’s output, so the prompt names who will receive your draft.
-@@ Start
-d $ writfold-agent
-h 01 │ ◆ Session(harbor) · session 7f3a9c
-h 02 │ ◆ Skill(rust) · loaded
-=
-c ❯ Raise the default timeout to 5 ms. Keep explicit overrides.
-p ● I’ll check the fallback first.
-c 04 │ ● Read(src/config.rs)
-d      Lines 90–95 · 178 lines unseen
-d      source  src/config.rs@4f2a91c#L90-L95
-p ● The default is 3 ms. I’ll change just that constant.
-=
-c ❯ To main │
-p main / harbor / fix/timeout-default / ctx 9%
-d Working · ctrl+o ledger · esc interrupt
-@@ Refusal
-r 05 │ ● Edit(src/config.rs)
-r      ✗ Not applied · changelog-entry
-d      rule    .writfold/guards/changelog-entry.toml
-y      owed    Add a CHANGELOG.md entry before editing src/.
-
-p ● I’ll ask to make the code change first.
-=
-c ❯ To main │
-p main / harbor / fix/timeout-default / ctx 10%
-d Working · ctrl+o ledger · esc interrupt
-@@ Approval | Both refusals stay visible.
-r 05 │ ● Edit(src/config.rs) · refused · changelog-entry
-r 08 │ ● Edit(src/config.rs) · refused · changelog-entry
-=
-h ◆ Approval(call 08)
-d   change   DEFAULT_MS: 3 → 5 at line 92
-d   scope    this call only · decision recorded as yours
-y Allow this edit once?
-p ❯ Keep refusing     Allow once     Explain
-d ←→ choose · enter confirm · ctrl+o ledger
-@@ Edit
-h 09 │ ◆ Approved(call 08) · by you · once
-c 10 │ ● Edit(src/config.rs)
-d      1 replacement · write generation 1 → 2
-d      source  src/config.rs@worktree#L92
--   92 - const DEFAULT_MS: u64 = 3;
-+   92 + const DEFAULT_MS: u64 = 5;
-
-p ● I’ll ask for a review, tests and a docs check.
-=
-c ❯ To main │
-p main / harbor / fix/timeout-default / ctx 12%
-d Working · ctrl+o ledger · esc interrupt
-@@ Focus | Tab and ↑↓ select a row. A click skips straight to the live view.
-p [main] · live
-c 10 │ ● Edit(src/config.rs)
-d      DEFAULT_MS: 3 → 5
-p ● Three agents are checking the change.
-w ● Spawn(reviewer)
-w ● Spawn(tester)
-w ● Spawn(docs)
-h ◆ Mail(reviewer → tester) · waiting
-d   ⎿ TIMEOUT_MS=0 means unset. Test zero.
-=
-c ❯ To main │ Check the release notes too
-p main / harbor / fix/timeout-default / ctx 19%
-d ↑↓ move   enter follow   x stop   esc prompt
-a   ○ reviewer  15.2k tokens  Checking overrides
-a ❯ ○ tester     8.1k tokens  Running tests ✉ 1
-a   ○ docs       4.6k tokens  Reading the guide
-@@ Follow | Click tester once or press Enter. Only the transcript switches.
-p [main] › tester · live · read only
-c 12 │ ● Read(tests/timeout.rs)
-d      24 lines
-c 13 │ ● Run(cargo test timeout)
-d      default_timeout ... ok
-d      explicit_timeout ... ok
-h 14 │ ◆ Mail(reviewer → tester) · request 3
-d      TIMEOUT_MS=0 means unset. Test zero.
-p ● I’ll add a case for zero.
-=
-c ❯ To main │ Check the release notes too
-p main / harbor / fix/timeout-default / ctx 19%
-d ↑↓ scroll   esc back to main
-a   ○ reviewer  15.2k tokens  Checking overrides
-a ❯ ○ tester     9.9k tokens  Planning test ✉ ✓
-a   ○ docs       4.6k tokens  Reading the guide
-@@ Stop | Esc or click main to return. Press x, then y to stop tester.
-p [main] · live
-w ● Spawn(reviewer)
-w ● Spawn(tester)
-w ● Spawn(docs)
-h ◆ Mail(reviewer → tester) · waiting
-d   ⎿ TIMEOUT_MS=0 means unset. Test zero.
-h 14 │ ◆ Mail(reviewer → tester) · received
-h 15 │ ◆ Stop(tester) · operator confirmed
-d      Reviewer and docs are still running.
-=
-c ❯ To main │ Check the release notes too
-p main / harbor / fix/timeout-default / ctx 19%
-d ↑↓ move   enter transcript   esc prompt
-a   ○ reviewer  15.8k tokens  Reading config.rs
-a ❯ ✗ tester     9.9k tokens  Stopped
-a   ○ docs       5.1k tokens  Checking examples
-@@ Finish
-c 22 │ ● Edit(tests/timeout.rs)
-d      Added a case for zero
-h 23 │ ◆ Stop(blocked) · unit gate still owed
-c 24 │ ● Run(cargo test -p harbor)
-d      3 passed · exit 0
-p ● Zero now falls back to 5 ms. Explicit overrides still win.
-=
-h 25 │ ◆ Turn(complete)
-d      changes   #10 src/config.rs · #22 tests/timeout.rs
-d      unit      #24 passed
-d      owed      none
-c ❯ To main │ Check the release notes too█
-p main / harbor / fix/timeout-default / ctx 24%
-d Ready · ctrl+o ledger
+## A
+p ● I added a test for zero.
+d   Unit gate passed · receipt 8
+## B
+c ● Edit(tests/timeout.rs) · added a case for zero
+y   Before finishing, run the unit gate.
+c ● Kb(gate run unit)
+d   ⎿ 3 passed · receipt 8
+## C
+c 12 │ ● Edit(tests/timeout.rs) · test zero
+y 13 │   Before finishing, run the unit gate.
+c 14 │ ● Kb(gate run unit)
+d        3 passed · receipt 8
+## Shared
+p ● Zero falls back to 5 ms. Other values still win.
+> Show the diff█
+s harbor · fix/timeout · 1 uncertain call
+t Ready · enter send · ctrl+o output
