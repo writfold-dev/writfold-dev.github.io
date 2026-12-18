@@ -4,10 +4,11 @@ The pre-release introduction to Writfold at **writfold.dev**. Static HTML, CSS a
 
 ## Pages
 
-Four pages, and the detail on GitHub. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them rather than restate them.
+Five pages, and the detail on GitHub. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them rather than restate them.
 
 - `index.html`: six terminal scenes and three cards on the Writfold harness preview. The Session, Refusals and Receipts scenes are real output of `writfold-agent --demo` (a scripted model, canned tools and a table standing in for policy), captured from the turn-kernel branch; Mail, Tree and Loops are planned and say so. The installer is for the standalone Core CLI. The preview runs no commands, calls no provider and shows no real execution records.
 - `concepts.html` (Harness tour): follow the demo's 5 ms default through a receipt trailer, a pre-tool refusal, a reviewer spawn and a stop refusal. Keep the existing `#knowledge`, `#execution`, `#evidence`, `#continuity` and `#improvement` links. The closing section switches to what Core can do today.
+- `harness.html` (Screens): ten design mocks of the harness in the terminal, each scene and frame marked built, partial or planned with its issue. The rows are `scripts/pages/harness-scenes.txt` (format in `scripts/pages/harness.py`), wrapped at 100 cells as the harness lays them out. Only a frame labelled as the demo's own output is a capture; the rest are drawn from the direction and machinery RFCs and must keep their labels honest as issues land.
 - `assurance.html`: distinguish the proposed native checks from Core’s two-clone replay, receiver controls, proof and test boundaries. `#preview` identifies the Core release.
 - `quickstart.html` (Core CLI): install the standalone CLI, optionally use Claude Code (`#claude`), then follow a real change to Harbor across two clones. The command boxes are highlights, not a script for an empty repository.
 - `install.sh`: the installer, served as `https://writfold.dev/install.sh` (see "Releasing the installer").
@@ -19,7 +20,7 @@ Describe only exercised capabilities as running. The [agent design](https://gith
 
 ## Writing pages
 
-`scripts/build_pages.py` writes static HTML from shared parts (head, header, footer, `page`, `copy_line`, the 404 page) and four page sources in `scripts/pages/`.
+`scripts/build_pages.py` writes static HTML from shared parts (head, header, footer, `page`, `copy_line`, the 404 page) and five page sources in `scripts/pages/`.
 
 ```sh
 python3 scripts/build_pages.py

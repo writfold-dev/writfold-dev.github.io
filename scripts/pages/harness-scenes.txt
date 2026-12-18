@@ -1,0 +1,326 @@
+## start | Launch and session start | partial | Injection and skills run today under a script (#466). The interactive look, a real model (#454) and flow start skills (#472) are planned.
+The harness asks Core at session start, before any prompt. What Core injects is shown as a host block (◆, proposed), with the same receipt trailer a tool result gets, so you can see what the model was given. Then the prompt and a two-line footer: where the session is, and what it is doing.
+@@ writfold — ~/src/harbor | planned look
+d $ writfold-agent
+h ◆ Session(start)
+d   ⎿ … 37 earlier lines
+d   ⎿ run fix-timeout-default · step 2 of 4: fix · gates owed: unit [open]
+d   ⎿ decision D-014: timeouts default to 5 ms; an explicit TIMEOUT_MS wins
+d   ⎿ last checkpoint, 17 Dec: the default regressed to 50 in the loader rewrite
+d   ⎿ next: writfold kb resume
+g   ⎿ # coverage=complete source=kb:hook record=ledger:7f3a9c#1
+h ◆ Skill(rust) · the flow's start skill
+d   ⎿ Rust guidelines for harbor: no unwrap in src/, errors carry context, tests beside the code
+d   ⎿ # skill=rust digest=5be1…c20a
+g   ⎿ # coverage=complete source=.writfold/skills/rust.toml record=ledger:7f3a9c#2
+d · policy pinned at 9c41e07: 3 guard rules, 1 delivery mode · skills: rust, review, release-notes
+~ above: the terminal's own scrollback, written once · below: the live region, the only part repainted
+=
+p ❯ █
+=
+d   fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 4%
+d   idle · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+@@ writfold — ~/src/harbor | behaviour built (#466); look planned
+> A session whose rules cannot be read starts no turn.
+d $ writfold-agent
+r ✗ refused at session-start: .writfold/guards/guidelines-first.toml does not parse (line 7: unknown key `requires`)
+y   next: writfold kb lint
+d · no turn was started
+
+## turn | A normal turn | partial | Reads with receipt trailers are built (#468). The prompt lookup (#473), edit (#455) and a real model (#454) are planned.
+A pass prints nothing: the only trace of the policy on a good call is the trailer the host adds after the result. A read shows its trailer and no file dump. An edit shows the one replacement it made and the file's digest before and after.
+@@ writfold — ~/src/harbor | planned look
+c ❯ Restore the 5 ms default.
+h ◆ Kb(find timeout default) · prompt lookup
+d   ⎿ D-014   decision  timeouts default to 5 ms; an explicit TIMEOUT_MS wins
+d   ⎿ N-031   note      the loader rewrite (a41c9e2) changed the fallback to 50
+d   ⎿ unit    gate      cargo test -p harbor · last pass predates a41c9e2
+g   ⎿ # coverage=complete source=kb:find record=ledger:7f3a9c#3
+p ● The default lives in the config loader. Reading it first.
+c ● Read(src/config.rs)
+g   ⎿ # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:7f3a9c#4
+p ● Line 92 falls back to 50. Changing it to 5.
+c ● Edit(src/config.rs)
+d   ⎿ 1 exact replacement at L92
+r   ⎿ -         .unwrap_or(Duration::from_millis(50))
+g   ⎿ +         .unwrap_or(Duration::from_millis(5))
+d   ⎿ sha256 9d0c…41aa → 3fa9…e1b2 · write generation 1 → 2
+g   ⎿ # coverage=complete source=src/config.rs@worktree#L92 record=ledger:7f3a9c#5
+~ two calls passed pre-tool and were recorded at post-tool · neither printed a word about it
+p ● The fallback is 5 ms again. An explicit TIMEOUT_MS still
+d ● main       writing
+=
+p ❯ █
+=
+d   fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 9%
+d   writing · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+@@ writfold — ~/src/harbor | planned (#455)
+> The edit refuses itself when the text is not unique, or the file changed since it was read. Nothing is written.
+r ● Edit(src/config.rs)
+r   ⎿ not applied: `before` occurs 2 times (L92, L131); an edit replaces one exact, unique text
+r   ⎿ # coverage=unknown source=none record=ledger:7f3a9c#6
+r ● Edit(src/config.rs)
+r   ⎿ not applied: src/config.rs changed since it was read (9d0c…41aa then, 77b2…0c15 now); read it again
+r   ⎿ # coverage=unknown source=none record=ledger:7f3a9c#7
+
+## enforce | Enforcement | partial | The four behaviours run today under a script (#483, #466). The operator's question as a prompt in the terminal is planned (#453).
+A refusal is four parts in one order: what was refused, the rule and its file, what is owed, and one next: line that can be run as written. Where the harness can do the owed step itself, it does, and refuses the call once so the model decides again with the context in hand.
+@@ writfold — ~/src/harbor | built: wording from Core (#483)
+> Refused before it ran.
+p ● Line 92 falls back to 50. Changing it to 5.
+r ✗ refused at pre-tool: writfold guard rule guidelines-first (enforced at the harness site): read the Rust guidelines before the code; owes: the harness has not reported a read of docs/rust.md (rule: .writfold/guards/guidelines-first.toml)
+y   next: read docs/rust.md through the harness's read tool
+c ● Read(docs/rust.md)
+g   ⎿ # coverage=complete source=docs/rust.md@4f2a91c#L1-L41 record=ledger:7f3a9c#5
+@@ writfold — ~/src/harbor | behaviour built (#466); look planned
+> The host meets a skill prerequisite itself. One refusal, then the same call passes.
+h ◆ Skill(rust) · loaded by the harness for rule rust-skill-first
+d   ⎿ # skill=rust digest=5be1…c20a
+g   ⎿ # coverage=complete source=.writfold/skills/rust.toml record=ledger:7f3a9c#6
+r ✗ refused at pre-tool, once: rule rust-skill-first requires saw:skill:rust; the harness loaded it and it is now in the model's context
+y   next: send the same call again
+c ● Edit(src/config.rs)
+g   ⎿ # coverage=complete source=src/config.rs@worktree#L92 record=ledger:7f3a9c#7
+@@ writfold — ~/src/harbor | built (#483)
+> A rule's own deny stays a deny, however often it is tried. It never becomes a question.
+r ✗ refused at pre-tool: writfold guard rule vendored-is-frozen (enforced at the harness site): vendor/ is never edited by hand (rule: .writfold/guards/vendored-is-frozen.toml)
+y   next: none for an agent: rule vendored-is-frozen denies this call; choose another call
+p ● I'll try the edit once more.
+r ✗ refused at pre-tool: writfold guard rule vendored-is-frozen (enforced at the harness site): vendor/ is never edited by hand (rule: .writfold/guards/vendored-is-frozen.toml)
+y   next: none for an agent: rule vendored-is-frozen denies this call; choose another call
+@@ writfold — ~/src/harbor | escalation built (#483); the question's look is planned
+> The same call refused twice for the same owed thing goes to the operator. An approval covers this exact call, once.
+r ✗ refused at pre-tool: writfold guard rule changelog-entry (enforced at the harness site): owes: an entry in CHANGELOG.md before src/ changes (rule: .writfold/guards/changelog-entry.toml)
+y   next: edit CHANGELOG.md
+p ● The entry can follow the fix. Sending the edit again.
+r ✗ refused at pre-tool: writfold guard rule changelog-entry (enforced at the harness site): owes: an entry in CHANGELOG.md before src/ changes (rule: .writfold/guards/changelog-entry.toml)
+y   next: edit CHANGELOG.md
+d · call 14 waits for the operator's answer
+~ live region
+y ? Edit(src/config.rs) was refused twice by rule changelog-entry. Let this exact call through, once?
+y   y approve · n keep refusing · esc interrupt
+d   An approval is recorded in the ledger as yours. It does not change the rule.
+d ● main       waiting for the operator
+=
+p ❯ █
+=
+d   fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 14%
+d   waiting for the operator · y approve · n refuse · esc interrupt · ctrl+o output
+
+## stop | Stop | built | Built (#467). The first frame is the demo's own output; the second uses Core's wording under a script.
+The model saying "done" is a call like any other. The stop site asks the project's stop rules; an unmet rule continues the turn with what is owed, at most twice. A turn that still owes something never shows as done.
+@@ writfold — harness preview · scripted mock | built: writfold-agent --demo
+> Refused, the gate run inside the turn, settled.
+p ● The reviewer agrees. Done.
+r ✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]
+y   next: kb gate run unit
+c ● Kb(gate run unit)
+d   ⎿ running 144 tests
+d   ⎿ test result: ok. 144 passed
+g   ⎿ # coverage=complete source=runs/run-demo/gates/unit-0001.json record=ledger:kb gate run unit
+p ● unit is satisfied on this change.
+=
+p ❯ █
+=
+d   scripted mock model · no project · demo
+d   done · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+@@ writfold — ~/src/harbor | built: status wording; footer place line planned
+> Unsettled: the bound is spent and the footer keeps what is owed. Exit code 3.
+p ● The tests were green earlier. Done.
+r ✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix owes gate unit [open]; the turn continues at most 2 times, then ends with this owed (rule: .writfold/guards/finish-with-gates.toml)
+y   next: writfold kb gate run unit
+p ● Nothing else changed. Finishing.
+r ✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix owes gate unit [open]; the turn continues at most 2 times, then ends with this owed (rule: .writfold/guards/finish-with-gates.toml)
+y   next: writfold kb gate run unit
+p ● Done.
+r ✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix owes gate unit [open]; the turn continues at most 2 times, then ends with this owed (rule: .writfold/guards/finish-with-gates.toml)
+y   next: writfold kb gate run unit
+=
+p ❯ █
+=
+d   fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 16%
+d   ended with work owed; next: writfold kb gate run unit · esc interrupt · ctrl+o output · ctrl+…
+
+## agents | Subagents and mail | planned | Planned (#478). The agent rows and their fold into four rows and a count are built in the view (#453).
+A child is another turn in the same engine: its calls pass the same sites, and its grants are what it asked for and its parent holds. Only the main agent's blocks enter the scrollback. A child is one row in the live region; its whole transcript is in the Ctrl+O pager. Its report comes back as the result of the spawn.
+@@ writfold — ~/src/harbor | planned (#478)
+> Spawn with narrowed grants; two agents working.
+~ live region: the spawn is still running, so its block is repainted too
+c ● Spawn(reviewer)
+d   ⎿ task: review the change to src/config.rs; does an explicit override still win?
+d   ⎿ grants asked: read, search, kb, run · given: read, search, kb · dropped: run
+d ● main       Spawn(reviewer)
+d   ○ reviewer   Read(src/config.rs)
+=
+p ❯ █
+=
+d   fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 18% · 1 agent
+d   Spawn(reviewer) · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+@@ writfold — ~/src/harbor | fold built (#453); spawn planned (#478)
+> More than five active agents share four rows and a count.
+c ● Spawn(6 agents)
+d   ⎿ … 2 earlier lines
+d   ⎿ fuzz      grants: read, search, run
+d   ⎿ docs      grants: read, search
+d   ⎿ bench     grants: read, run
+d   ⎿ changelog grants: read, search, edit
+d ● main       Spawn(6 agents)
+d   ○ reviewer   Read(src/config.rs)
+d   ○ tester     Run(cargo test -p harbor timeout)
+d   ○ fuzz       Search(parse_ms)
+d   + 3 more agents working · ctrl+o shows their output
+=
+p ❯ █
+=
+d   fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 19% · 6 agents
+d   Spawn(6 agents) · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+@@ writfold — ~/src/harbor | planned (#478)
+> The report returns as the spawn's result. Mail waits for the recipient's next model request and arrives marked as data.
+c ● Spawn(reviewer)
+d   ⎿ An explicit TIMEOUT_MS still wins; only the fallback changed. No test pins the default.
+g   ⎿ # coverage=complete source=agent:reviewer#turn-1 record=ledger:7f3a9c#12
+h ◆ Mail(tester → main) · delivered with this request, as data
+d   ⎿ default_is_5ms added in tests/config.rs; it fails on a41c9e2 and passes on the work tree.
+g   ⎿ # coverage=complete source=mail:tester#1 record=ledger:7f3a9c#13
+p ● The reviewer agrees and the tester added a test that pins the default.
+r ✗ refused at mail-send: fuzz's box is full (8 waiting); nothing was dropped
+y   next: send again after fuzz's next request
+
+## run | A contained run | planned | Planned (#456).
+There is no raw shell. run is one command under Landlock and seccomp, supervised: it reports its exit status and what changed on disk. A command that hangs becomes an error result, so the turn always ends. A test run through run credits no gate; only Core's own gate run writes a receipt.
+@@ writfold — ~/src/harbor | planned (#456)
+> A supervised command, and a timeout that becomes an error.
+c ● Run(cargo test -p harbor timeout)
+d   ⎿ … 9 earlier lines
+d   ⎿ test config::tests::default_is_5ms ... ok
+d   ⎿ test config::tests::explicit_override_wins ... ok
+d   ⎿ test result: ok. 2 passed; 0 failed; 142 filtered out
+d   ⎿ exit 0 · 3.4 s · contained: write target/ only, no network · changed: 212 files under target/, none elsewhere
+g   ⎿ # coverage=complete source=run:cargo@4f2a91c+worktree record=ledger:7f3a9c#8
+r ● Run(cargo test -p harbor -- --ignored)
+d   ⎿ … 41 earlier lines
+d   ⎿ test net::tests::retries_back_off has been running for over 60 seconds
+r   ⎿ timed out after 120 s · the supervisor ended the command and 3 descendants · changed: unknown
+r   ⎿ # coverage=unknown source=none record=ledger:7f3a9c#9
+@@ writfold — ~/src/harbor | planned (#456); the stop refusal is built (#467)
+> A green run is not a gate. The receipt comes from Core.
+p ● Both tests pass. Done.
+r ✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix owes gate unit [open]; a run credits no gate (rule: .writfold/guards/finish-with-gates.toml)
+y   next: writfold kb gate run unit
+c ● Kb(gate run unit)
+d   ⎿ running 144 tests
+d   ⎿ test result: ok. 144 passed
+g   ⎿ # coverage=complete source=runs/fix-timeout-default/gates/unit-0003.json record=ledger:7f3a9c#11
+p ● unit has a receipt on this change.
+@@ writfold — ~/src/harbor | planned (#456)
+> Where the kernel cannot contain a command, it is refused, not run in the open.
+r ✗ refused at pre-tool: run needs Landlock and seccomp and this kernel offers neither; an uncontained run is off unless you grant it
+y   next: none for an agent; the operator decides
+
+## pager | The pager and a context cut | partial | The Ctrl+O pager is built (#453). The context cut is planned (#457).
+The live region folds a running call to its last four rows and keeps children to one row each. Ctrl+O opens the whole transcript on the alternate screen, every agent's rows included, and closing it gives the inline session back as it was. When the context is cut, a checkpoint draft is written first and the start packet and loaded skills are injected again.
+@@ writfold — harness preview · scripted mock | built: writfold-agent --demo, Ctrl+O
+c ● Edit(src/config.rs)
+g   ⎿ # coverage=complete source=src/config.rs@worktree#L92 record=ledger:edit src/config.rs
+c ● Spawn(reviewer)
+g   ⎿ # coverage=unknown source=none record=ledger:spawn reviewer
+c reviewer │ ❯ Review the change to src/config.rs. Does an explicit override still win?
+p reviewer │ ● Reading the changed lines.
+c reviewer │ ● Read(src/config.rs)
+g reviewer │   ⎿ # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read src/config.rs
+p reviewer │ ● An explicit TIMEOUT_MS still wins; only the fallback changed.
+p ● The reviewer agrees. Done.
+r ✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]
+y   next: kb gate run unit
+c ● Kb(gate run unit)
+d   ⎿ running 144 tests
+d   ⎿ test result: ok. 144 passed
+g   ⎿ # coverage=complete source=runs/run-demo/gates/unit-0001.json record=ledger:kb gate run unit
+p ● unit is satisfied on this change.
+
+d output · rows 13–30 of 30 · ↑↓ j k · PgUp PgDn · g G · esc, q or ctrl+o closes
+@@ writfold — ~/src/harbor | planned (#457)
+> A cut: draft first, then the required rows again.
+d · context at 92% of the window: cutting before the next request
+h ◆ Checkpoint(draft) · pre-compact
+d   ⎿ drafts/7f3a9c.json: the turn so far, 2 open items · a draft is never a checkpoint
+g   ⎿ # coverage=complete source=kb:hook record=ledger:7f3a9c#31
+d ── cut · 61 blocks left the context, 9 kept · ledger:7f3a9c#32 ─────────────────────────────────────
+h ◆ Session(start) · injected again after the cut
+d   ⎿ … 40 earlier lines
+d   ⎿ next: writfold kb resume
+g   ⎿ # coverage=complete source=kb:hook record=ledger:7f3a9c#33
+h ◆ Skill(rust) · injected again after the cut
+d   ⎿ # skill=rust digest=5be1…c20a
+g   ⎿ # coverage=complete source=.writfold/skills/rust.toml record=ledger:7f3a9c#34
+d · reads made before the cut no longer count for rules that say "since the last cut"
+
+## resume | Resume after a crash | planned | Planned (#470).
+Before a call is dispatched its intent is written to an append-only journal. After a crash the journal is read back: a call with an intent and an outcome is settled, and a call with an intent and no outcome is uncertain. An uncertain call is shown, never retried by the harness and never reported as not run.
+@@ writfold — ~/src/harbor | planned (#470)
+d $ writfold-agent --resume
+h ◆ Journal(7f3a9c) · reconciled
+d   ⎿ 23 intents, 22 outcomes · the last line was torn by the crash and is dropped
+d   ⎿ #1–#22   settled: recorded, not run again
+y   ⎿ #23      Run(cargo publish --dry-run): intent written, no outcome: uncertain
+g   ⎿ # coverage=complete source=journal:7f3a9c record=ledger:7f3a9c#24
+y ? Run(cargo publish --dry-run) may or may not have run. The harness will not run it again.
+y   What it could have changed: target/package/. Look first, then ask for it again as a new call if needed.
+h ◆ Session(start) · resumed
+d   ⎿ … 40 earlier lines
+d   ⎿ next: writfold kb resume
+g   ⎿ # coverage=complete source=kb:hook record=ledger:7f3a9c#25
+=
+p ❯ █
+=
+d   fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 6% · 1 uncertain call
+d   idle · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+@@ writfold — ~/src/harbor | planned (#470)
+> A missing journal is no history, not a clean session.
+d $ writfold-agent --resume
+r ✗ refused at session-start: no journal for session 7f3a9c; what ran before cannot be known
+y   next: writfold kb runs
+
+## footer | Footer and status | partial | The two-line footer is built (#453) and shows only what is known. Model, path, branch, context, agents and owed items wait for a real session (#454, #478). Vim motions are later (#479).
+Two lines, each cut to the width so neither wraps. The first says where the session is. The second says what it is doing, then the keys. Nothing is invented: a field the harness does not know is left out.
+@@ writfold — footer variants | built and planned, as marked
+~ built today: the demo knows no model, project or branch
+d   scripted mock model · no project · demo
+d   Read(docs/rust.md) · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+~ planned (#454): idle in a real session
+d   fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 31% · 62.4k tokens
+d   idle · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+~ planned (#478): agents working
+d   fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 44% · 3 agents
+d   Kb(gate run unit) · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+~ built wording (#467): a turn that ended owing something
+d   fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 46% · owes: gate unit
+d   ended with work owed; next: writfold kb gate run unit · esc interrupt · ctrl+o output · ctrl+…
+~ built behaviour (#483), planned look: the policy changed under the session
+r   fable-5.2 · ~/src/harbor · policy moved: .writfold/guards/guidelines-first.toml · calls refused
+d   idle · restart the session to pin the policy again · ctrl+o output · ctrl+c clear, again to exit
+~ built (#453): a narrow terminal cuts each line, it never wraps
+d   fable-5.2 · ~/src/harbor · fix/timeout-d…
+d   writing · esc interrupt · ctrl+o output …
+~ later (#479): Vim motions in the prompt
+p ❯ Restore the 5 ms █efault.
+=
+d   fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 31%
+d   -- NORMAL -- · idle · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+
+## deliver | Deliver and publish | planned | Planned (#469, #475).
+The model names a candidate and the host sends its bytes. The checks run over exactly those bytes, so what is posted cannot differ from what was checked. A commit typed into run is recognised and judged at the publish site too.
+@@ writfold — ~/src/harbor | planned (#469)
+c ● Kb(deliver commit-message)
+r   ⎿ line 3: "see D-041" cites a decision that does not exist; did you mean D-014?
+r   ⎿ # coverage=complete source=kb:deliver record=ledger:7f3a9c#15
+r ✗ refused at deliver: mode commit-message: 1 stale citation; the candidate is not ready (mode: .writfold/deliveries/commit-message.toml)
+y   next: fix line 3, then kb deliver commit-message
+c ● Kb(deliver commit-message)
+d   ⎿ ready · candidate sha256 81d4…f09a · 6 lines
+g   ⎿ # coverage=complete source=kb:deliver record=ledger:7f3a9c#16
+c ● Run(git commit)
+d   ⎿ the host committed the candidate's bytes: sha256 81d4…f09a
+d   ⎿ [fix/timeout-default 5c3e7b1] Restore the 5 ms timeout default
+g   ⎿ # coverage=complete source=run:git@5c3e7b1 record=ledger:7f3a9c#17
+p ● Committed as 5c3e7b1.

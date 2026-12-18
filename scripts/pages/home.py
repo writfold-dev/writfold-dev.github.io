@@ -24,7 +24,7 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
         <article><span>02 / Policy</span><h3>Seventeen places to say no.</h3><p>Your rules, plans and delivery modes are checked from session start to session end. A pass prints nothing. A refusal ends in one <code>next:</code> line. A check that can’t answer is a refusal.</p><a href="/concepts.html#execution">See a refusal →</a></article>
         <article><span>03 / Proof</span><h3>The turn is proved.</h3><p>The rule for what a turn may do next is proved in Lean over the Rust. That proof is on a pull request, not in a release.</p><a href="/assurance.html#boundary">Where proof ends →</a></article>
       </div>
-      <p class="fine-print">Planned: real model providers, flows for your own way of working, subagent mail and Vim motions. Code Mode is set aside. Written in Rust, with no plugins. Latency budgets are targets, not measurements. <a href="/concepts.html">Take the tour →</a></p>
+      <p class="fine-print">Planned: real model providers, flows for your own way of working, subagent mail and Vim motions. Code Mode is set aside. Written in Rust, with no plugins. Latency budgets are targets, not measurements. <a href="/concepts.html">Take the tour →</a> · <a href="/harness.html">See every screen →</a></p>
     </section>
     <section class="chapter" id="what" aria-labelledby="what-title">
       <p class="eyebrow">Available now · Writfold Core</p>
