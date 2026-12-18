@@ -24,8 +24,8 @@
       "words": 1200
     },
     "harness.html": {
-      "raw": 61440,
-      "words": 1400
+      "raw": 20480,
+      "words": 800
     },
     "harness-ideas.html": {
       "raw": 40960,
@@ -41,13 +41,15 @@
     }
   },
   "exceptions": [
-    {"file": "index.html", "measure": "words", "limit": 600, "reason": "#449: includes the text of three terminal scenes (the real demo transcript, its refusals and its receipts), even the two inactive tabs."},
-    {"file": "totals", "measure": "css_raw", "limit": 24576, "reason": "#449: responsive terminal, full-screen dialog, and the CLI install section."},
+    {"file": "index.html", "measure": "words", "limit": 1600, "reason": "#449: includes the text of three terminal scenes (the real demo transcript, its refusals and its receipts), even the two inactive tabs. Home slider: the 26 final screens are the hero, listed whole for no-JS readers (about 48 KiB of rows plus captions); harness.html now lists them instead of repeating the frames."},
+    {"file": "totals", "measure": "css_raw", "limit": 26624, "reason": "#449: responsive terminal, full-screen dialog, and the CLI install section. Home slider: design-mock and screenshot chips and the screens list."},
     {"file": "totals", "measure": "js_raw", "limit": 7680, "reason": "#449: local preview tabs, keyboard controls and expanded view; no framework."},
     {"file": "totals", "measure": "home_cold_gzip", "limit": 245760, "reason": "#449: include the train illustration (110 KiB AVIF) and two local subset variable fonts (97 KiB)."},
-    {"file": "totals", "measure": "allowlist_raw", "limit": 507904, "reason": "#449: include the illustration, fonts and OFL notices as well as the interactive preview. #453: harness.html draws ten screens as 100-column terminal frames (about 52 KiB of rows). The layout comparison adds 15 frames beyond the original nine subagent mocks (16 KiB extra HTML budget). #543: decisions.html draws the operator's boxes the same way (about 34 KiB)."},
+    {"file": "totals", "measure": "allowlist_raw", "limit": 516096, "reason": "#449: include the illustration, fonts and OFL notices as well as the interactive preview. #453: harness.html draws ten screens as 100-column terminal frames (about 52 KiB of rows). The layout comparison adds 15 frames beyond the original nine subagent mocks (16 KiB extra HTML budget). #543: decisions.html draws the operator's boxes the same way (about 34 KiB). Home slider: the 26 final screens are the hero, listed whole for no-JS readers (about 48 KiB of rows plus captions); harness.html now lists them instead of repeating the frames."},
     {"file": "totals", "measure": "pages", "limit": 7, "reason": "#543: harness.html is at its word limit, so the operator's boxes (ask, permission, auto mode, tool roots, a child asking) are a page of their own, decisions.html, linked from it."},
-    {"file": "totals", "measure": "page_raw", "limit": 194560, "reason": "#543: decisions.html, thirteen 100-column terminal frames (about 34 KiB)."},
-    {"file": "totals", "measure": "generator", "limit": 114688, "reason": "#543: the rows of decisions.html (scripts/pages/decisions-scenes.txt, about 14 KiB) and the box painter in scripts/term.py."}
+    {"file": "totals", "measure": "page_raw", "limit": 200704, "reason": "#543: decisions.html, thirteen 100-column terminal frames (about 34 KiB). Home slider: the 26 final screens are the hero, listed whole for no-JS readers (about 48 KiB of rows plus captions); harness.html now lists them instead of repeating the frames."},
+    {"file": "totals", "measure": "generator", "limit": 114688, "reason": "#543: the rows of decisions.html (scripts/pages/decisions-scenes.txt, about 14 KiB) and the box painter in scripts/term.py."},
+    {"file": "index.html", "measure": "raw", "limit": 70000, "reason": "Home slider: the 26 final screens are the hero, listed whole for no-JS readers (about 48 KiB of rows plus captions); harness.html now lists them instead of repeating the frames."},
+    {"file": "totals", "measure": "words", "limit": 5000, "reason": "Home slider: the 26 final screens are the hero, listed whole for no-JS readers (about 48 KiB of rows plus captions); harness.html now lists them instead of repeating the frames."}
   ]
 }

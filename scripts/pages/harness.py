@@ -1,7 +1,7 @@
 """Terminal mocks of the harness, each marked built, partial or planned.
 
-harness.html is one slider of the final screens (`harness-scenes.txt`, format in `slides`), on the
-home page's tab component. decisions.html keeps scenes: `## id | title | state | status`,
+The home page holds the slider of the final screens (`screens.py`, data in `harness-scenes.txt`);
+harness.html lists them. decisions.html keeps scenes: `## id | title | state | status`,
 a caption, then frames (`@@ bar title | label`, an optional `> ` sentence, and rows).
 The rows are painted by `scripts/term.py`, which documents their tone letters.
 """
@@ -9,6 +9,7 @@ from html import escape
 import re
 
 from build_pages import ISSUES, SITE, page
+from pages.screens import KIND, chip, issues, scenes
 from term import rows
 
 
@@ -27,10 +28,6 @@ def parse(text):
             scene['frames'].append({'bar': bar, 'label': label, 'says': says, 'lines': lines})
         scenes.append(scene)
     return scenes
-
-
-def issues(text):
-    return re.sub(r'#(\d+)', rf'<a href="{ISSUES}\1">#\1</a>', escape(text))
 
 
 def window(frame):
@@ -53,52 +50,18 @@ def section(number, scene):
     </section>'''
 
 
-def slides(text):
-    """`## id | title | state | issues[ | width]`, a caption, then the rows of one frame."""
-    out = []
-    for block in text.strip().split('\n\n## '):
-        head, caption, *lines = block.removeprefix('## ').split('\n')
-        sid, title, state, status, *width = (part.strip() for part in head.split('|'))
-        out.append({'id': sid, 'title': title, 'state': state, 'status': status, 'caption': caption,
-                    'lines': lines, 'width': int(width[0]) if width else 100})
-    return out
-
-
-def slide(n, s):
-    return f"""        <div class="scene" data-scene="{s['id']}">
-          <p class="says"><span class="state {s['state']}">{s['state']}</span> <b>{n:02} · {escape(s['title'])}.</b> {escape(s['caption'])} <small>{issues(s['status'])}</small></p>
-<pre class="t" tabindex="0" style="--w:{s['width']}ch">{rows(s['lines'], s['width'])}</pre>
-        </div>"""
-
-
-scenes = slides((SITE / 'scripts/pages/harness-scenes.txt').read_text(encoding='utf-8'))
 RFC = 'https://github.com/writfold-dev/writfold/blob/main/docs/rfcs/2026-12-18-harness-final-design.md'
-tabs = ''.join(f'<button role="tab" id="{s["id"]}" aria-selected="{str(n == 1).lower()}" aria-controls="screen"{"" if n == 1 else " tabindex=-1"}>{n:02} {escape(s["title"])}</button>'
-               for n, s in enumerate(scenes, 1))
+SHOTS = f'{sum(s["kind"] == "shot" for s in scenes)} of {len(scenes)} are screenshots today.'
 harness = f"""  <main id="main" class="wrap" tabindex="-1">
     <section class="hero" aria-labelledby="harness-title">
       <p class="eyebrow">Harness screens · The final design</p>
       <h1 id="harness-title">One session.<br><span>Every screen.</span></h1>
-      <p class="lede">The Writfold harness in the terminal, from launch to resume: {len(scenes)} screens of one session, in order. This is the <a href="{RFC}">decided design</a>. The frames are mocks, not captures. No model, project or command ran, and harbor is an invented project.</p>
+      <p class="lede">The Writfold harness in the terminal, from launch to resume: {len(scenes)} screens of one session, in order. This is the <a href="{RFC}">decided design</a>. The slider is on <a href="/#terminal">the home page</a>. The frames are design mocks until a screen is built and captured. No model, project or command ran, and harbor is an invented project.</p>
     </section>
-    <p class="fine-print key"><span class="state partial">partial</span> names what is built on the product’s main branch and the issue for the rest. No screen is wholly <span class="state built">built</span> yet: each waits for at least one detail of this design. <span class="state planned">planned</span> names the issue that will build it. Use the tabs, the arrows or the left and right keys; without scripts every screen is listed.</p>
-    <section class="mock" id="terminal" aria-label="The final screens">
-      <div id="demo">
-        <div class="toolbar">
-          <div class="tabs" hidden role="tablist" aria-label="Screens">{tabs}</div>
-          <span class="steps" hidden><button data-step="-1" aria-label="Previous screen">←</button><button data-step="1" aria-label="Next screen">→</button></span>
-        </div>
-        <div class="window">
-          <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold <span class="dim">—</span> ~/src/harbor</span>
-            <button class="icon" hidden id="expand" title="Expand preview" aria-label="Expand preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" /></svg></button>
-          </div>
-          <div id="screen" role="tabpanel" aria-labelledby="{scenes[0]['id']}" tabindex="0">
-{chr(10).join(slide(n, s) for n, s in enumerate(scenes, 1))}
-          </div>
-        </div>
-      </div>
-    </section>
-    <dialog aria-label="Expanded screens"></dialog>
+    <p class="fine-print key">Each screen carries two marks. {chip('mock')} means the frame is drawn from the decided design; {chip('shot')} means it is a capture of the real app. {SHOTS} <span class="state partial">partial</span> names what is built on the product’s main branch and the issue for the rest. No screen is wholly <span class="state built">built</span> yet: each waits for at least one detail of this design. <span class="state planned">planned</span> names the issue that will build it. <a href="/#terminal">Use the slider on the home page</a>; the list below links to each screen.</p>
+    <ol class="screens">
+{chr(10).join(f'      <li><a href="/#{s["id"]}">{escape(s["title"])}</a> {chip(s["kind"])} <span class="state {s["state"]}">{s["state"]}</span> <small>{issues(s["status"])}</small></li>' for s in scenes)}
+    </ol>
     <section class="mock" id="decided" aria-labelledby="decided-title">
       <p class="eyebrow">What was decided</p>
       <h2 id="decided-title">True first. Then familiar.</h2>

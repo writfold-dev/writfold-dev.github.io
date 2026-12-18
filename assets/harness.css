@@ -34,3 +34,18 @@
 .says a { color: inherit; }
 dialog .mock, dialog #demo { border: 0; padding: 0; }
 @media (max-width: 700px) { #demo .tabs { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; } }
+/* What a frame is: a design mock (dashed, copper) or a screenshot of the real app (solid, green). */
+.kind { display: inline-flex; align-items: center; gap: .4em; font: 600 .7rem/1.6 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: .05rem .55rem; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.kind::before { content: ""; width: .5em; height: .5em; border-radius: 50%; border: 1.5px solid currentColor; }
+.kind.mock { color: var(--accent-text); border-style: dashed; }
+.kind.shot { color: var(--terminal-green); background: var(--brand-soft); }
+.kind.shot::before { background: currentColor; }
+.window .kind.mock { color: var(--t-amber); }
+.window .kind.shot { color: #8FCBA6; background: transparent; }
+.window .says .state.built { color: #8FCBA6; } .window .says .state.partial { color: #E0B04E; } .window .says .state { color: var(--t-amber); }
+.screens { padding: 0; margin: 0 0 3rem; list-style: none; display: grid; gap: .55rem 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%,26rem), 1fr)); counter-reset: s; }
+.screens li { counter-increment: s; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; border-bottom: 1px solid var(--hairline); padding-bottom: .55rem; }
+.screens li::before { content: counter(s, decimal-leading-zero); font: 500 .8rem var(--mono); color: var(--ink-2); }
+.screens a { font-weight: 600; }
+.screens small { font: 500 .78rem var(--mono); color: var(--ink-2); flex-basis: 100%; }
+.screens small a { font-weight: 500; }
