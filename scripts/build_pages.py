@@ -11,8 +11,8 @@ RELEASED = "15 December 2026"
 RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
 ALT = ("Writfold’s folded W. Pick up where you left off. "
-       f"Coding agent design preview. Core {VERSION}.")
-NAV = [("/concepts.html", "Agent tour"), ("/assurance.html", "Assurance"), ("/quickstart.html", "Core CLI")]
+       f"Harness preview. Core {VERSION}.")
+NAV = [("/concepts.html", "Harness tour"), ("/assurance.html", "Assurance"), ("/quickstart.html", "Core CLI")]
 GUIDE = "https://github.com/writfold-dev/writfold/blob/main/docs/guide/"
 DOCS = GUIDE + "README.md"
 NEWS = "https://github.com/writfold-dev/writfold/blob/main/docs/news/README.md"
@@ -115,7 +115,7 @@ def copy_line(command, label):
             'aria-live="polite" hidden>Copy</button></div>')
 
 
-NOT_FOUND = '''  <main id="main" class="wrap error-page" tabindex="-1"><p class="eyebrow">404 / Page not found</p><h1>This page is off the map.</h1><p>The address may have changed, or the page may never have existed.</p><div class="actions"><a class="button" href="/#terminal">Preview the agent</a><a href="/concepts.html">Agent tour</a><a href="/quickstart.html">Install Core</a></div></main>
+NOT_FOUND = '''  <main id="main" class="wrap error-page" tabindex="-1"><p class="eyebrow">404 / Page not found</p><h1>This page is off the map.</h1><p>The address may have changed, or the page may never have existed.</p><div class="actions"><a class="button" href="/#terminal">Preview the harness</a><a href="/concepts.html">Harness tour</a><a href="/quickstart.html">Install Core</a></div></main>
 '''
 
 

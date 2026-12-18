@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Writfold’s folded W. Pick up where you left off. Coding agent design preview. Core v0.6.0-dev.80.">
+  <meta property="og:image:alt" content="Writfold’s folded W. Pick up where you left off. Harness preview. Core v0.6.0-dev.80.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#16221E" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
@@ -29,43 +29,41 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header wrap">
     <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>Writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/concepts.html">Agent tour</a><a href="/assurance.html" aria-current="page">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Docs <span aria-hidden="true">↗</span></a><a href="https://github.com/writfold-dev/writfold">GitHub <span aria-hidden="true">↗</span></a></nav>
+    <nav aria-label="Main navigation"><a href="/concepts.html">Harness tour</a><a href="/assurance.html" aria-current="page">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Docs <span aria-hidden="true">↗</span></a><a href="https://github.com/writfold-dev/writfold">GitHub <span aria-hidden="true">↗</span></a></nav>
     <label class="theme-control" hidden><span class="visually-hidden">Theme</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 13.3a9 9 0 0 1-10.1-10A9 9 0 1 0 20.8 13.3Z"/></svg><select title="Theme" id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
   </header>
   <main id="main" class="wrap" tabindex="-1">
     <section class="hero" aria-labelledby="assurance-title">
       <p class="eyebrow">Assurance</p>
       <h1 id="assurance-title">“Tests passed.”<br><span>On which patch?</span></h1>
-      <p class="lede">You changed one line after the tests passed. Does the old result still count? See what the <a href="/concepts.html">planned coding agent</a> would show you and what Core can verify today.</p>
+      <p class="lede">You changed one line after the tests passed. Does the old result still count? See what the <a href="/concepts.html">harness preview</a> shows and what Core can verify today.</p>
     </section>
     <nav class="route" aria-label="On this page"><a href="#unknown"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M16 10h38l10 10v38H16z"/><path d="M54 10v10h10M25 23h17m-17 9h12m-12 9h9"/><circle class="sheet" cx="56" cy="39" r="14"/><path d="M66 49l12 12M50 39h12"/><circle class="spot" cx="56" cy="39" r="3"/></svg>Read</a><a href="#policy"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M46 5 72 15v17q0 20-26 33Q20 52 20 32V15z"/><path class="tick" d="m33 33 9 9 18-20"/></svg>Policy</a><a href="#replay"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M14 13h43v45H14z"/><path d="M23 23h20m-20 9h13m-13 9h11"/><circle class="sheet" cx="61" cy="41" r="20"/><path d="M61 28v13l10 6"/><circle class="spot" cx="61" cy="41" r="3"/></svg>Replay</a><a href="#receiver"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M9 12h43v33H9z"/><path class="sheet" d="M41 25h42v33H41z"/><path d="M9 20h43m-11 13h42"/><path class="tick" d="M22 32v17h11m-5-5 5 5-5 5M68 45H54m5-5-5 5 5 5"/></svg>Receive</a><a href="#boundary"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M10 13l36 6 36-6v42l-36 6-36-6z"/><path d="M46 19v42m-28-37 20 3m-20 6 20 3m-20 6 12 2"/><path class="tick" d="M55 37l6 6 13-16"/></svg>Proof</a></nav>
 
     <section id="unknown" class="section" aria-labelledby="unknown-title">
-      <div class="section-heading"><p class="eyebrow">Agent design preview</p><h2 id="unknown-title">Did the agent get the whole line?</h2></div>
+      <div class="section-heading"><p class="eyebrow">Harness preview</p><h2 id="unknown-title">Did the agent get the whole line?</h2></div>
       <div>
-        <p>The fallback delay changed from 5 to 50 ms. A tool could read the right line and still lose the zero when building the next model request. The terminal alone can’t tell you.</p>
+        <p>The fallback delay is 50 ms and should be 5. A tool could read the right line and still lose the zero on its way to the model. The terminal alone can’t tell you.</p>
         <details class="sample" open>
-          <summary>Illustration · a dropped byte</summary>
-          <pre>Snapshot       fallback=5<b>0</b>
-Tool result    fallback=5<b>0</b>
-Next request   fallback=5</pre>
-          <p>The request should stop here. Even if both digits made it through, you still wouldn’t know whether the model noticed the change.</p>
+          <summary>Mock output · a partial read</summary>
+          <pre># coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read</pre>
+          <p>In the scripted demo, each tool result ends with a trailer: how much it covered, what was left, the file and revision, and the record. That output is canned. It shows the shape, not a measurement.</p>
         </details>
-        <p>For the <a href="https://github.com/writfold-dev/writfold/issues/450">first agent milestone</a>, we plan to check the tool’s answer against the file you chose, then compare that answer with the actual request to the model.</p>
+        <p>Planned: compare the tool’s answer with the actual request to the model, for the <a href="https://github.com/writfold-dev/writfold/issues/450">first agent milestone</a>.</p>
       </div>
     </section>
 
     <section id="policy" class="section" aria-labelledby="policy-title">
-      <div class="section-heading"><p class="eyebrow">Agent design preview</p><h2 id="policy-title">Who can run a test?</h2></div>
+      <div class="section-heading"><p class="eyebrow">Harness preview</p><h2 id="policy-title">Who can say no?</h2></div>
       <div>
-        <p>Give a reviewer permission to read a patch without letting it run commands. Writfold checks your project’s rules before acting, even when an agent starts a review. The reviewer can’t take more permissions than the agent that started it.</p>
-        <details class="sample">
-          <summary>Review a request · run the resolver tests</summary>
-          <p><strong>Read-only reviewer:</strong> no shell. Asking for a test doesn’t grant permission to run it.</p>
-          <p><strong>Patch author:</strong> if the test needs your approval, review the exact command and patch. Switch branches and the same approval won’t carry over.</p>
-          <p><strong>Interrupted:</strong> if you quit before the test reports back, Writfold should tell you what it knows and wait rather than try again on its own.</p>
+        <p>The design asks Writfold’s policy at seventeen sites, from session start to session end, before an effect runs. The list is closed. A site that doesn’t answer in time counts as a refusal, never a pass. Your rules, plans and delivery modes are the same files Core reads.</p>
+        <details class="sample" open>
+          <summary>Mock output · a refusal</summary>
+          <pre>✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]
+  next: kb gate run unit</pre>
+          <p>A pass prints nothing. A refusal names the rule and one command. In the demo a table stands in for the policy, not a real project’s rules.</p>
         </details>
-        <p>These are <a href="https://github.com/writfold-dev/writfold/blob/main/docs/rfcs/2026-12-16-witnessed-turn.md">design requirements</a>, not results from a released agent.</p>
+        <p>Real policy at the sites, delivery checks such as prose lints, and a reviewer that can’t take more permissions than the agent that started it are planned. See the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/rfcs/2026-12-18-harness-machinery.md">machinery RFC</a> and <a href="https://github.com/writfold-dev/writfold/blob/main/docs/rfcs/2026-12-16-witnessed-turn.md">design requirements</a>.</p>
       </div>
     </section>
 
@@ -95,7 +93,8 @@ Damage the receipt    design <b>open</b> · invalid record</pre>
     <section id="boundary" class="section" aria-labelledby="boundary-title">
       <div class="section-heading"><p class="eyebrow">Core today / Assurance</p><h2 id="boundary-title">Where proof ends.</h2></div>
       <div>
-        <p><strong>Proved in Lean.</strong> For the inputs supplied, specific <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#proved">Rust decision functions</a> determine which step is current, whether a gate is met and whether a guard passes. Read the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/writfold/laws.md">laws</a>.</p>
+        <p><strong>Proved in Lean, on a branch.</strong> The turn kernel, the rule for what a harness turn may do next, has Lean proofs over the Rust: nothing dispatches without a pass, nothing unrecorded reaches the model, and a turn can’t end settled without the stop check. They are on an <a href="https://github.com/writfold-dev/writfold/pull/485">open pull request</a>, not in a release, and the harness that would use them is a mock.</p>
+        <p><strong>Proved in Lean, released.</strong> For the inputs supplied, specific <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#proved">Rust decision functions</a> determine which step is current, whether a gate is met and whether a guard passes. Read the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/writfold/laws.md">laws</a>.</p>
         <p><strong>Model-checked.</strong> Bounded TLA+ models explore crashes and competing writers in the <a href="https://github.com/writfold-dev/writfold/blob/main/spec/KbWrite.tla">write protocol</a> and <a href="https://github.com/writfold-dev/writfold/blob/main/spec/RunGraph.tla">run graph</a>. These are <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#model-checked">protocol checks</a>, not proofs of the filesystem.</p>
         <p><strong>Tested.</strong> <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#tested">Reader and interruption tests</a> exercise how Core gets facts from files and recovers from interrupted writes.</p>
         <p><strong>Trusted.</strong> A name supplied with <code>--by</code> is not authentication. Neither a receipt nor a proof establishes that the model’s answer is correct. See the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#trusted-not-checked">trust assumptions</a> and <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#claims-register">claims register</a>.</p>
@@ -105,7 +104,7 @@ Damage the receipt    design <b>open</b> · invalid record</pre>
     <section id="preview" class="section" aria-labelledby="preview-title">
       <div class="section-heading"><p class="eyebrow">Release status</p><h2 id="preview-title">Core v0.6.0-dev.80</h2></div>
       <div>
-        <p><a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.80">Released 15 December 2026</a> for Linux x86_64 or WSL2. This pre-release includes the CLI and read-only watch view. Commands and formats may change. The coding agent is still a <a href="https://github.com/writfold-dev/writfold/issues/449">design preview</a>.</p>
+        <p><a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.80">Released 15 December 2026</a> for Linux x86_64 or WSL2. This pre-release includes the CLI and read-only watch view. Commands and formats may change. The harness is a <a href="https://github.com/writfold-dev/writfold/issues/449">preview</a> that plays scripted output. It has no release.</p>
         <p><a href="/quickstart.html#install">Install Core →</a> · <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/changes.md">Release notes</a> · <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Guides</a> · <a href="https://github.com/writfold-dev/writfold/milestones">Milestones</a> · <a href="https://github.com/writfold-dev/writfold/issues/">Issues</a></p>
       </div>
     </section>
@@ -113,7 +112,7 @@ Damage the receipt    design <b>open</b> · invalid record</pre>
   <footer class="site-footer wrap">
     <div class="footer-line">
       <span class="footer-credit">© 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/concepts.html">Agent tour</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Guides</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/news/README.md">News</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <a href="/concepts.html">Harness tour</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Guides</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/news/README.md">News</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Core pre-release</span>
     </div>
     <p class="footer-note">This site uses no analytics.</p>

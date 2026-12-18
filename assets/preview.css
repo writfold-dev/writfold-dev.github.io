@@ -174,3 +174,8 @@ html:has(dialog[open]) { overflow: hidden; }
   html { scroll-behavior: smooth; }
   .button, button, a { transition: background-color .15s, color .15s, border-color .15s; }
 }
+
+/* Real transcript lines from the harness demo */
+.raw { border-left: 0; padding-left: 0; margin: 0 0 1em; }
+.window .cy { color: #7fd6e0; font-weight: 600; }
+.window .warm { color: var(--warm); }

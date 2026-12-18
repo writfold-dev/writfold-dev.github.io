@@ -4,86 +4,57 @@ from diagrams import route
 
 concepts = f'''  <main id="main" class="wrap" tabindex="-1">
     <section class="hero" aria-labelledby="concepts-title">
-      <p class="eyebrow">Agent tour · Design preview</p>
-      <h1 id="concepts-title">One bug.<br><span>Two ways out.</span></h1>
-      <p class="lede">A package depends on itself. Your build hangs. Follow the bug from the <a href="/#terminal">interactive preview</a> as you compare two fixes, ask for a review and pick up the work the next day.</p>
+      <p class="eyebrow">Harness tour · Preview</p>
+      <h1 id="concepts-title">One default.<br><span>Two refusals.</span></h1>
+      <p class="lede">Follow the scripted demo as an agent restores a 5 ms default. It is mock output from a pull request: a scripted model, canned tools and a table standing in for your rules. Core, the CLI, is the part you can install today.</p>
     </section>
-    {route(('knowledge', 'Read', 'read'), ('execution', 'Edit', 'edit'), ('branches', 'Branch', 'branch'), ('evidence', 'Run', 'run'), ('continuity', 'Resume', 'resume'))}
-{chapter('knowledge', '01 / Read', 'Why does it hang?', '''<p>Choose the project and confirm the run, the record of this fix. Writfold brings back yesterday’s note: the build only hangs when a dependency leads back to a package you’ve already visited.</p>
+    {route(('knowledge', 'Read', 'read'), ('execution', 'Edit', 'edit'), ('branches', 'Review', 'branch'), ('evidence', 'Stop', 'run'), ('continuity', 'Resume', 'resume'))}
+{chapter('knowledge', '01 / Read', 'What did it actually see?', '''<p>The agent opens the config loader. The tool answers with the lines and a trailer in Core’s receipt language.</p>
         <details class="sample" open>
-          <summary>❯ Find the cycle in the resolver.</summary>
-          <pre>graph.rs · lines 92–95 of 184
-
-fn visit(&amp;mut self, node: NodeId) {
-    self.visit_deps(node);
-    <b>self.visited.insert(node);</b>
-}</pre>
-          <p>The node gets marked on the way out. A package that points back to itself never gets that far.</p>
+          <summary>Read(src/config.rs)</summary>
+          <pre># coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read</pre>
+          <p>Partial means the agent saw six lines and 178 are unread. In the design, the record is written before the model sees the answer, and a read that can’t say what it covered is <code>unknown</code>, never a pass.</p>
         </details>
-        <p>Start with <code>read</code>. Search for callers, open a few lines or look up an earlier decision without giving the agent a shell. If a result gets cut short, see where it stopped and ask for the next page.</p>
-        <p>Every session uses Writfold Core. That’s where the agent finds the project’s knowledge base, skills and last checkpoint. Core also applies your project’s rules and tracks the checks each step needs.</p>''')}
-{chapter('execution', '02 / Edit', 'Mark it on the way in.', '''<p>Ask the agent to skip nodes it’s already seen. The <code>edit</code> tool replaces only text the agent read, and only if it matches once in the file. If a change needs your approval, review the exact diff first.</p>
+        <p>The harness has six tools: <code>read</code>, <code>search</code>, <code>edit</code>, <code>run</code>, <code>kb</code> and <code>skill</code>. <code>kb</code> is the Core verb you already know, run inside the session.</p>''')}
+{chapter('execution', '02 / Edit', 'Read the guideline first.', '''<p>The agent tries to edit. Your project’s rule says an edit to a Rust file owes a whole read of <code>docs/rust.md</code>. The edit is refused before it runs.</p>
         <details class="sample" open>
-          <summary>edit · graph.rs · patch A</summary>
-          <pre><ins>+ if self.visited.contains(&amp;node) {
-+     return;
-+ }
-+ self.visited.insert(node);</ins>
-  self.visit_deps(node);
-<del>− self.visited.insert(node);</del></pre>
-          <p>Try the change in a private copy. Your checkout stays untouched. Export the patch for review when you’re ready.</p>
+          <summary>refused at pre-tool</summary>
+          <pre>✗ refused at pre-tool: rule guidelines-first: an edit to **/*.rs owes a whole read of docs/rust.md since the last cut
+  next: read docs/rust.md</pre>
+          <p>A pass prints nothing. A refusal prints the rule, what it owes and one line to run. The agent reads the file and the edit goes through.</p>
         </details>
-        <details class="sample">
-          <summary>What if you save the file while reviewing?</summary>
-          <p>Even a change above the highlighted lines invalidates the old approval. Writfold asks for a fresh read so you can compare against the new version.</p>
+        <p>In the design, the policy is asked at seventeen sites, from session start to session end. The list is closed, and a site that doesn’t answer in time counts as a refusal. Where the harness can do the missing step itself, such as loading a skill, it will, and the agent retries with it in hand. That second part is planned.</p>''')}
+{chapter('branches', '03 / Review', 'Ask another agent.', '''<p>The agent spawns a reviewer. In the demo the spawn is scripted and its receipt says <code>coverage=unknown</code>: the harness knows it asked, not what the reviewer saw.</p>
+        <details class="sample" open>
+          <summary>Spawn(reviewer)</summary>
+          <pre># coverage=unknown source=none record=ledger:spawn reviewer</pre>
+          <p>Real subagents, mail between sessions on a machine, session trees and loops are planned. The terminal preview shows them as illustrations.</p>
         </details>''')}
-{chapter('branches', '03 / Branch &amp; review', 'Keep both ideas open.', '''<p>What happens with a chain ten thousand packages deep? Leave the small fix with a reviewer. Open <code>/tree</code>, preview the failing case and submit a new prompt there to try a walk without recursion.</p>
+{chapter('evidence', '04 / Stop', 'Done needs a result.', '''<p>The agent says it’s done. Your plan’s current step owes a gate called <strong>unit</strong>, so the turn can’t end settled.</p>
         <details class="sample" open>
-          <summary>A · Keep the recursive walk</summary>
-          <pre><b>scout → tester@fixtures</b>
-Does the suite cover a package pointing to itself?
-
-<b>tester@fixtures → scout</b>
-Only two-node cycles. I’ll add a self-loop fixture.</pre>
-          <p>Pair two sessions on your machine to ask the test agent directly. A queued question is still waiting in the inbox. You can watch the reviewer work without redirecting the answer.</p>
-        </details>
-        <details class="sample">
-          <summary>B · Try an explicit stack</summary>
-          <pre><b>❯ Try an iterative walk. Keep dependency order.</b></pre>
-          <p>Start from the earlier files in a separate workspace. Choose what the new branch can do and how much of the remaining budget it can spend. The reviewer and its messages stay on A.</p>
-        </details>
-        <p>Keep typing while the agents work. Collapse routine reads, expand a diff and choose which rows and meters to keep below the prompt. Failures, questions and approval requests stay visible.</p>''')}
-{chapter('evidence', '04 / Run', 'Give it five tries.', '''<p>Try the smaller patch first. Use <code>run</code> to test it in isolation. Want the agent to keep working until the test passes? Set a limit and review the command and permissions before it starts.</p>
-        <details class="sample" open>
-          <summary>/loop 5 --until 'cargo test -p resolver'</summary>
-          <pre>1   Reproduce the cycle       2 failed
-2   Track visited packages    1 failed
-3   Check the root first      exit 0
-
-<b>Stopped · 2 attempts unused</b></pre>
-          <p>If the same test fails and the agent has no new idea, it pauses early. Running out of tries leaves the work incomplete.</p>
+          <summary>refused at stop</summary>
+          <pre>✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]
+  next: kb gate run unit</pre>
+          <p>The agent runs the gate through <code>kb</code>. Core records which files it covered. Then the turn ends. If you edit a covered file afterwards, the result is stale. <a href="/assurance.html">See what counts →</a></p>
         </details>
         <details class="sample">
           <summary>What about Code Mode?</summary>
-          <p>The preview shows an idea we’ve <a href="https://github.com/writfold-dev/writfold/issues/459">set aside for now</a>: let a script call the agent’s tools to share a shortlist of failures. First we want to see how far a regular test command and a few targeted reads can take us.</p>
-        </details>
-        <p>The test passed. Your project also requires a check called <strong>unit</strong>. Run that check on the patch so Core can record exactly what passed. If you edit a file it covered, the old result no longer counts. <a href="/assurance.html">See what counts →</a></p>''')}
-{chapter('continuity', '05 / Resume', 'Close the laptop.', '''<p>Tomorrow, type <code>/resume</code> and search your saved sessions for “resolver”. Writfold compares the files with the versions you left behind. If you quit mid-test, it looks for that result. If it can’t tell what happened, it stops for you to investigate.</p>
+          <p>Letting an agent write a script that calls its tools is an idea we’ve <a href="https://github.com/writfold-dev/writfold/issues/459">set aside for now</a>. Nothing in the harness depends on it.</p>
+        </details>''')}
+{chapter('continuity', '05 / Resume', 'Close the laptop.', '''<p>Core already keeps the checkpoint, the plan and the unfinished gates in Git, so the next session starts from them. You can do this today with the CLI, with or without Claude Code. In the harness, session search and automatic reloading are planned.</p>
         <details class="sample" open>
-          <summary>Checkpoint draft · resolver fix</summary>
-          <pre><b>Keep</b>     Mark each node before following its dependencies.
-<b>Why</b>      Break the cycle with the smaller patch.
-<b>Open</b>     Review the new self-loop test.
-<b>Next</b>     Run unit again after applying the patch.</pre>
-          <p>Share the note with the patch. Your conversation and approvals stay local.</p>
-        </details>
-        <p>When a conversation gets too long, Writfold reloads the checkpoint, plan and unfinished checks from Core. If a required piece won’t fit, the agent pauses. Switching machines? Commit and push the parts you want to take with you.</p>''')}
-{chapter('improvement', 'Available now / Core CLI', 'Leave a test for next time.', f'''<p>You can use Core on its own today. Follow a shared run in the read-only {guide('watch', 'watch view')}, without running an agent.</p>
+          <summary>Checkpoint draft · config default</summary>
+          <pre><b>Keep</b>     Default fallback is 5 ms.
+<b>Open</b>     Reviewer feedback.
+<b>Next</b>     Run unit again after any edit.</pre>
+          <p>Share the note with the patch. Your conversation stays local.</p>
+        </details>''')}
+{chapter('improvement', 'Available now / Core CLI', 'Use Core today.', f'''<p>You can use Core on its own today. Follow a shared run in the read-only {guide('watch', 'watch view')}, without running an agent.</p>
         {copy_line('writfold watch', 'Watch recorded work')}
-        <p>Propose a ticket for the deep dependency test. You decide whether to keep it. See {guide('feeding-back', 'proposals')}, {guide('skills', 'skills')} and {guide('ontology-ladder', 'project vocabulary')} in the guides.</p>
-        <p><a href="/quickstart.html">Try a real handover with Core →</a> · <a href="{ISSUES}450">Agent roadmap</a></p>''')}
+        <p>Propose follow-up work and decide whether to keep it. See {guide('feeding-back', 'proposals')}, {guide('skills', 'skills')} and {guide('ontology-ladder', 'project vocabulary')} in the guides.</p>
+        <p><a href="/quickstart.html">Try a real handover with Core →</a> · <a href="{ISSUES}450">Harness roadmap</a></p>''')}
   </main>
 '''
-page('concepts.html', 'Agent tour — Writfold',
-     'Design preview: trace a resolver bug, branch a session, ask another agent for review and check the patch. Core carries the run into the next session.',
+page('concepts.html', 'Harness tour — Writfold',
+     'Follow the scripted harness demo: receipts on a read, a refusal before an edit, a refusal at stop. Core, the CLI, carries the run today.',
      '/concepts.html', concepts)

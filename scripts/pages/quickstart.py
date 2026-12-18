@@ -1,4 +1,4 @@
-"""A real Core run in Harbor, distinct from the native agent design preview."""
+"""A real Core run in Harbor, distinct from the harness preview."""
 from build_pages import DRY_RUN, ONE_LINER, REL, VERSION, chapter, copy_line, guide, page
 from diagrams import route
 
@@ -14,7 +14,7 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
     <section class="hero" aria-labelledby="qs-title">
       <p class="eyebrow">Core CLI · Quickstart · <a href="{REL}">{VERSION}</a></p>
       <h1 id="qs-title">Two machines.<br><span>One run.</span></h1>
-      <p class="lede">Start a fix, run the tests and pick it up in another clone with Core and Git. You can use Core today, on its own or with Claude Code. The <a href="/concepts.html">planned coding agent</a> uses that same Core in every session.</p>
+      <p class="lede">Start a fix, run the tests and pick it up in another clone with Core and Git. You can use Core today, on its own or with Claude Code. The <a href="/concepts.html">harness preview</a> is built on that same Core, and Core never needs it.</p>
     </section>
     {route(('install', 'Install', 'install'), ('recover', 'Find', 'read'), ('plan', 'Check', 'run'), ('handover', 'Share', 'share'), ('reflect', 'Reflect', 'note'))}
 {chapter('install', '01 / Install', 'Get Writfold Core.', f'''<p>Linux x86_64 or WSL2. The <a href="/install.sh">installer</a> verifies the download and puts <code>writfold</code> in <code>~/.local/bin</code>. No agent, model or server required.</p>
