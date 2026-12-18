@@ -103,11 +103,11 @@ Then:
 
 ## Publish with GitHub Pages
 
-1. Review and commit the static source, manifest, packaging script and workflow on `main`. Push only with publication authorization.
+1. Commit the static source, manifest, packaging script and workflow on `main`; `check_site.py --check` must report 0 problems.
 2. The repository's Pages source is **GitHub Actions** and its custom domain is **writfold.dev**. `CNAME` alone does not configure Pages. Preserve the existing DNS and domain verification.
-3. The `github-pages` environment is protected by the publication approver and limited to `main`. The workflow checks that the nominated full SHA is a commit on `main`; environment approval is the publication boundary, not the manifest.
-4. Manually run **Publish reviewed static site** from `main` with the full reviewed site commit SHA. A push alone does not deploy. The workflow checks commit ancestry and content hashes, packages those exact bytes, uploads and deploys. It does not build the product or generate documentation.
-5. Check the deployment, HTTPS, apex and `www` behavior, root and anchor routes, a real missing URL, asset caching and external links. Record the site SHA and manifest with the Pages run. Keep the previous approved commit for rollback; dispatch its SHA to republish.
+3. The `github-pages` environment is limited to `main`. The workflow checks that the full SHA is a commit on `main` and `package.py` refuses a site that fails its checks; that is the publication boundary.
+4. Every push to `main` publishes that commit (owner decision, 18 December 2026: no manual step). **Publish static site** can also be run by hand from `main` with a full commit SHA to republish an earlier commit. The workflow checks commit ancestry and content hashes, packages those exact bytes, uploads and deploys. It does not build the product or generate documentation.
+5. Check the deployment, HTTPS, apex and `www` behavior, root and anchor routes, a real missing URL, asset caching and external links. Record the site SHA and manifest with the Pages run. Keep the previous commit for rollback; dispatch its SHA to republish.
 
 A website deployment does not release or qualify any Writfold build.
 
