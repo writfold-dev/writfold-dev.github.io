@@ -46,30 +46,26 @@ d   ⎿ D-014   decision  timeouts default to 5 ms; an explicit TIMEOUT_MS wins
 d   ⎿ N-031   note      the loader rewrite (a41c9e2) changed the fallback to 50
 g   ⎿ complete · kb:find · #5
 
-## edit | An edit | partial | Edit and its fills built (#455); line numbers: #559
-One exact replacement, shown as whole red and green rows with the line number. An edit that cannot be exact is not applied, and says so.
-p ● Changing the fallback to 5.
+## edit | An edit | partial | Edit and its fills built (#455, #559); the not-applied row is not in the demo | shot
+One exact replacement, shown as whole red and green rows with the line number.
 c ● Edit(src/config.rs)
--     92 -         .unwrap_or(Duration::from_millis(50))
-+     92 +         .unwrap_or(Duration::from_millis(5))
-g   ⎿ complete · L92 · 1 exact replacement · sha256 9d0c…41aa → 3fa9…e1b2 · #6
-r ● Edit(src/env.rs)
-r   ⎿ not applied: `before` occurs 2 times (L41, L77); an edit replaces one exact, unique text
-d   ⎿ unknown · nothing written · #7
+-       92 - .unwrap_or(50);
++       92 + .unwrap_or(5);
+g   ⎿ complete · L92 · ledger:edit:src/config.rs
 
-## refusal | A refusal | partial | Wording and behaviour built (#483); head and parts: #558
+## refusal | A refusal | partial | Built (#483, #558); asking you after two refusals: #551 | shot
 The call never ran. Under its head: the site and rule, what is owed, the rule's file, and one next: line. A pass prints nothing.
 r ● Edit(src/config.rs)
 r   ⎿ ✗ refused at pre-tool by rule guidelines-first
-p     owes  a read of docs/rust.md, reported by the harness
+p     owes  a whole read of docs/rust.md since the last cut
 d     rule  .writfold/guards/guidelines-first.toml
 y     next: read docs/rust.md
 c ● Read(docs/rust.md)
-g   ⎿ complete · L1–L41 · #8
+g   ⎿ complete · L1-L41 · ledger:read:docs/rust.md
 c ● Edit(src/config.rs)
--     92 -         .unwrap_or(Duration::from_millis(50))
-+     92 +         .unwrap_or(Duration::from_millis(5))
-g   ⎿ complete · L92 · 1 exact replacement · sha256 9d0c…41aa → 3fa9…e1b2 · #9
+-       92 - .unwrap_or(50);
++       92 + .unwrap_or(5);
+g   ⎿ complete · L92 · ledger:edit:src/config.rs
 
 ## host | The harness steps in | partial | Behaviour built (#466); look: #558
 The harness meets a prerequisite itself where it can: it loads the skill, refuses once so the model decides again, and the same call passes.
@@ -225,58 +221,43 @@ r   ⎿ ✗ refused by the operator
 p     the operator wrote: read logs/api.log instead
 y     next: none for this call; choose another call
 
-## agents | Subagents | partial | Rows built (#453, #530); spawn with grants: #478
-A child is another turn in the same engine, with the grants it asked for and its parent holds. Each agent is a row under the status line. The prompt says who it is addressed to.
+## agents | Subagents | partial | Rows built (#453, #530); spawn with grants and request counts: #478 | shot
+A child is another turn in the same engine. Each agent is a row under the status line. The prompt says who it is addressed to.
 w ● Spawn(reviewer)
-d   ⎿ task: review the change to src/config.rs; does an explicit override still win?
-d   ⎿ grants asked: read, search, kb, run · given: read, search, kb · dropped: run
-w ● Spawn(tester)
-d   ⎿ task: add a test that pins the 5 ms default
-d   ⎿ grants asked: read, edit, run · given: read, edit, run
 =
-p ❯ To main │ █
+p ❯ To main │
 =
-s fable-5.2 · fix/timeout-default · ctx 18% · 3 agents{>}session 7f3a9c
-t 2 spawns running · ↓ agents · esc interrupt · ctrl+o output
-a   ● main        waiting on 2 spawns · 19.4k tokens
-a     ○ reviewer    Read(src/config.rs) · 1/20 · 3.2k tokens
-a     ○ tester      writing · 1/20 · 2.1k tokens
+s scripted mock model · 2 agents{>}demo
+t Spawn(reviewer) · ↓ agents · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+a   ● main          Spawn(reviewer)
+a     ○ reviewer    idle
 
-## picker | The agent list | partial | Keys built (#530); mail flag: #528; click, m: #530
-↓ from the draft's last row, or a click, moves the keys to the list. The draft stays. ✉ 1 is mail that waits for the tester's next request.
+## picker | The agent list | partial | Keys, the addressed prompt, x then y and click built (#530); mail flag and m: #528 | shot
+↓ from the draft's last row, or a click, moves the keys to the list. The draft stays.
 w ● Spawn(reviewer)
-d   ⎿ task: review the change to src/config.rs; does an explicit override still win?
-w ● Spawn(tester)
-d   ⎿ task: add a test that pins the 5 ms default
 =
-p ❯ To main │ Show the diff when they finish
+p ❯ To main │
 =
-s fable-5.2 · fix/timeout-default · ctx 19% · 3 agents{>}session 7f3a9c
-t agents · ↑↓ move · enter open · m mail · x stop · esc prompt
-a   ● main        waiting on 2 spawns · 19.4k tokens
-a     ○ reviewer    Mail(reviewer → tester) · 5/20 · 15.2k tokens
-a ❯   ○ tester      Run(cargo test -p harbor timeout) · 2/20 · 8.1k tokens · ✉ 1
+s scripted mock model · 2 agents{>}demo
+t Spawn(reviewer) · ↑↓ move · enter open · x stop · esc back
+a   ● main          Spawn(reviewer)
+a ❯   ○ reviewer    Read(src/config.rs)
 
-## opened | An agent, opened | partial | Filtered view built (#530); fixed prompt, status and rows: #530
+## opened | An agent, opened | partial | Filtered view with the chrome fixed built (#530); grants in the breadcrumb: #478 | shot
 Enter swaps only the transcript. The prompt, the status box and the rows stay where they are, and the draft is still to main. Opening changes nothing any agent sees.
-d main › tester · working · given: read, edit, run
-c ❯ Add a test that pins the 5 ms default.
-c ● Read(tests/timeout.rs)
-g   ⎿ complete · L1–L38 · #14
-h ◆ Mail(reviewer → tester) · delivered with this request, as data
-d   ⎿ TIMEOUT_MS=0 is parsed as "unset" in src/env.rs; your test should cover it.
-g   ⎿ complete · mail:main/reviewer#1 · #16
-p ● Adding a case for TIMEOUT_MS=0.
-w ● Run(cargo test -p harbor timeout)
-d   ⎿ running 3 tests
+d main › reviewer · writing
+c ❯ Review the change to src/config.rs. Does an explicit override still win?
+p ● Reading the changed lines.
+c ● Read(src/config.rs)
+q   ⎿ partial · L90-L95 · 178 lines left · ledger:read:src/config.rs
+p ● An explicit TIMEOUT_MS still wins; only the fallback changed.
 =
-p ❯ To main │ Show the diff when they finish
+p ❯ To main │
 =
-s fable-5.2 · fix/timeout-default · ctx 19% · 3 agents{>}session 7f3a9c
-t tester · rows 1–10 of 10, following · ↑↓ scroll · tab next · m mail · x stop · esc main
-a   ● main        waiting on 2 spawns · 19.4k tokens
-a     ○ reviewer    writing · 6/20 · 17.1k tokens
-a ❯   ○ tester      Run(cargo test -p harbor timeout) · 3/20 · 9.9k tokens
+s scripted mock model · 2 agents{>}demo
+t reviewer · rows 1–5 of 5, following · ↑↓ scroll · tab next agent · x stop · esc back
+a   ● main          Spawn(reviewer)
+a ❯   ○ reviewer    writing
 
 ## mail | Mail | planned | #528, #530
 m readdresses the prompt for one line. Mail is delivered with the recipient's next request, so it is shown where it waits. Typing never mails by accident.
@@ -314,18 +295,16 @@ a     ○ reviewer    Read(src/config.rs) · 4/20 · 12.0k tokens
 a     ○ tester      waiting for the operator · 3/20 · 9.9k tokens
 a     ○ docs        asked · 2nd in line · 2/20 · 4.1k tokens
 
-## stop | Stopping a child | partial | x built (#530); the confirming key: #530; ending its process: #529
+## stop | Stopping a child | partial | x then y built (#530); ending its process: #529 | shot
 x names the child and what it is running. Only y stops it. The target is the agent, not the row, so a list that moves cannot change it.
 w ● Spawn(reviewer)
-w ● Spawn(tester)
 =
-p ❯ To main │ Show the diff when they finish
+p ❯ To main │
 =
-s fable-5.2 · fix/timeout-default · ctx 19% · 3 agents{>}session 7f3a9c
-t stop tester? Run(cargo test -p harbor timeout) is running · y stop · any other key keeps it
-a   ● main        waiting on 2 spawns · 19.4k tokens
-a     ○ reviewer    writing · 6/20 · 17.1k tokens
-a ❯   ○ tester      Run(cargo test -p harbor timeout) · 3/20 · 9.9k tokens
+s scripted mock model · 2 agents{>}demo
+t stop reviewer? Read(src/config.rs) is running · y stop · any other key keeps it
+a   ● main          Spawn(reviewer)
+a ❯   ○ reviewer    Read(src/config.rs)
 
 ## stopped | A stop's receipt | planned | #529, #527
 The receipt says what is known and no more. A report ends with a line the host wrote from the journal. The uncertain call is counted in the status line.
@@ -347,39 +326,46 @@ a   ● main        writing · 24.0k tokens
 a     ✓ reviewer    done · 6/20 · 17.8k tokens
 a     ✗ tester      stopped by the operator · 3/20 · 9.9k tokens
 
-## finish | Finishing | partial | The stop site is built (#467); look: #558, #560
-"Done" is a call like any other. The stop site refuses while a gate is owed, the gate runs inside the turn, and the turn settles. The status line keeps the uncertain call.
+## finish | Finishing | partial | The stop site is built (#467); the uncertain-call count: #560 | shot
+"Done" is a call like any other. The stop site refuses while a gate is owed, the gate runs inside the turn, and the turn settles.
 p ● The reviewer agrees. Done.
-r ✗ refused at stop by rule finish-with-gates
-p   owes  gate unit [open] for step fix · the turn continues at most 2 times
-y   next: writfold kb gate run unit
+r ✗ refused at stop
+p   rule finish-with-gates: step fix owes gate unit [open]
+y   next: kb gate run unit
 c ● Kb(gate run unit)
-d   ⎿ test result: ok. 145 passed
-g   ⎿ complete · runs/fix-timeout-default/gates/unit-0003.json · #22
-p ● unit has a receipt on this change. The default is 5 ms and an explicit TIMEOUT_MS still wins.
+d   ⎿ running 144 tests
+d   ⎿ test result: ok. 144 passed
+g   ⎿ complete · runs/run-demo/gates/unit-0001.json · ledger:kb:gate:run:unit
+p ● unit is satisfied on this change.
 =
-p ❯ █
+p ❯
 =
-s fable-5.2 · fix/timeout-default · ctx 23% · 1 uncertain call{>}session 7f3a9c
+s scripted mock model{>}demo
 t done · ctrl+o output · ctrl+c clear, again to exit
 
-## pager | The pager | partial | Built (#453); receipt lines above the trailers: #559
-Ctrl+O opens the whole transcript on the alternate screen: every agent's rows, nothing folded, each trailer as the model got it.
+## pager | The pager | partial | Built (#453, #559) | shot
+Ctrl+O opens the whole transcript on the alternate screen: nothing folded, each trailer as the model got it under its receipt line.
+c ❯ Restore the 5 ms default and have a reviewer check it.
+p ● The default lives in the config loader. Reading it first.
 c ● Read(src/config.rs)
-q   ⎿ partial · L90–L95 · 178 lines left · #4
-d   ⎿ # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:7f3a9c#4
+q   ⎿ partial · L90-L95 · 178 lines left · ledger:read:src/config.rs
+d     # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read:src/config.rs
+p ● Line 92 falls back to 50. Changing it to 5.
+r ● Edit(src/config.rs)
+r   ⎿ ✗ refused at pre-tool by rule guidelines-first
+p     owes  a whole read of docs/rust.md since the last cut
+d     rule  .writfold/guards/guidelines-first.toml
+y     next: read docs/rust.md
+c ● Read(docs/rust.md)
+g   ⎿ complete · L1-L41 · ledger:read:docs/rust.md
+d     # coverage=complete source=docs/rust.md@4f2a91c#L1-L41 record=ledger:read:docs/rust.md
+c ● Edit(src/config.rs)
+-       92 - .unwrap_or(50);
++       92 + .unwrap_or(5);
+g   ⎿ complete · L92 · ledger:edit:src/config.rs
+d     # coverage=complete source=src/config.rs@worktree#L92 record=ledger:edit:src/config.rs
 c ● Spawn(reviewer)
-c reviewer │ ❯ Review the change to src/config.rs. Does an explicit override still win?
-c reviewer │ ● Read(src/config.rs)
-g reviewer │   ⎿ complete · L1–L184 · #15
-d reviewer │   ⎿ # coverage=complete source=src/config.rs@worktree#L1-L184 record=ledger:7f3a9c#15
-p reviewer │ ● An explicit TIMEOUT_MS still wins; only the fallback changed.
-g   ⎿ complete · agent:1 · #20
-p ● The reviewer agrees. Done.
-r ✗ refused at stop by rule finish-with-gates
-y   next: writfold kb gate run unit
-
-d output · rows 31–43 of 61 · ↑↓ j k · PgUp PgDn · g G · esc, q or ctrl+o closes
+d output · rows 1–21 of 21 · ↑↓ j k · PgUp PgDn · g G · esc, q or ctrl+o closes
 
 ## resume | Resume | partial | The journal is built (#470); the look: #560
 A call's intent is journaled before it runs. After a crash, an intent with no outcome is uncertain: shown, never run again by the harness, never reported as not run.
@@ -397,39 +383,48 @@ p ❯ █
 s fable-5.2 · fix/timeout-default · ctx 6% · 1 uncertain call{>}session 7f3a9c
 t idle · ctrl+o output · ctrl+c clear, again to exit
 
-## narrow | Sixty columns | partial | Cut, never wrapped: built (#453); what is dropped first: #560, #530 | 60
-No chrome row wraps. The status line drops the session id, the agent count and the meter before it cuts the branch; owed and uncertain stay. An agent row keeps its mail flag.
+## narrow | Sixty columns | partial | Cut, never wrapped: built (#453); what is dropped first: #560 | 60 | shot
+No chrome row wraps: the rules, the status box and the agent rows are cut to the width. A long receipt wraps under its gutter.
 r ● Edit(src/config.rs)
 r   ⎿ ✗ refused at pre-tool by rule guidelines-first
-p     owes  a read of docs/rust.md, reported by the harness
+p     owes  a whole read of docs/rust.md since the last cut
 d     rule  .writfold/guards/guidelines-first.toml
 y     next: read docs/rust.md
-w ● Spawn(tester)
+c ● Read(docs/rust.md)
+g   ⎿ complete · L1-L41 · ledger:read:docs/rust.md
+c ● Edit(src/config.rs)
+-       92 - .unwrap_or(50);
++       92 + .unwrap_or(5);
+g   ⎿ complete · L92 · ledger:edit:src/config.rs
+w ● Spawn(reviewer)
 =
-p ❯ To main │ █
+p ❯ To main │
 =
-s fable-5.2 · fix/timeout-def… · ctx 19%- · 1 uncertain call
-t Spawn(tester) · ↓ agents · esc interrupt
-a   ● main        waiting on 1 spawn · 19.4k tokens
-a ❯   ○ tester      Run(cargo test -p h… · 3/20 · ✉ 1
+s scripted mock model · 2 agents{>}demo
+t Spawn(reviewer) · ↑↓ move · enter open · x stop
+a   ● main          Spawn(reviewer)
+a ❯   ○ reviewer    Read(src/config.rs)
 
-## ascii | No colour, ASCII | partial | Glyph map and NO_COLOR built (#453); the missing glyphs: #561
+## ascii | No colour, ASCII | partial | Glyph map and NO_COLOR built (#453, #561) | shot
 Where the locale lacks the glyphs, the same rows in ASCII. Nothing is said by colour alone: a refusal has its x, a diff its signs, the focus its >, a receipt its coverage word.
-d > Restore the 5 ms default.
-d * Read(src/config.rs)
-d   | partial - L90-L95 - 178 lines left - #4
+d * Line 92 falls back to 50. Changing it to 5.
 d * Edit(src/config.rs)
 d   | x refused at pre-tool by rule guidelines-first
-d     owes  a read of docs/rust.md, reported by the harness
+d     owes  a whole read of docs/rust.md since the last cut
+d     rule  .writfold/guards/guidelines-first.toml
 d     next: read docs/rust.md
+d * Read(docs/rust.md)
+d   | complete - L1-L41 - ledger:read:docs/rust.md
 d * Edit(src/config.rs)
-d       92 -         .unwrap_or(Duration::from_millis(50))
-d       92 +         .unwrap_or(Duration::from_millis(5))
-d   | complete - L92 - 1 exact replacement - #9
-d ----------------------------------------------------------------------------------------------------
-d > To main | _
-d ----------------------------------------------------------------------------------------------------
-d +- fable-5.2 - fix/timeout-default - ctx 19% ##...... - 3 agents                    session 7f3a9c
-d +- > 2 spawns running - down agents - esc interrupt - ctrl+o output
-d   * main        waiting on 2 spawns - 19.4k tokens
-d >   o tester      Run(cargo test -p harbor timeout) - 3/20 - 9.9k tokens - @ 1
+d       92 - .unwrap_or(50);
+d       92 + .unwrap_or(5);
+d   | complete - L92 - ledger:edit:src/config.rs
+d * Spawn(reviewer)
+d ---------------------------------------------------------------------------------------------------
+d > To main |
+d ---------------------------------------------------------------------------------------------------
+d +- scripted mock model - 2 agents                                                              demo
+d +- > Spawn(reviewer) - up/down move - enter open - x stop - esc back
+d   * main          Spawn(reviewer)
+d >   o reviewer    Read(src/config.rs)
+
