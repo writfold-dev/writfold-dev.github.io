@@ -28,8 +28,6 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
         <details id="claude" class="sample" open>
           <summary>Using Claude Code?</summary>
           <p>The installer asks before adding the optional plugin. Its {guide('hooks', 'hooks')} bring the project brief, last checkpoint and unfinished checks into Claude Code when you start a session. When Claude shortens a long conversation, they restore your place in the plan. The hooks never call a model.</p>
-          <p>Open a second terminal in the repository for a read-only view of recorded work. Check which run is selected in {guide('watch', 'watch')}.</p>
-          {command('writfold watch')}
         </details>''')}
 {chapter('recover', '02 / Find', 'Why 500 rows?', f'''<p>From here we’re in <strong>Harbor</strong>, a small Rust service. These commands are highlights from a <a href="{EXAMPLES}story-demo.sh">runnable demo</a>, not a sequence for an empty repository. The script creates both clones and their history using Core, Git, Python 3 and Cargo.</p>
         <p>A reviewer wants to batch ledger writes. Find the decision and check its sources.</p>

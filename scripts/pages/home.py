@@ -29,7 +29,7 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
     <section class="chapter" id="what" aria-labelledby="what-title">
       <p class="eyebrow">Available now · Writfold Core</p>
       <h2 id="what-title">Core works on its own.</h2>
-      <p class="lede">The harness builds on Core. Core never needs the harness. Use the offline CLI today. Keep decisions, plans and test results in Git, follow a run in <a href="{GUIDE}watch.md">watch</a> or bring it into <a href="/quickstart.html#claude">Claude Code</a> with model-free hooks. Hooks are a guard there, not enforcement.</p>
+      <p class="lede">The harness builds on Core. Core never needs the harness. Use the offline CLI today. Keep decisions, plans and test results in Git and bring them into <a href="/quickstart.html#claude">Claude Code</a> with model-free hooks. Hooks are a guard there, not enforcement.</p>
       <div class="install">
         <div><h3>Install Writfold Core</h3><p>Linux x86_64 or WSL2 · <a href="{REL}">{VERSION}</a></p></div>
         <div>{copy_line(ONE_LINER, 'Install Writfold Core')}<p class="fine-print">The <a href="/install.sh">installer</a> asks before adding the plugin. <a href="/quickstart.html">Core quickstart →</a></p></div>
