@@ -49,8 +49,7 @@ concepts = f'''  <main id="main" class="wrap" tabindex="-1">
 <b>Next</b>     Run unit again after any edit.</pre>
           <p>Share the note with the patch. Your conversation stays local.</p>
         </details>''')}
-{chapter('improvement', 'Available now / Core CLI', 'Use Core today.', f'''<p>You can use Core on its own today. Follow a shared run in the read-only {guide('watch', 'watch view')}, without running an agent.</p>
-        {copy_line('writfold watch', 'Watch recorded work')}
+{chapter('improvement', 'Available now / Core CLI', 'Use Core today.', f'''<p>You can use Core on its own today, from any agent that has a shell.</p>
         <p>Propose follow-up work and decide whether to keep it. See {guide('feeding-back', 'proposals')}, {guide('skills', 'skills')} and {guide('ontology-ladder', 'project vocabulary')} in the guides.</p>
         <p><a href="/quickstart.html">Try a real handover with Core →</a> · <a href="{ISSUES}450">Harness roadmap</a></p>''')}
   </main>
