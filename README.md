@@ -4,11 +4,12 @@ The pre-release introduction to Writfold at **writfold.dev**. Static HTML, CSS a
 
 ## Pages
 
-Five pages, and the detail on GitHub. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them rather than restate them.
+Six pages, and the detail on GitHub. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them rather than restate them.
 
 - `index.html`: three terminal scenes and three cards on the Writfold harness preview. The Session, Refusals and Receipts scenes are real output of `writfold-agent --demo` (a scripted model, canned tools and a table standing in for policy), captured from the turn-kernel branch; their colours are the proposed palette, not the demo's. Planned screens are on `harness.html`, not here. The installer is for the standalone Core CLI. The preview runs no commands, calls no provider and shows no real execution records.
 - `concepts.html` (Harness tour): follow the demo's 5 ms default through a receipt trailer, a pre-tool refusal, a reviewer spawn and a stop refusal. Keep the existing `#knowledge`, `#execution`, `#evidence`, `#continuity` and `#improvement` links. The closing section switches to what Core can do today.
 - `harness.html` (Screens): ten design mocks of the harness in the terminal, each scene and frame marked built, partial or planned with its issue. Agent rows sit under the status line (owner, 18 December 2026); the Subagents scene mocks the agent picker (list focused, a child's transcript opened, a child stopped, mail waiting on a row). The rows are `scripts/pages/harness-scenes.txt` (format in `scripts/pages/harness.py`; tone letters and painting in `scripts/term.py`, which the home page's terminal uses too), wrapped at 100 cells as the harness lays them out. The prompt band, boxed status line, call head above a refusal, ◆ and every colour are proposals and are labelled so; a frame captured from the demo keeps the demo's text. Only a frame labelled as the demo's own output is a capture; the rest are drawn from the direction and machinery RFCs and must keep their labels honest as issues land.
+- `harness-ideas.html`: three alternative terminal designs for the same subagent task. Compare matching frames with A/B/C. These are static proposals, not captures. `scripts/pages/harness_ideas.py` renders `scripts/pages/harness-ideas.txt` with `scripts/term.py`; the palette variations live in `assets/harness-ideas.css`.
 - `assurance.html`: distinguish the proposed native checks from Core’s two-clone replay, receiver controls, proof and test boundaries. `#preview` identifies the Core release.
 - `quickstart.html` (Core CLI): install the standalone CLI, optionally use Claude Code (`#claude`), then follow a real change to Harbor across two clones. The command boxes are highlights, not a script for an empty repository.
 - `install.sh`: the installer, served as `https://writfold.dev/install.sh` (see "Releasing the installer").
@@ -20,7 +21,7 @@ Describe only exercised capabilities as running. The [agent design](https://gith
 
 ## Writing pages
 
-`scripts/build_pages.py` writes static HTML from shared parts (head, header, footer, `page`, `copy_line`, the 404 page) and five page sources in `scripts/pages/`.
+`scripts/build_pages.py` writes static HTML from shared parts (head, header, footer, `page`, `copy_line`, the 404 page) and six page sources in `scripts/pages/`.
 
 ```sh
 python3 scripts/build_pages.py
@@ -28,7 +29,7 @@ python3 scripts/build_pages.py
 
 Edit a page's copy in `scripts/pages/<name>.py`, run the script, and review the HTML it writes. The committed HTML is still the publication input: packaging and publishing never run these scripts.
 
-- The terminal markup lives in `scripts/pages/terminal.html`, each `<pre class="t">` holding toned rows for `scripts/term.py`; `assets/terminal.js` loads only on the home page, `assets/preview.css` on the home page and `harness.html`. Try all tabs, arrow keys and Escape in the expanded view. With scripts disabled, the first scene still shows. The size exceptions in `budgets.json` count every tab, the compressed illustration, fonts, styles and interactions.
+- The terminal markup lives in `scripts/pages/terminal.html`, each `<pre class="t">` holding toned rows for `scripts/term.py`; `assets/terminal.js` loads only on the home page, `assets/preview.css` on the home page and both harness pages. Try all tabs, arrow keys and Escape in the expanded view. With scripts disabled, the first scene still shows. The size exceptions in `budgets.json` count every tab, the compressed illustration, fonts, styles and interactions.
 - To refresh the terminal mock, run `cargo run -q -p writfold-agent -- --demo --once` in the product repository's harness branch for the plain transcript, or `--demo` under `tmux new -d -x 100 -y 40` and `capture-pane -e -p` for the colours, and copy the text unchanged, one block per row with its tone letter. For real CLI examples, keep one command per box. No shell prompt, transcript, placeholder ID or receipt dump. Link to the full demonstration rather than squeezing it onto a page.
 - The Harbor demo files and transcripts live under `scripts/examples/story/`, outside the publication package. To refresh them, run `sh scripts/examples/story-demo.sh DIR OUT` with the release `writfold`, `git` and `cargo` on PATH (DIR must not exist), then `python3 scripts/examples/story-trim.py OUT`. Review and copy `OUT/<beat>.site.txt`, `OUT/version.txt` and `OUT/checkpoint.md` into `scripts/examples/story/output/`.
 - A command with a Copy button is written with `copy_line`. `assets/copy.js` shows the button only when the clipboard is usable; without JavaScript the command is plain selectable text.
@@ -59,7 +60,7 @@ python3 -m http.server 8081 --bind 127.0.0.1 --directory _site
 Before publishing, check:
 
 - every internal link and anchor resolves, IDs are unique and every budget holds (`python3 scripts/check_site.py --check`, which `scripts/package.py` also runs); the HTML is well-formed;
-- the four pages at 1440 and 360 pixels wide, in light and dark, with no horizontal overflow, including the command boxes and Copy buttons;
+- the six pages at 1440 and 360 pixels wide, in light and dark, with no horizontal overflow, including the command boxes and Copy buttons;
 - the System, Light and Paper Dark theme choices, disabled JavaScript, 200% text zoom, and the keyboard skip link and focus;
 - the packaged artifact in `_site/`, not only the working tree.
 

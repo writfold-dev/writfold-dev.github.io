@@ -31,11 +31,13 @@ def head(title, desc, path):
   <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/preview.css">
   <script src="/assets/terminal.js" defer></script>'''
-    if path == "harness.html":
+    if path in ("harness.html", "harness-ideas.html"):
         preview = '''
   <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/preview.css">
   <link rel="stylesheet" href="/assets/harness.css">'''
+    if path == "harness-ideas.html":
+        preview += '\n  <link rel="stylesheet" href="/assets/harness-ideas.css">'
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -125,7 +127,7 @@ NOT_FOUND = '''  <main id="main" class="wrap error-page" tabindex="-1"><p class=
 
 
 def main():
-    for name in ("home", "quickstart", "concepts", "harness", "assurance"):
+    for name in ("home", "quickstart", "concepts", "harness", "harness_ideas", "assurance"):
         importlib.import_module(f"pages.{name}")
     page("404.html", "Page not found — Writfold", "This page is not part of writfold.dev.", None, NOT_FOUND)
     print("built")

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Three terminal designs — Writfold</title>
+  <meta name="description" content="Compare three design mocks for browsing subagents, following their work and seeing mail arrive in the Writfold harness.">
+  <link rel="canonical" href="https://writfold.dev/harness-ideas.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Writfold">
+  <meta property="og:title" content="Three terminal designs — Writfold">
+  <meta property="og:description" content="Compare three design mocks for browsing subagents, following their work and seeing mail arrive in the Writfold harness.">
+  <meta property="og:url" content="https://writfold.dev/harness-ideas.html">
+  <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Writfold’s folded W. Pick up where you left off. Harness preview. Core v0.6.0-dev.80.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#16221E" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/preview.css">
+  <link rel="stylesheet" href="/assets/harness.css">
+  <link rel="stylesheet" href="/assets/harness-ideas.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>Writfold</span></a>
+    <nav aria-label="Main navigation"><a href="/concepts.html">Harness tour</a><a href="/harness.html">Screens</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Docs <span aria-hidden="true">↗</span></a><a href="https://github.com/writfold-dev/writfold">GitHub <span aria-hidden="true">↗</span></a></nav>
+    <label class="theme-control" hidden><span class="visually-hidden">Theme</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 13.3a9 9 0 0 1-10.1-10A9 9 0 1 0 20.8 13.3Z"/></svg><select title="Theme" id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
+  </header>
+  <main id="main" class="wrap ideas" tabindex="-1">
+    <section class="hero" aria-labelledby="ideas-title">
+      <p class="eyebrow">Harness ideas · Subagent mocks</p>
+      <h1 id="ideas-title">One task.<br><span>Three terminals.</span></h1>
+      <p class="lede">Harbor’s timeout is changing to 5 ms. The reviewer spots a missing test and sends a note to the tester. Where would you look for it? Compare three alternatives to the <a href="/harness.html#agents">agent picker</a>.</p>
+    </section>
+    <nav class="scenes" aria-label="Terminal designs"><a href="#fold">A · Fold out the row</a><a href="#split">B · Split the transcript</a><a href="#switch">C · Switch the whole screen</a></nav>
+    <p class="fine-print key">These are static mocks. Use A, B or C beside a frame to compare the same moment. Opening a view never changes what any agent sees: the tester gets the note with request 3, watched or not. Stopping an agent requires confirmation.</p>
+    <section class="mock" id="fold" aria-labelledby="fold-title">
+      <p class="eyebrow">A / Design mock</p>
+      <h2 id="fold-title">Fold out the row</h2>
+      <p class="lede">The mail flag stays beside the recipient, and you can follow the tester without losing your place in the main conversation. A long transcript pushes the agents below it out of sight.</p>
+      <figure id="fold-focus">
+        <figcaption><span><b>Focus.</b> Press ↓ at an empty prompt and use ↑↓, or click tester. One note is waiting.</span><small><b aria-current="true">A</b> <a href="#split-focus" aria-label="B · Split the transcript: Focus">B</a> <a href="#switch-focus" aria-label="C · Switch the whole screen: Focus">C</a></small></figcaption>
+        <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>writfold — ~/src/harbor</div>
+<pre class="t" tabindex="0"><span class=u><i class=dim>❯</i> Raise the default timeout to 5 ms. Keep explicit overrides.</span><span><i class=ac>●</i> I changed the fallback in src/config.rs. Three agents are checking it.</span><span class=del>- const DEFAULT_MS: u64 = 3;</span><span class=add>+ const DEFAULT_MS: u64 = 5;</span><span class=hr></span><span class=u><i class=dim>❯</i> Message main…</span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 19% <i class=m style=--p:19%>        </i><i class=f> · </i>3 agents                      <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» main</i><i class=dim> · ↑↓ move · enter expand · x stop · esc prompt</i></span><span>  <i class=f>○</i> <i class=am>reviewer</i>  <i class=dim>Reading env.rs  15.2k tokens</i></span><span class=sel><i class=ac>❯</i> <i class=f>○</i> <i class=am>tester</i>    <i class=dim>Running tests    8.1k tokens </i><i class=ac>✉ 1</i></span><span>  <i class=f>○</i> <i class=am>docs</i>      <i class=dim>Reading guide    4.6k tokens</i></span></pre></div>
+      </figure>
+      <figure id="fold-follow">
+        <figcaption><span><b>Follow.</b> Enter or a second click unfolds the live transcript. The check means mail arrived.</span><small><b aria-current="true">A</b> <a href="#split-follow" aria-label="B · Split the transcript: Follow">B</a> <a href="#switch-follow" aria-label="C · Switch the whole screen: Follow">C</a></small></figcaption>
+        <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>writfold — ~/src/harbor</div>
+<pre class="t" tabindex="0"><span><i class=ac>●</i> I changed the fallback in src/config.rs. Three agents are checking it.</span><span class=hr></span><span class=u><i class=dim>❯</i> Message main…</span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 19% <i class=m style=--p:19%>        </i><i class=f> · </i>3 agents                      <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» tester</i><i class=dim> · live · ↑↓ scroll · esc collapse</i></span><span>  <i class=f>○</i> <i class=am>reviewer</i>  <i class=dim>Reading env.rs  15.2k tokens</i></span><span class=sel><i class=ac>❯</i> <i class=f>○</i> <i class=am>tester</i>    <i class=dim>Planning test    9.9k tokens </i><i class=ac>✉ ✓</i></span><span><i class=f>tester │ </i><i class=ok>●</i> <b>Run</b>(cargo test timeout)<i class=dim></i></span><span><i class=f>tester │ </i><span class=dim>  <i class=f>⎿</i> 2 passed · exit 0</span></span><span><i class=f>tester │ </i><i class=ho>◆</i> <b>Mail</b>(reviewer)<i class=dim> · request 3</i></span><span><i class=f>tester │ </i>  TIMEOUT_MS=0 means unset. Check the fallback.</span><span><i class=f>tester │ </i><i class=ac>●</i> I’ll add a case for zero.</span><span>  <i class=f>○</i> <i class=am>docs</i>      <i class=dim>Reading guide    4.6k tokens</i></span></pre></div>
+      </figure>
+      <figure id="fold-stop">
+        <figcaption><span><b>Stop.</b> Esc folds the row. Press x, then y to stop only tester.</span><small><b aria-current="true">A</b> <a href="#split-stop" aria-label="B · Split the transcript: Stop">B</a> <a href="#switch-stop" aria-label="C · Switch the whole screen: Stop">C</a></small></figcaption>
+        <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>writfold — ~/src/harbor</div>
+<pre class="t" tabindex="0"><span><i class=err>●</i> <b>Spawn</b>(tester)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> Stopped by you before the next edit. No command was running.</span><span class=hr></span><span class=u><i class=dim>❯</i> Message main…</span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 19% <i class=m style=--p:19%>        </i><i class=f> · </i>2 running                     <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» main</i><i class=dim> · ↑↓ move · enter expand · esc prompt</i></span><span>  <i class=f>○</i> <i class=am>reviewer</i>  <i class=dim>Reading config  15.8k tokens</i></span><span class=sel><i class=ac>❯</i> <i class=err>✗</i> <i class=dim>tester</i>    <i class=dim>Stopped          9.9k tokens</i></span><span>  <i class=f>○</i> <i class=am>docs</i>      <i class=dim>Finding uses     5.1k tokens</i></span></pre></div>
+      </figure>
+    </section>
+    <section class="mock" id="split" aria-labelledby="split-title">
+      <p class="eyebrow">B / Design mock</p>
+      <h2 id="split-title">Split the transcript</h2>
+      <p class="lede">Two panes keep both conversations in view, and the arrow shows who sent the message before you open either transcript. The extra lines cost space, and several arrows get hard to follow.</p>
+      <figure id="split-focus">
+        <figcaption><span><b>Focus.</b> Press F6 to leave a draft intact and use ↑↓, or click tester.</span><small><a href="#fold-focus" aria-label="A · Fold out the row: Focus">A</a> <b aria-current="true">B</b> <a href="#switch-focus" aria-label="C · Switch the whole screen: Focus">C</a></small></figcaption>
+        <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>writfold — ~/src/harbor</div>
+<pre class="t" tabindex="0"><span><i class=ok>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> DEFAULT_MS: 3 → 5 · 1 replacement</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=file:src/config.rs record=ledger:7f3a9c#10</span><span class=u><i class=dim>❯</i> Check the release notes too</span><span class=st><i class=f>╭─ </i><i class=mo>harbor</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 19% <i class=m style=--p:19%>        </i></span><span class=st><i class=f>╰─ </i><i class=ac>» ↑↓ select</i><i class=dim> · enter split · x stop · f6 draft</i></span><span>  <i class=f>○</i> <i class=am>reviewer</i>  <i class=dim>Read(env.rs)        15.2k tokens</i></span><span class=warn>    ╰─→ tester · 1 waiting</span><span class=sel><i class=ac>❯</i> <i class=f>○</i> <i class=am>tester</i>    <i class=dim>Run(cargo test …)    8.1k tokens</i></span><span>  <i class=f>○</i> <i class=am>docs</i>      <i class=dim>Read(guide.md)       4.6k tokens</i></span></pre></div>
+      </figure>
+      <figure id="split-follow">
+        <figcaption><span><b>Follow.</b> Enter or double-click pins tester below main. Both panes follow live output.</span><small><a href="#fold-follow" aria-label="A · Fold out the row: Follow">A</a> <b aria-current="true">B</b> <a href="#switch-follow" aria-label="C · Switch the whole screen: Follow">C</a></small></figcaption>
+        <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>writfold — ~/src/harbor</div>
+<pre class="t" tabindex="0"><span class=dim>main · live</span><span><i class=ok>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> DEFAULT_MS: 3 → 5 · 1 replacement</span><span class=hr></span><span class=dim>tester · live</span><span><i class=ok>●</i> <b>Run</b>(cargo test timeout)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> 2 passed · exit 0</span><span><i class=ho>◆</i> <b>Mail</b>(reviewer)<i class=dim> · TIMEOUT_MS=0 means unset. Check the fallback.</i></span><span><i class=ac>●</i> I’ll add a case for zero.</span><span class=u><i class=dim>❯</i> Check the release notes too</span><span class=st><i class=f>╭─ </i><i class=mo>harbor</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 19% <i class=m style=--p:19%>        </i></span><span class=st><i class=f>╰─ </i><i class=ac>» tester</i><i class=dim> · ↑↓ scroll · esc close split</i></span><span>  <i class=f>○</i> <i class=am>reviewer</i>  <i class=dim>Read(env.rs)        15.2k tokens</i></span><span class=warn>    ╰─→ tester · received on request 3</span><span class=sel><i class=ac>❯</i> <i class=f>○</i> <i class=am>tester</i>    <i class=dim>Planning next edit   9.9k tokens</i></span><span>  <i class=f>○</i> <i class=am>docs</i>      <i class=dim>Read(guide.md)       4.6k tokens</i></span></pre></div>
+      </figure>
+      <figure id="split-stop">
+        <figcaption><span><b>Stop.</b> Esc closes the split. Press x, then y to stop tester; F6 returns to the draft.</span><small><a href="#fold-stop" aria-label="A · Fold out the row: Stop">A</a> <b aria-current="true">B</b> <a href="#switch-stop" aria-label="C · Switch the whole screen: Stop">C</a></small></figcaption>
+        <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>writfold — ~/src/harbor</div>
+<pre class="t" tabindex="0"><span><i class=err>●</i> <b>Spawn</b>(tester)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> stopped by operator · 3 requests · 0 edits · 1 run</span><span class=u><i class=dim>❯</i> Check the release notes too█</span><span class=st><i class=f>╭─ </i><i class=mo>harbor</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 19% <i class=m style=--p:19%>        </i></span><span class=st><i class=f>╰─ </i><i class=ac>» main</i><i class=dim> · enter send · f6 agents</i></span><span>  <i class=f>○</i> <i class=am>reviewer</i>  <i class=dim>Read(config.rs)     15.8k tokens</i></span><span>  <i class=err>✗</i> <i class=dim>tester</i>    <i class=dim>Stopped              9.9k tokens</i></span><span>  <i class=f>○</i> <i class=am>docs</i>      <i class=dim>Search(TIMEOUT_MS)   5.1k tokens</i></span></pre></div>
+      </figure>
+    </section>
+    <section class="mock" id="switch" aria-labelledby="switch-title">
+      <p class="eyebrow">C / Design mock</p>
+      <h2 id="switch-title">Switch the whole screen</h2>
+      <p class="lede">A full screen gives the transcript room, and the host records each handoff in order. This does not help you spot waiting mail from the list once the notice scrolls away.</p>
+      <figure id="switch-focus">
+        <figcaption><span><b>Focus.</b> Tab into the list and use ↑↓, or click tester. Only the operator sees the queue notice.</span><small><a href="#fold-focus" aria-label="A · Fold out the row: Focus">A</a> <a href="#split-focus" aria-label="B · Split the transcript: Focus">B</a> <b aria-current="true">C</b></small></figcaption>
+        <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>writfold — ~/src/harbor</div>
+<pre class="t" tabindex="0"><span><i class=ac>●</i> The fallback is now 5 ms. An explicit override still wins.</span><span><i class=am>●</i> <b>Spawn</b>(reviewer)<i class=dim></i></span><span><i class=am>●</i> <b>Spawn</b>(tester)<i class=dim></i></span><span><i class=am>●</i> <b>Spawn</b>(docs)<i class=dim></i></span><span class=hr></span><span><i class=ho>◆</i> <b>Mail</b>(reviewer → tester)<i class=dim> · waiting</i></span><span class=dim>  <i class=f>⎿</i> TIMEOUT_MS=0 means unset. Check the fallback.</span><span class=u><i class=dim>❯</i> main</span><span>main / harbor / fix/timeout-default / ctx 19%</span><span class=dim>↑↓ move   enter follow   x stop   esc prompt</span><span>  <i class=f>○</i> <i class=am>reviewer</i>  <i class=dim>15.2k tokens  Checking overrides</i></span><span class=sel><i class=ac>❯</i> <i class=f>○</i> <i class=am>tester</i>     <i class=dim>8.1k tokens  Running tests</i></span><span>  <i class=f>○</i> <i class=am>docs</i>       <i class=dim>4.6k tokens  Reading the guide</i></span></pre></div>
+      </figure>
+      <figure id="switch-follow">
+        <figcaption><span><b>Follow.</b> Enter or double-click follows tester live. The prompt gives way to a read-only label.</span><small><a href="#fold-follow" aria-label="A · Fold out the row: Follow">A</a> <a href="#split-follow" aria-label="B · Split the transcript: Follow">B</a> <b aria-current="true">C</b></small></figcaption>
+        <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>writfold — ~/src/harbor</div>
+<pre class="t" tabindex="0"><span class=u><i class=dim>❯</i> Test the 5 ms fallback and explicit overrides.</span><span><i class=ac>●</i> I’ll run the existing cases first.</span><span><i class=ok>●</i> <b>Read</b>(tests/timeout.rs)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> 24 lines</span><span><i class=ok>●</i> <b>Run</b>(cargo test timeout)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> default_timeout ... ok</span><span class=dim>  <i class=f>⎿</i> explicit_timeout ... ok</span><span class=dim>  <i class=f>⎿</i> 2 passed · exit 0</span><span class=hr></span><span><i class=ho>◆</i> <b>Mail</b>(reviewer → tester)<i class=dim> · received on request 3</i></span><span class=dim>  <i class=f>⎿</i> TIMEOUT_MS=0 means unset. Check the fallback.</span><span><i class=ac>●</i> I’ll add a case for zero.</span><span class=hr></span><span>main / tester / live / read only</span><span class=dim>↑↓ scroll   esc back to main</span><span>  <i class=f>○</i> <i class=am>reviewer</i>  <i class=dim>15.2k tokens  Checking overrides</i></span><span class=sel><i class=ac>❯</i> <i class=f>○</i> <i class=am>tester</i>     <i class=dim>9.9k tokens  Planning a test</i></span><span>  <i class=f>○</i> <i class=am>docs</i>       <i class=dim>4.6k tokens  Reading the guide</i></span></pre></div>
+      </figure>
+      <figure id="switch-stop">
+        <figcaption><span><b>Stop.</b> Esc restores main with tester selected. Press x, then y to stop it.</span><small><a href="#fold-stop" aria-label="A · Fold out the row: Stop">A</a> <a href="#split-stop" aria-label="B · Split the transcript: Stop">B</a> <b aria-current="true">C</b></small></figcaption>
+        <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>writfold — ~/src/harbor</div>
+<pre class="t" tabindex="0"><span><i class=ho>◆</i> <b>Mail</b>(reviewer → tester)<i class=dim> · waiting</i></span><span class=dim>  <i class=f>⎿</i> TIMEOUT_MS=0 means unset. Check the fallback.</span><span><i class=ho>◆</i> <b>Mail</b>(reviewer → tester)<i class=dim> · received on request 3</i></span><span><i class=ho>◆</i> <b>Stop</b>(tester)<i class=dim> · operator confirmed</i></span><span class=dim>  <i class=f>⎿</i> No edit started. Reviewer and docs are still running.</span><span class=u><i class=dim>❯</i> main</span><span>main / harbor / fix/timeout-default / ctx 19%</span><span class=dim>↑↓ move   enter transcript   esc prompt</span><span>  <i class=f>○</i> <i class=am>reviewer</i>  <i class=dim>15.8k tokens  Reading config.rs</i></span><span class=sel><i class=ac>❯</i> <i class=err>✗</i> <i class=dim>tester</i>     <i class=dim>9.9k tokens  Stopped</i></span><span>  <i class=f>○</i> <i class=am>docs</i>       <i class=dim>5.1k tokens  Checking examples</i></span></pre></div>
+      </figure>
+    </section>
+  </main>
+  <footer class="site-footer wrap">
+    <div class="footer-line">
+      <span class="footer-credit">© 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
+      <a href="/concepts.html">Harness tour</a><a href="/harness.html">Screens</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Guides</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/news/README.md">News</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <span class="footer-state">Core pre-release</span>
+    </div>
+    <p class="footer-note">This site uses no analytics.</p>
+  </footer>
+</body>
+</html>

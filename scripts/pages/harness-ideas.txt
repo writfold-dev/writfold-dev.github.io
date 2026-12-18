@@ -1,0 +1,126 @@
+## fold | Fold out the row
+The mail flag stays beside the recipient, and you can follow the tester without losing your place in the main conversation. A long transcript pushes the agents below it out of sight.
+@@ Press ↓ at an empty prompt and use ↑↓, or click tester. One note is waiting.
+c ❯ Raise the default timeout to 5 ms. Keep explicit overrides.
+p ● I changed the fallback in src/config.rs. Three agents are checking it.
+-   - const DEFAULT_MS: u64 = 3;
++   + const DEFAULT_MS: u64 = 5;
+=
+c ❯ Message main…
+s fable-5.2 · fix/timeout-default · ctx 19% · 3 agents{>}session 7f3a9c
+t main · ↑↓ move · enter expand · x stop · esc prompt
+a   ○ reviewer  Reading env.rs  15.2k tokens
+a ❯ ○ tester    Running tests    8.1k tokens ✉ 1
+a   ○ docs      Reading guide    4.6k tokens
+@@ Enter or a second click unfolds the live transcript. The check means mail arrived.
+p ● I changed the fallback in src/config.rs. Three agents are checking it.
+=
+c ❯ Message main…
+s fable-5.2 · fix/timeout-default · ctx 19% · 3 agents{>}session 7f3a9c
+t tester · live · ↑↓ scroll · esc collapse
+a   ○ reviewer  Reading env.rs  15.2k tokens
+a ❯ ○ tester    Planning test    9.9k tokens ✉ ✓
+c tester │ ● Run(cargo test timeout)
+d tester │   ⎿ 2 passed · exit 0
+h tester │ ◆ Mail(reviewer) · request 3
+p tester │   TIMEOUT_MS=0 means unset. Check the fallback.
+p tester │ ● I’ll add a case for zero.
+a   ○ docs      Reading guide    4.6k tokens
+@@ Esc folds the row. Press x, then y to stop only tester.
+r ● Spawn(tester)
+d   ⎿ Stopped by you before the next edit. No command was running.
+=
+c ❯ Message main…
+s fable-5.2 · fix/timeout-default · ctx 19% · 2 running{>}session 7f3a9c
+t main · ↑↓ move · enter expand · esc prompt
+a   ○ reviewer  Reading config  15.8k tokens
+a ❯ ✗ tester    Stopped          9.9k tokens
+a   ○ docs      Finding uses     5.1k tokens
+
+## split | Split the transcript
+Two panes keep both conversations in view, and the arrow shows who sent the message before you open either transcript. The extra lines cost space, and several arrows get hard to follow.
+@@ Press F6 to leave a draft intact and use ↑↓, or click tester.
+c ● Edit(src/config.rs)
+d   ⎿ DEFAULT_MS: 3 → 5 · 1 replacement
+g   ⎿ # coverage=complete source=file:src/config.rs record=ledger:7f3a9c#10
+c ❯ Check the release notes too
+s harbor · fix/timeout-default · ctx 19%
+t ↑↓ select · enter split · x stop · f6 draft
+a   ○ reviewer  Read(env.rs)        15.2k tokens
+y     ╰─→ tester · 1 waiting
+a ❯ ○ tester    Run(cargo test …)    8.1k tokens
+a   ○ docs      Read(guide.md)       4.6k tokens
+@@ Enter or double-click pins tester below main. Both panes follow live output.
+d main · live
+c ● Edit(src/config.rs)
+d   ⎿ DEFAULT_MS: 3 → 5 · 1 replacement
+=
+d tester · live
+c ● Run(cargo test timeout)
+d   ⎿ 2 passed · exit 0
+h ◆ Mail(reviewer) · TIMEOUT_MS=0 means unset. Check the fallback.
+p ● I’ll add a case for zero.
+c ❯ Check the release notes too
+s harbor · fix/timeout-default · ctx 19%
+t tester · ↑↓ scroll · esc close split
+a   ○ reviewer  Read(env.rs)        15.2k tokens
+y     ╰─→ tester · received on request 3
+a ❯ ○ tester    Planning next edit   9.9k tokens
+a   ○ docs      Read(guide.md)       4.6k tokens
+@@ Esc closes the split. Press x, then y to stop tester; F6 returns to the draft.
+r ● Spawn(tester)
+d   ⎿ stopped by operator · 3 requests · 0 edits · 1 run
+c ❯ Check the release notes too█
+s harbor · fix/timeout-default · ctx 19%
+t main · enter send · f6 agents
+a   ○ reviewer  Read(config.rs)     15.8k tokens
+a   ✗ tester    Stopped              9.9k tokens
+a   ○ docs      Search(TIMEOUT_MS)   5.1k tokens
+
+## switch | Switch the whole screen
+A full screen gives the transcript room, and the host records each handoff in order. This does not help you spot waiting mail from the list once the notice scrolls away.
+@@ Tab into the list and use ↑↓, or click tester. Only the operator sees the queue notice.
+p ● The fallback is now 5 ms. An explicit override still wins.
+w ● Spawn(reviewer)
+w ● Spawn(tester)
+w ● Spawn(docs)
+=
+h ◆ Mail(reviewer → tester) · waiting
+d   ⎿ TIMEOUT_MS=0 means unset. Check the fallback.
+c ❯ main
+p main / harbor / fix/timeout-default / ctx 19%
+d ↑↓ move   enter follow   x stop   esc prompt
+a   ○ reviewer  15.2k tokens  Checking overrides
+a ❯ ○ tester     8.1k tokens  Running tests
+a   ○ docs       4.6k tokens  Reading the guide
+@@ Enter or double-click follows tester live. The prompt gives way to a read-only label.
+c ❯ Test the 5 ms fallback and explicit overrides.
+p ● I’ll run the existing cases first.
+c ● Read(tests/timeout.rs)
+d   ⎿ 24 lines
+c ● Run(cargo test timeout)
+d   ⎿ default_timeout ... ok
+d   ⎿ explicit_timeout ... ok
+d   ⎿ 2 passed · exit 0
+=
+h ◆ Mail(reviewer → tester) · received on request 3
+d   ⎿ TIMEOUT_MS=0 means unset. Check the fallback.
+p ● I’ll add a case for zero.
+=
+p main / tester / live / read only
+d ↑↓ scroll   esc back to main
+a   ○ reviewer  15.2k tokens  Checking overrides
+a ❯ ○ tester     9.9k tokens  Planning a test
+a   ○ docs       4.6k tokens  Reading the guide
+@@ Esc restores main with tester selected. Press x, then y to stop it.
+h ◆ Mail(reviewer → tester) · waiting
+d   ⎿ TIMEOUT_MS=0 means unset. Check the fallback.
+h ◆ Mail(reviewer → tester) · received on request 3
+h ◆ Stop(tester) · operator confirmed
+d   ⎿ No edit started. Reviewer and docs are still running.
+c ❯ main
+p main / harbor / fix/timeout-default / ctx 19%
+d ↑↓ move   enter transcript   esc prompt
+a   ○ reviewer  15.8k tokens  Reading config.rs
+a ❯ ✗ tester     9.9k tokens  Stopped
+a   ○ docs       5.1k tokens  Checking examples

@@ -1,14 +1,14 @@
 {
   "about": "Limits for scripts/check_site.py. Sizes in bytes (KiB x 1024), words visible inside <main> with code left out. An exception is a row in \"exceptions\": {\"file\", \"limit\", \"reason\"}.",
   "totals": {
-    "pages": 5,
-    "page_raw": 117760,
+    "pages": 6,
+    "page_raw": 142336,
     "words": 4700,
     "css_raw": 20480,
     "js_raw": 3072,
     "home_cold_gzip": 20480,
     "allowlist_raw": 262144,
-    "generator": 81920
+    "generator": 92160
   },
   "pages": {
     "index.html": {
@@ -26,6 +26,10 @@
     "harness.html": {
       "raw": 61440,
       "words": 1400
+    },
+    "harness-ideas.html": {
+      "raw": 24576,
+      "words": 450
     },
     "assurance.html": {
       "raw": 20480,
