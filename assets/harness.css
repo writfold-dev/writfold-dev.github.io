@@ -14,9 +14,9 @@
 .mock figcaption { margin-bottom: .7rem; font-size: .95rem; color: var(--ink-2); }
 .mock figcaption b { color: var(--ink); font-weight: 600; }
 .mock figcaption small { font: 500 .78rem var(--mono); }
-.mock .window { font-size: clamp(.68rem,1.2vw,.95rem); line-height: 1.5; width: calc(100ch + 46px); max-width: 100%; }
+.mock .window { font-size: clamp(.68rem,1.2vw,.95rem); line-height: 1.5; width: calc(102ch + 46px); max-width: 100%; }
 .mock .bar { min-height: 38px; }
-.t { margin: 0; padding: 18px 22px 20px; border: 0; white-space: pre; overflow-x: auto; color: #efefe9; }
-.t .host { color: #c3b1f0; font-weight: 600; }
-.t .note { color: var(--sky); opacity: .75; }
-@media (max-width: 700px) { .t { padding: 12px; } }
+.mock .t { margin: 0; padding: 18px calc(22px + 1ch) 20px; white-space: pre; overflow-x: auto; }
+.mock .t > span { width: 100ch; }
+.mock .t > .add, .mock .t > .del { margin-left: 4ch; width: 96ch; }
+@media (max-width: 700px) { .mock .t { padding: 12px calc(12px + 1ch); } }

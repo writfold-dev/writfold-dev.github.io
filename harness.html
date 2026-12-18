@@ -39,10 +39,10 @@
     <section class="hero" aria-labelledby="harness-title">
       <p class="eyebrow">Harness screens · Design mocks</p>
       <h1 id="harness-title">How it will look.<br><span>What is built.</span></h1>
-      <p class="lede">Ten screens of the Writfold harness, drawn from its <a href="https://github.com/writfold-dev/writfold/blob/main/docs/rfcs/2026-12-18-harness-direction.md">direction</a> and <a href="https://github.com/writfold-dev/writfold/blob/main/docs/rfcs/2026-12-18-harness-machinery.md">machinery</a> designs in the glyphs, colours and footer of today’s scripted demo. They are mocks, not captures, except where a frame says it is the demo’s own output. No model, project or command ran.</p>
+      <p class="lede">Ten screens of the Writfold harness, drawn from its <a href="https://github.com/writfold-dev/writfold/blob/main/docs/rfcs/2026-12-18-harness-direction.md">direction</a> and <a href="https://github.com/writfold-dev/writfold/blob/main/docs/rfcs/2026-12-18-harness-machinery.md">machinery</a> designs in the glyphs of today’s scripted demo. They are mocks, not captures, except where a frame says it is the demo’s own output. No model, project or command ran.</p>
     </section>
     <nav class="scenes" aria-label="Screens"><a href="#start">Launch and session start <span class="state partial">partial</span></a><a href="#turn">A normal turn <span class="state partial">partial</span></a><a href="#enforce">Enforcement <span class="state partial">partial</span></a><a href="#stop">Stop <span class="state built">built</span></a><a href="#agents">Subagents and mail <span class="state planned">planned</span></a><a href="#run">A contained run <span class="state planned">planned</span></a><a href="#pager">The pager and a context cut <span class="state partial">partial</span></a><a href="#resume">Resume after a crash <span class="state planned">planned</span></a><a href="#footer">Footer and status <span class="state partial">partial</span></a><a href="#deliver">Deliver and publish <span class="state planned">planned</span></a></nav>
-    <p class="fine-print key"><span class="state built">built</span> matches code on the product’s main branch today. <span class="state partial">partial</span> mixes both, frame by frame. <span class="state planned">planned</span> names the issue that will build it. Lines marked ◆ are the harness acting on its own; that mark is a proposal. harbor is an invented project.</p>
+    <p class="fine-print key"><span class="state built">built</span> matches code on the product’s main branch today. <span class="state partial">partial</span> mixes both, frame by frame. <span class="state planned">planned</span> names the issue that will build it. Proposals, not yet decided: the ◆ on lines the harness wrote itself, the call head above a refusal, the boxed status line and every colour. Today’s renderer paints whole rows in six terminal tones. harbor is an invented project.</p>
     <section class="mock" id="start" aria-labelledby="start-title">
       <p class="eyebrow">01 / <span class="state partial">partial</span></p>
       <h2 id="start-title">Launch and session start</h2>
@@ -51,141 +51,54 @@
       <figure>
         <figcaption><small>planned look</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="dim">$ writfold-agent</span>
-<span class="host">◆ Session(start)</span>
-<span class="dim">  ⎿ … 37 earlier lines</span>
-<span class="dim">  ⎿ run fix-timeout-default · step 2 of 4: fix · gates owed: unit [open]</span>
-<span class="dim">  ⎿ decision D-014: timeouts default to 5 ms; an explicit TIMEOUT_MS wins</span>
-<span class="dim">  ⎿ last checkpoint, 17 Dec: the default regressed to 50 in the loader rewrite</span>
-<span class="dim">  ⎿ next: writfold kb resume</span>
-<span class="green">  ⎿ # coverage=complete source=kb:hook record=ledger:7f3a9c#1</span>
-<span class="host">◆ Skill(rust) · the flow&#x27;s start skill</span>
-<span class="dim">  ⎿ Rust guidelines for harbor: no unwrap in src/, errors carry context, tests beside the code</span>
-<span class="dim">  ⎿ # skill=rust digest=5be1…c20a</span>
-<span class="green">  ⎿ # coverage=complete source=.writfold/skills/rust.toml record=ledger:7f3a9c#2</span>
-<span class="dim">· policy pinned at 9c41e07: 3 guard rules, 1 delivery mode · skills: rust, review, release-notes</span>
-<span class="note">── above: the terminal&#x27;s own scrollback, written once · below: the live region, the only part repainted ──</span>
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-❯ █
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 4%</span>
-<span class="dim">  idle · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span></pre></div>
+<pre class="t" tabindex="0"><span class=dim>$ writfold-agent</span><span><i class=ho>◆</i> <b>Session</b>(start)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> … 37 earlier lines</span><span class=dim>  <i class=f>⎿</i> run fix-timeout-default · step 2 of 4: fix · gates owed: unit [open]</span><span class=dim>  <i class=f>⎿</i> decision D-014: timeouts default to 5 ms; an explicit TIMEOUT_MS wins</span><span class=dim>  <i class=f>⎿</i> last checkpoint, 17 Dec: the default regressed to 50 in the loader rewrite</span><span class=dim>  <i class=f>⎿</i> next: writfold kb resume</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=kb:hook record=ledger:7f3a9c#1</span><span><i class=ho>◆</i> <b>Skill</b>(rust)<i class=dim> · the flow&#x27;s start skill</i></span><span class=dim>  <i class=f>⎿</i> Rust guidelines for harbor: no unwrap in src/, errors carry context, tests beside the code</span><span class=dim>  <i class=f>⎿</i> # skill=rust digest=5be1…c20a</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=.writfold/skills/rust.toml record=ledger:7f3a9c#2</span><span class=dim>· policy pinned at 9c41e07: 3 guard rules, 1 delivery mode · skills: rust, review, release-notes</span><span class=note>above: the terminal&#x27;s own scrollback, written once · below: the live region, the only part repainted</span><span class=hr></span><span><i class=ac>❯</i> █</span><span class=hr></span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 4% <i class=m style=--p:4%>        </i>                                  <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» idle</i><i class=dim> · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</i></span></pre></div>
       </figure>
       <figure>
         <figcaption><b>A session whose rules cannot be read starts no turn.</b> <small>behaviour built (<a href="https://github.com/writfold-dev/writfold/issues/466">#466</a>); look planned</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="dim">$ writfold-agent</span>
-<span class="red">✗ refused at session-start: .writfold/guards/guidelines-first.toml does not parse (line 7: unknown</span>
-<span class="red">  key `requires`)</span>
-<span class="warm">  next: writfold kb lint</span>
-<span class="dim">· no turn was started</span></pre></div>
+<pre class="t" tabindex="0"><span class=dim>$ writfold-agent</span><span class=err>✗ refused at session-start: .writfold/guards/guidelines-first.toml does not parse (line 7: unknown</span><span class=err>  key `requires`)</span><span class=warn>  next: writfold kb lint</span><span class=dim>· no turn was started</span></pre></div>
       </figure>
     </section>
     <section class="mock" id="turn" aria-labelledby="turn-title">
       <p class="eyebrow">02 / <span class="state partial">partial</span></p>
       <h2 id="turn-title">A normal turn</h2>
-      <p class="lede">A pass prints nothing: the only trace of the policy on a good call is the trailer the host adds after the result. A read shows its trailer and no file dump. An edit shows the one replacement it made and the file&#x27;s digest before and after.</p>
+      <p class="lede">A pass prints nothing: the only trace of the policy on a good call is the trailer the host adds after the result. A read shows its trailer and no file dump. An edit shows the one replacement it made as whole red and green rows, and the file&#x27;s new digest in its trailer (proposed).</p>
       <p class="fine-print">Reads with receipt trailers are built (<a href="https://github.com/writfold-dev/writfold/issues/468">#468</a>). The prompt lookup (<a href="https://github.com/writfold-dev/writfold/issues/473">#473</a>), edit (<a href="https://github.com/writfold-dev/writfold/issues/455">#455</a>) and a real model (<a href="https://github.com/writfold-dev/writfold/issues/454">#454</a>) are planned.</p>
       <figure>
         <figcaption><small>planned look</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="cy">❯ Restore the 5 ms default.</span>
-<span class="host">◆ Kb(find timeout default) · prompt lookup</span>
-<span class="dim">  ⎿ D-014   decision  timeouts default to 5 ms; an explicit TIMEOUT_MS wins</span>
-<span class="dim">  ⎿ N-031   note      the loader rewrite (a41c9e2) changed the fallback to 50</span>
-<span class="dim">  ⎿ unit    gate      cargo test -p harbor · last pass predates a41c9e2</span>
-<span class="green">  ⎿ # coverage=complete source=kb:find record=ledger:7f3a9c#3</span>
-● The default lives in the config loader. Reading it first.
-<span class="cy">● Read(src/config.rs)</span>
-<span class="green">  ⎿ # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:7f3a9c#4</span>
-● Line 92 falls back to 50. Changing it to 5.
-<span class="cy">● Edit(src/config.rs)</span>
-<span class="dim">  ⎿ 1 exact replacement at L92</span>
-<span class="red">  ⎿ -         .unwrap_or(Duration::from_millis(50))</span>
-<span class="green">  ⎿ +         .unwrap_or(Duration::from_millis(5))</span>
-<span class="dim">  ⎿ sha256 9d0c…41aa → 3fa9…e1b2 · write generation 1 → 2</span>
-<span class="green">  ⎿ # coverage=complete source=src/config.rs@worktree#L92 record=ledger:7f3a9c#5</span>
-<span class="note">── two calls passed pre-tool and were recorded at post-tool · neither printed a word about it ──────</span>
-● The fallback is 5 ms again. An explicit TIMEOUT_MS still
-<span class="dim">● main       writing</span>
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-❯ █
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 9%</span>
-<span class="dim">  writing · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span></pre></div>
+<pre class="t" tabindex="0"><span class=u><i class=dim>❯</i> Restore the 5 ms default.</span><span><i class=ho>◆</i> <b>Kb</b>(find timeout default)<i class=dim> · prompt lookup</i></span><span class=dim>  <i class=f>⎿</i> D-014   decision  timeouts default to 5 ms; an explicit TIMEOUT_MS wins</span><span class=dim>  <i class=f>⎿</i> N-031   note      the loader rewrite (a41c9e2) changed the fallback to 50</span><span class=dim>  <i class=f>⎿</i> unit    gate      cargo test -p harbor · last pass predates a41c9e2</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=kb:find record=ledger:7f3a9c#3</span><span><i class=ac>●</i> The default lives in the config loader. Reading it first.</span><span><i class=ok>●</i> <b>Read</b>(src/config.rs)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:7f3a9c#4</span><span><i class=ac>●</i> Line 92 falls back to 50. Changing it to 5.</span><span><i class=ok>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> 1 exact replacement at L92 · write generation 1 → 2</span><span class=del>92 -         .unwrap_or(Duration::from_millis(50))</span><span class=add>92 +         .unwrap_or(Duration::from_millis(5))</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=src/config.rs@worktree#L92 digest=3fa9…e1b2 record=ledger:7f3a9c#5</span><span class=note>two calls passed pre-tool and were recorded at post-tool · neither printed a word about it</span><span><i class=ac>●</i> The fallback is 5 ms again. An explicit TIMEOUT_MS still</span><span><i class=ok>●</i> <b>main</b>       <i class=dim>writing</i></span><span class=hr></span><span><i class=ac>❯</i> █</span><span class=hr></span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 9% <i class=m style=--p:9%>        </i>                                  <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» writing</i><i class=dim> · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</i></span></pre></div>
       </figure>
       <figure>
         <figcaption><b>The edit refuses itself when the text is not unique, or the file changed since it was read. Nothing is written.</b> <small>planned (<a href="https://github.com/writfold-dev/writfold/issues/455">#455</a>)</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="red">● Edit(src/config.rs)</span>
-<span class="red">  ⎿ not applied: `before` occurs 2 times (L92, L131); an edit replaces one exact, unique text</span>
-<span class="red">  ⎿ # coverage=unknown source=none record=ledger:7f3a9c#6</span>
-<span class="red">● Edit(src/config.rs)</span>
-<span class="red">  ⎿ not applied: src/config.rs changed since it was read (9d0c…41aa then, 77b2…0c15 now); read it</span>
-<span class="red">    again</span>
-<span class="red">  ⎿ # coverage=unknown source=none record=ledger:7f3a9c#7</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=err>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=err>  <i class=f>⎿</i> not applied: `before` occurs 2 times (L92, L131); an edit replaces one exact, unique text</span><span class=err>  <i class=f>⎿</i> # coverage=unknown source=none record=ledger:7f3a9c#6</span><span><i class=err>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=err>  <i class=f>⎿</i> not applied: src/config.rs changed since it was read (9d0c…41aa then, 77b2…0c15 now); read it</span><span class=err>    again</span><span class=err>  <i class=f>⎿</i> # coverage=unknown source=none record=ledger:7f3a9c#7</span></pre></div>
       </figure>
     </section>
     <section class="mock" id="enforce" aria-labelledby="enforce-title">
       <p class="eyebrow">03 / <span class="state partial">partial</span></p>
       <h2 id="enforce-title">Enforcement</h2>
-      <p class="lede">A refusal is four parts in one order: what was refused, the rule and its file, what is owed, and one next: line that can be run as written. Where the harness can do the owed step itself, it does, and refuses the call once so the model decides again with the context in hand.</p>
+      <p class="lede">A refusal sits under the head of the call it refused (proposed) and is four parts in one order: what was refused, the rule and its file, what is owed, and one next: line that can be run as written. Where the harness can do the owed step itself, it does, and refuses the call once so the model decides again with the context in hand.</p>
       <p class="fine-print">The four behaviours run today under a script (<a href="https://github.com/writfold-dev/writfold/issues/483">#483</a>, <a href="https://github.com/writfold-dev/writfold/issues/466">#466</a>). The operator&#x27;s question as a prompt in the terminal is planned (<a href="https://github.com/writfold-dev/writfold/issues/453">#453</a>).</p>
       <figure>
-        <figcaption><b>Refused before it ran.</b> <small>built: wording from Core (<a href="https://github.com/writfold-dev/writfold/issues/483">#483</a>)</small></figcaption>
+        <figcaption><b>Refused before it ran.</b> <small>built: wording from Core (<a href="https://github.com/writfold-dev/writfold/issues/483">#483</a>); call head proposed</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0">● Line 92 falls back to 50. Changing it to 5.
-<span class="red">✗ refused at pre-tool: writfold guard rule guidelines-first (enforced at the harness site): read the</span>
-<span class="red">  Rust guidelines before the code; owes: the harness has not reported a read of docs/rust.md (rule:</span>
-<span class="red">  .writfold/guards/guidelines-first.toml)</span>
-<span class="warm">  next: read docs/rust.md through the harness&#x27;s read tool</span>
-<span class="cy">● Read(docs/rust.md)</span>
-<span class="green">  ⎿ # coverage=complete source=docs/rust.md@4f2a91c#L1-L41 record=ledger:7f3a9c#5</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=ac>●</i> Line 92 falls back to 50. Changing it to 5.</span><span><i class=err>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=err>✗ refused at pre-tool: writfold guard rule guidelines-first (enforced at the harness site): read the</span><span class=err>  Rust guidelines before the code; owes: the harness has not reported a read of docs/rust.md (rule:</span><span class=err>  .writfold/guards/guidelines-first.toml)</span><span class=warn>  next: read docs/rust.md through the harness&#x27;s read tool</span><span><i class=ok>●</i> <b>Read</b>(docs/rust.md)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=docs/rust.md@4f2a91c#L1-L41 record=ledger:7f3a9c#5</span></pre></div>
       </figure>
       <figure>
         <figcaption><b>The host meets a skill prerequisite itself. One refusal, then the same call passes.</b> <small>behaviour built (<a href="https://github.com/writfold-dev/writfold/issues/466">#466</a>); look planned</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="host">◆ Skill(rust) · loaded by the harness for rule rust-skill-first</span>
-<span class="dim">  ⎿ # skill=rust digest=5be1…c20a</span>
-<span class="green">  ⎿ # coverage=complete source=.writfold/skills/rust.toml record=ledger:7f3a9c#6</span>
-<span class="red">✗ refused at pre-tool, once: rule rust-skill-first requires saw:skill:rust; the harness loaded it</span>
-<span class="red">  and it is now in the model&#x27;s context</span>
-<span class="warm">  next: send the same call again</span>
-<span class="cy">● Edit(src/config.rs)</span>
-<span class="green">  ⎿ # coverage=complete source=src/config.rs@worktree#L92 record=ledger:7f3a9c#7</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=ho>◆</i> <b>Skill</b>(rust)<i class=dim> · loaded by the harness for rule rust-skill-first</i></span><span class=dim>  <i class=f>⎿</i> # skill=rust digest=5be1…c20a</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=.writfold/skills/rust.toml record=ledger:7f3a9c#6</span><span><i class=err>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=err>✗ refused at pre-tool, once: rule rust-skill-first requires saw:skill:rust; the harness loaded it</span><span class=err>  and it is now in the model&#x27;s context</span><span class=warn>  next: send the same call again</span><span><i class=ok>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=src/config.rs@worktree#L92 record=ledger:7f3a9c#7</span></pre></div>
       </figure>
       <figure>
-        <figcaption><b>A rule&#x27;s own deny stays a deny, however often it is tried. It never becomes a question.</b> <small>built (<a href="https://github.com/writfold-dev/writfold/issues/483">#483</a>)</small></figcaption>
+        <figcaption><b>A rule&#x27;s own deny stays a deny, however often it is tried. It never becomes a question.</b> <small>built (<a href="https://github.com/writfold-dev/writfold/issues/483">#483</a>); call head proposed</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="red">✗ refused at pre-tool: writfold guard rule vendored-is-frozen (enforced at the harness site):</span>
-<span class="red">  vendor/ is never edited by hand (rule: .writfold/guards/vendored-is-frozen.toml)</span>
-<span class="warm">  next: none for an agent: rule vendored-is-frozen denies this call; choose another call</span>
-● I&#x27;ll try the edit once more.
-<span class="red">✗ refused at pre-tool: writfold guard rule vendored-is-frozen (enforced at the harness site):</span>
-<span class="red">  vendor/ is never edited by hand (rule: .writfold/guards/vendored-is-frozen.toml)</span>
-<span class="warm">  next: none for an agent: rule vendored-is-frozen denies this call; choose another call</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=err>●</i> <b>Edit</b>(vendor/toml/src/de.rs)<i class=dim></i></span><span class=err>✗ refused at pre-tool: writfold guard rule vendored-is-frozen (enforced at the harness site):</span><span class=err>  vendor/ is never edited by hand (rule: .writfold/guards/vendored-is-frozen.toml)</span><span class=warn>  next: none for an agent: rule vendored-is-frozen denies this call; choose another call</span><span><i class=ac>●</i> I&#x27;ll try the edit once more.</span><span><i class=err>●</i> <b>Edit</b>(vendor/toml/src/de.rs)<i class=dim></i></span><span class=err>✗ refused at pre-tool: writfold guard rule vendored-is-frozen (enforced at the harness site):</span><span class=err>  vendor/ is never edited by hand (rule: .writfold/guards/vendored-is-frozen.toml)</span><span class=warn>  next: none for an agent: rule vendored-is-frozen denies this call; choose another call</span></pre></div>
       </figure>
       <figure>
-        <figcaption><b>The same call refused twice for the same owed thing goes to the operator. An approval covers this exact call, once.</b> <small>escalation built (<a href="https://github.com/writfold-dev/writfold/issues/483">#483</a>); the question&#x27;s look is planned</small></figcaption>
+        <figcaption><b>The same call refused twice for the same owed thing goes to the operator. An approval covers this exact call, once.</b> <small>escalation built (<a href="https://github.com/writfold-dev/writfold/issues/483">#483</a>); the question&#x27;s look is proposed</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="red">✗ refused at pre-tool: writfold guard rule changelog-entry (enforced at the harness site): owes: an</span>
-<span class="red">  entry in CHANGELOG.md before src/ changes (rule: .writfold/guards/changelog-entry.toml)</span>
-<span class="warm">  next: edit CHANGELOG.md</span>
-● The entry can follow the fix. Sending the edit again.
-<span class="red">✗ refused at pre-tool: writfold guard rule changelog-entry (enforced at the harness site): owes: an</span>
-<span class="red">  entry in CHANGELOG.md before src/ changes (rule: .writfold/guards/changelog-entry.toml)</span>
-<span class="warm">  next: edit CHANGELOG.md</span>
-<span class="dim">· call 14 waits for the operator&#x27;s answer</span>
-<span class="note">── live region ─────────────────────────────────────────────────────────────────────────────────────</span>
-<span class="warm">? Edit(src/config.rs) was refused twice by rule changelog-entry. Let this exact call through, once?</span>
-<span class="warm">  y approve · n keep refusing · esc interrupt</span>
-<span class="dim">  An approval is recorded in the ledger as yours. It does not change the rule.</span>
-<span class="dim">● main       waiting for the operator</span>
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-❯ █
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 14%</span>
-<span class="dim">  waiting for the operator · y approve · n refuse · esc interrupt · ctrl+o output</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=err>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=err>✗ refused at pre-tool: writfold guard rule changelog-entry (enforced at the harness site): owes: an</span><span class=err>  entry in CHANGELOG.md before src/ changes (rule: .writfold/guards/changelog-entry.toml)</span><span class=warn>  next: edit CHANGELOG.md</span><span><i class=ac>●</i> The entry can follow the fix. Sending the edit again.</span><span><i class=err>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=err>✗ refused at pre-tool: writfold guard rule changelog-entry (enforced at the harness site): owes: an</span><span class=err>  entry in CHANGELOG.md before src/ changes (rule: .writfold/guards/changelog-entry.toml)</span><span class=warn>  next: edit CHANGELOG.md</span><span class=dim>· call 14 waits for the operator&#x27;s answer</span><span class=note>live region</span><span class=warn>? Edit(src/config.rs) was refused twice by rule changelog-entry. Let this exact call through, once?</span><span>  y approve once · n keep refusing · e explain the rule</span><span class=dim>  y, n and e answer while the prompt is empty; anything typed is a message to the agent.</span><span class=dim>  An approval is recorded in the ledger as yours. It does not change the rule.</span><span><i class=ok>●</i> <b>main</b>       <i class=dim>waiting for the operator</i></span><span class=hr></span><span><i class=ac>❯</i> █</span><span class=hr></span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 14% <i class=m style=--p:14%>        </i>                                 <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» waiting for the operator</i><i class=dim> · y approve · n refuse · e explain · esc interrupt · ctrl+o output</i></span></pre></div>
       </figure>
     </section>
     <section class="mock" id="stop" aria-labelledby="stop-title">
@@ -194,45 +107,14 @@
       <p class="lede">The model saying &quot;done&quot; is a call like any other. The stop site asks the project&#x27;s stop rules; an unmet rule continues the turn with what is owed, at most twice. A turn that still owes something never shows as done.</p>
       <p class="fine-print">Built (<a href="https://github.com/writfold-dev/writfold/issues/467">#467</a>). The first frame is the demo&#x27;s own output; the second uses Core&#x27;s wording under a script.</p>
       <figure>
-        <figcaption><b>Refused, the gate run inside the turn, settled.</b> <small>built: writfold-agent --demo</small></figcaption>
+        <figcaption><b>Refused, the gate run inside the turn, settled.</b> <small>built: writfold-agent --demo; text as captured, colours proposed</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — harness preview · scripted mock</span></div>
-<pre class="t" tabindex="0">● The reviewer agrees. Done.
-<span class="red">✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]</span>
-<span class="warm">  next: kb gate run unit</span>
-<span class="cy">● Kb(gate run unit)</span>
-<span class="dim">  ⎿ running 144 tests</span>
-<span class="dim">  ⎿ test result: ok. 144 passed</span>
-<span class="green">  ⎿ # coverage=complete source=runs/run-demo/gates/unit-0001.json record=ledger:kb gate run unit</span>
-● unit is satisfied on this change.
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-❯ █
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-<span class="dim">  scripted mock model · no project · demo</span>
-<span class="dim">  done · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=ac>●</i> The reviewer agrees. Done.</span><span class=err>✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]</span><span class=warn>  next: kb gate run unit</span><span><i class=ok>●</i> <b>Kb</b>(gate run unit)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> running 144 tests</span><span class=dim>  <i class=f>⎿</i> test result: ok. 144 passed</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=runs/run-demo/gates/unit-0001.json record=ledger:kb gate run unit</span><span><i class=ac>●</i> unit is satisfied on this change.</span><span class=hr></span><span><i class=ac>❯</i> █</span><span class=hr></span><span class=dim>  scripted mock model · no project · demo</span><span class=dim>  done · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span></pre></div>
       </figure>
       <figure>
         <figcaption><b>Unsettled: the bound is spent and the footer keeps what is owed. Exit code 3.</b> <small>built: status wording; footer place line planned</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0">● The tests were green earlier. Done.
-<span class="red">✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix</span>
-<span class="red">  owes gate unit [open]; the turn continues at most 2 times, then ends with this owed (rule:</span>
-<span class="red">  .writfold/guards/finish-with-gates.toml)</span>
-<span class="warm">  next: writfold kb gate run unit</span>
-● Nothing else changed. Finishing.
-<span class="red">✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix</span>
-<span class="red">  owes gate unit [open]; the turn continues at most 2 times, then ends with this owed (rule:</span>
-<span class="red">  .writfold/guards/finish-with-gates.toml)</span>
-<span class="warm">  next: writfold kb gate run unit</span>
-● Done.
-<span class="red">✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix</span>
-<span class="red">  owes gate unit [open]; the turn continues at most 2 times, then ends with this owed (rule:</span>
-<span class="red">  .writfold/guards/finish-with-gates.toml)</span>
-<span class="warm">  next: writfold kb gate run unit</span>
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-❯ █
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 16%</span>
-<span class="dim">  ended with work owed; next: writfold kb gate run unit · esc interrupt · ctrl+o output · ctrl+…</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=ac>●</i> The tests were green earlier. Done.</span><span class=err>✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix</span><span class=err>  owes gate unit [open]; the turn continues at most 2 times, then ends with this owed (rule:</span><span class=err>  .writfold/guards/finish-with-gates.toml)</span><span class=warn>  next: writfold kb gate run unit</span><span><i class=ac>●</i> Nothing else changed. Finishing.</span><span class=err>✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix</span><span class=err>  owes gate unit [open]; the turn continues at most 2 times, then ends with this owed (rule:</span><span class=err>  .writfold/guards/finish-with-gates.toml)</span><span class=warn>  next: writfold kb gate run unit</span><span><i class=ac>●</i> Done.</span><span class=err>✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix</span><span class=err>  owes gate unit [open]; the turn continues at most 2 times, then ends with this owed (rule:</span><span class=err>  .writfold/guards/finish-with-gates.toml)</span><span class=warn>  next: writfold kb gate run unit</span><span class=hr></span><span><i class=ac>❯</i> █</span><span class=hr></span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 16% <i class=m style=--p:16%>        </i><i class=f> · </i><i class=warn>owes: gate unit</i>               <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=warn>» ended with work owed; next: writfold kb gate run unit</i><i class=dim> · esc interrupt · ctrl+o output · ctrl+c…</i></span></pre></div>
       </figure>
     </section>
     <section class="mock" id="agents" aria-labelledby="agents-title">
@@ -243,50 +125,17 @@
       <figure>
         <figcaption><b>Spawn with narrowed grants; two agents working.</b> <small>planned (<a href="https://github.com/writfold-dev/writfold/issues/478">#478</a>)</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="note">── live region: the spawn is still running, so its block is repainted too ──────────────────────────</span>
-<span class="cy">● Spawn(reviewer)</span>
-<span class="dim">  ⎿ task: review the change to src/config.rs; does an explicit override still win?</span>
-<span class="dim">  ⎿ grants asked: read, search, kb, run · given: read, search, kb · dropped: run</span>
-<span class="dim">● main       Spawn(reviewer)</span>
-<span class="dim">  ○ reviewer   Read(src/config.rs)</span>
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-❯ █
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 18% · 1 agent</span>
-<span class="dim">  Spawn(reviewer) · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span></pre></div>
+<pre class="t" tabindex="0"><span class=note>live region: the spawn is still running, so its block is repainted too</span><span><i class=am>●</i> <b>Spawn</b>(reviewer)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> task: review the change to src/config.rs; does an explicit override still win?</span><span class=dim>  <i class=f>⎿</i> grants asked: read, search, kb, run · given: read, search, kb · dropped: run</span><span><i class=ok>●</i> <b>main</b>       <i class=dim>Spawn(reviewer)</i></span><span>  <i class=f>○</i> <i class=am>reviewer</i>   <i class=dim>Read(src/config.rs)</i></span><span class=hr></span><span><i class=ac>❯</i> █</span><span class=hr></span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 18% <i class=m style=--p:18%>        </i><i class=f> · </i>1 agent                       <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» Spawn(reviewer)</i><i class=dim> · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</i></span></pre></div>
       </figure>
       <figure>
         <figcaption><b>More than five active agents share four rows and a count.</b> <small>fold built (<a href="https://github.com/writfold-dev/writfold/issues/453">#453</a>); spawn planned (<a href="https://github.com/writfold-dev/writfold/issues/478">#478</a>)</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="cy">● Spawn(6 agents)</span>
-<span class="dim">  ⎿ … 2 earlier lines</span>
-<span class="dim">  ⎿ fuzz      grants: read, search, run</span>
-<span class="dim">  ⎿ docs      grants: read, search</span>
-<span class="dim">  ⎿ bench     grants: read, run</span>
-<span class="dim">  ⎿ changelog grants: read, search, edit</span>
-<span class="dim">● main       Spawn(6 agents)</span>
-<span class="dim">  ○ reviewer   Read(src/config.rs)</span>
-<span class="dim">  ○ tester     Run(cargo test -p harbor timeout)</span>
-<span class="dim">  ○ fuzz       Search(parse_ms)</span>
-<span class="dim">  + 3 more agents working · ctrl+o shows their output</span>
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-❯ █
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 19% · 6 agents</span>
-<span class="dim">  Spawn(6 agents) · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=am>●</i> <b>Spawn</b>(6 agents)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> … 2 earlier lines</span><span class=dim>  <i class=f>⎿</i> fuzz      grants: read, search, run</span><span class=dim>  <i class=f>⎿</i> docs      grants: read, search</span><span class=dim>  <i class=f>⎿</i> bench     grants: read, run</span><span class=dim>  <i class=f>⎿</i> changelog grants: read, search, edit</span><span><i class=ok>●</i> <b>main</b>       <i class=dim>Spawn(6 agents)</i></span><span>  <i class=f>○</i> <i class=am>reviewer</i>   <i class=dim>Read(src/config.rs)</i></span><span>  <i class=f>○</i> <i class=am>tester</i>     <i class=dim>Run(cargo test -p harbor timeout)</i></span><span>  <i class=f>○</i> <i class=am>fuzz</i>       <i class=dim>Search(parse_ms)</i></span><span class=dim>  + 3 more agents working · ctrl+o shows their output</span><span class=hr></span><span><i class=ac>❯</i> █</span><span class=hr></span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 19% <i class=m style=--p:19%>        </i><i class=f> · </i>6 agents                      <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» Spawn(6 agents)</i><i class=dim> · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</i></span></pre></div>
       </figure>
       <figure>
         <figcaption><b>The report returns as the spawn&#x27;s result. Mail waits for the recipient&#x27;s next model request and arrives marked as data.</b> <small>planned (<a href="https://github.com/writfold-dev/writfold/issues/478">#478</a>)</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="cy">● Spawn(reviewer)</span>
-<span class="dim">  ⎿ An explicit TIMEOUT_MS still wins; only the fallback changed. No test pins the default.</span>
-<span class="green">  ⎿ # coverage=complete source=agent:reviewer#turn-1 record=ledger:7f3a9c#12</span>
-<span class="host">◆ Mail(tester → main) · delivered with this request, as data</span>
-<span class="dim">  ⎿ default_is_5ms added in tests/config.rs; it fails on a41c9e2 and passes on the work tree.</span>
-<span class="green">  ⎿ # coverage=complete source=mail:tester#1 record=ledger:7f3a9c#13</span>
-● The reviewer agrees and the tester added a test that pins the default.
-<span class="red">✗ refused at mail-send: fuzz&#x27;s box is full (8 waiting); nothing was dropped</span>
-<span class="warm">  next: send again after fuzz&#x27;s next request</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=ok>●</i> <b>Spawn</b>(reviewer)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> An explicit TIMEOUT_MS still wins; only the fallback changed. No test pins the default.</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=agent:reviewer#turn-1 record=ledger:7f3a9c#12</span><span><i class=ho>◆</i> <b>Mail</b>(tester → main)<i class=dim> · delivered with this request, as data</i></span><span class=dim>  <i class=f>⎿</i> default_is_5ms added in tests/config.rs; it fails on a41c9e2 and passes on the work tree.</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=mail:tester#1 record=ledger:7f3a9c#13</span><span><i class=ac>●</i> The reviewer agrees and the tester added a test that pins the default.</span><span><i class=err>●</i> <b>Mail</b>(main → fuzz)<i class=dim></i></span><span class=err>✗ refused at mail-send: fuzz&#x27;s box is full (8 waiting); nothing was dropped</span><span class=warn>  next: send again after fuzz&#x27;s next request</span></pre></div>
       </figure>
     </section>
     <section class="mock" id="run" aria-labelledby="run-title">
@@ -297,39 +146,17 @@
       <figure>
         <figcaption><b>A supervised command, and a timeout that becomes an error.</b> <small>planned (<a href="https://github.com/writfold-dev/writfold/issues/456">#456</a>)</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="cy">● Run(cargo test -p harbor timeout)</span>
-<span class="dim">  ⎿ … 9 earlier lines</span>
-<span class="dim">  ⎿ test config::tests::default_is_5ms ... ok</span>
-<span class="dim">  ⎿ test config::tests::explicit_override_wins ... ok</span>
-<span class="dim">  ⎿ test result: ok. 2 passed; 0 failed; 142 filtered out</span>
-<span class="dim">  ⎿ exit 0 · 3.4 s · contained: write target/ only, no network · changed: 212 files under target/,</span>
-<span class="dim">    none elsewhere</span>
-<span class="green">  ⎿ # coverage=complete source=run:cargo@4f2a91c+worktree record=ledger:7f3a9c#8</span>
-<span class="red">● Run(cargo test -p harbor -- --ignored)</span>
-<span class="dim">  ⎿ … 41 earlier lines</span>
-<span class="dim">  ⎿ test net::tests::retries_back_off has been running for over 60 seconds</span>
-<span class="red">  ⎿ timed out after 120 s · the supervisor ended the command and 3 descendants · changed: unknown</span>
-<span class="red">  ⎿ # coverage=unknown source=none record=ledger:7f3a9c#9</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=ok>●</i> <b>Run</b>(cargo test -p harbor timeout)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> … 9 earlier lines</span><span class=dim>  <i class=f>⎿</i> test config::tests::default_is_5ms ... ok</span><span class=dim>  <i class=f>⎿</i> test config::tests::explicit_override_wins ... ok</span><span class=dim>  <i class=f>⎿</i> test result: ok. 2 passed; 0 failed; 142 filtered out</span><span class=dim>  <i class=f>⎿</i> exit 0 · 3.4 s · contained: write target/ only, no network · changed: 212 files under target/,</span><span class=dim>    none elsewhere</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=run:cargo@4f2a91c+worktree record=ledger:7f3a9c#8</span><span><i class=err>●</i> <b>Run</b>(cargo test -p harbor -- --ignored)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> … 41 earlier lines</span><span class=dim>  <i class=f>⎿</i> test net::tests::retries_back_off has been running for over 60 seconds</span><span class=err>  <i class=f>⎿</i> timed out after 120 s · the supervisor ended the command and 3 descendants · changed: unknown</span><span class=err>  <i class=f>⎿</i> # coverage=unknown source=none record=ledger:7f3a9c#9</span></pre></div>
       </figure>
       <figure>
         <figcaption><b>A green run is not a gate. The receipt comes from Core.</b> <small>planned (<a href="https://github.com/writfold-dev/writfold/issues/456">#456</a>); the stop refusal is built (<a href="https://github.com/writfold-dev/writfold/issues/467">#467</a>)</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0">● Both tests pass. Done.
-<span class="red">✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix</span>
-<span class="red">  owes gate unit [open]; a run credits no gate (rule: .writfold/guards/finish-with-gates.toml)</span>
-<span class="warm">  next: writfold kb gate run unit</span>
-<span class="cy">● Kb(gate run unit)</span>
-<span class="dim">  ⎿ running 144 tests</span>
-<span class="dim">  ⎿ test result: ok. 144 passed</span>
-<span class="green">  ⎿ # coverage=complete source=runs/fix-timeout-default/gates/unit-0003.json record=ledger:7f3a9c#11</span>
-● unit has a receipt on this change.</pre></div>
+<pre class="t" tabindex="0"><span><i class=ac>●</i> Both tests pass. Done.</span><span class=err>✗ refused at stop: writfold guard rule finish-with-gates (enforced at the harness site): step fix</span><span class=err>  owes gate unit [open]; a run credits no gate (rule: .writfold/guards/finish-with-gates.toml)</span><span class=warn>  next: writfold kb gate run unit</span><span><i class=ok>●</i> <b>Kb</b>(gate run unit)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> running 144 tests</span><span class=dim>  <i class=f>⎿</i> test result: ok. 144 passed</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=runs/fix-timeout-default/gates/unit-0003.json record=ledger:7f3a9c#11</span><span><i class=ac>●</i> unit has a receipt on this change.</span></pre></div>
       </figure>
       <figure>
         <figcaption><b>Where the kernel cannot contain a command, it is refused, not run in the open.</b> <small>planned (<a href="https://github.com/writfold-dev/writfold/issues/456">#456</a>)</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="red">✗ refused at pre-tool: run needs Landlock and seccomp and this kernel offers neither; an uncontained</span>
-<span class="red">  run is off unless you grant it</span>
-<span class="warm">  next: none for an agent; the operator decides</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=err>●</i> <b>Run</b>(cargo test -p harbor)<i class=dim></i></span><span class=err>✗ refused at pre-tool: run needs Landlock and seccomp and this kernel offers neither; an uncontained</span><span class=err>  run is off unless you grant it</span><span class=warn>  next: none for an agent; the operator decides</span></pre></div>
       </figure>
     </section>
     <section class="mock" id="pager" aria-labelledby="pager-title">
@@ -338,45 +165,14 @@
       <p class="lede">The live region folds a running call to its last four rows and keeps children to one row each. Ctrl+O opens the whole transcript on the alternate screen, every agent&#x27;s rows included, and closing it gives the inline session back as it was. When the context is cut, a checkpoint draft is written first and the start packet and loaded skills are injected again.</p>
       <p class="fine-print">The Ctrl+O pager is built (<a href="https://github.com/writfold-dev/writfold/issues/453">#453</a>). The context cut is planned (<a href="https://github.com/writfold-dev/writfold/issues/457">#457</a>).</p>
       <figure>
-        <figcaption><small>built: writfold-agent --demo, Ctrl+O</small></figcaption>
+        <figcaption><small>built: writfold-agent --demo, Ctrl+O; text as captured, colours proposed</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — harness preview · scripted mock</span></div>
-<pre class="t" tabindex="0"><span class="cy">● Edit(src/config.rs)</span>
-<span class="green">  ⎿ # coverage=complete source=src/config.rs@worktree#L92 record=ledger:edit src/config.rs</span>
-<span class="cy">● Spawn(reviewer)</span>
-<span class="green">  ⎿ # coverage=unknown source=none record=ledger:spawn reviewer</span>
-<span class="cy">reviewer │ ❯ Review the change to src/config.rs. Does an explicit override still win?</span>
-reviewer │ ● Reading the changed lines.
-<span class="cy">reviewer │ ● Read(src/config.rs)</span>
-<span class="green">reviewer │   ⎿ # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read</span>
-<span class="green">reviewer │     src/config.rs</span>
-reviewer │ ● An explicit TIMEOUT_MS still wins; only the fallback changed.
-● The reviewer agrees. Done.
-<span class="red">✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]</span>
-<span class="warm">  next: kb gate run unit</span>
-<span class="cy">● Kb(gate run unit)</span>
-<span class="dim">  ⎿ running 144 tests</span>
-<span class="dim">  ⎿ test result: ok. 144 passed</span>
-<span class="green">  ⎿ # coverage=complete source=runs/run-demo/gates/unit-0001.json record=ledger:kb gate run unit</span>
-● unit is satisfied on this change.
-
-<span class="dim">output · rows 13–30 of 30 · ↑↓ j k · PgUp PgDn · g G · esc, q or ctrl+o closes</span></pre></div>
+<pre class="t" tabindex="0"><span><i class=ok>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=src/config.rs@worktree#L92 record=ledger:edit src/config.rs</span><span><i class=ok>●</i> <b>Spawn</b>(reviewer)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> # coverage=unknown source=none record=ledger:spawn reviewer</span><span><i class=f>reviewer │ </i><span class=u><i class=dim>❯</i> Review the change to src/config.rs. Does an explicit override still win?</span></span><span><i class=f>reviewer │ </i><i class=ac>●</i> Reading the changed lines.</span><span><i class=f>reviewer │ </i><i class=ok>●</i> <b>Read</b>(src/config.rs)<i class=dim></i></span><span><i class=f>reviewer │ </i><span class=ok>  <i class=f>⎿</i> # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read</span></span><span><i class=f>reviewer │ </i><span class=ok>    src/config.rs</span></span><span><i class=f>reviewer │ </i><i class=ac>●</i> An explicit TIMEOUT_MS still wins; only the fallback changed.</span><span><i class=ac>●</i> The reviewer agrees. Done.</span><span class=err>✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]</span><span class=warn>  next: kb gate run unit</span><span><i class=ok>●</i> <b>Kb</b>(gate run unit)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> running 144 tests</span><span class=dim>  <i class=f>⎿</i> test result: ok. 144 passed</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=runs/run-demo/gates/unit-0001.json record=ledger:kb gate run unit</span><span><i class=ac>●</i> unit is satisfied on this change.</span><br><span class=dim>output · rows 13–30 of 30 · ↑↓ j k · PgUp PgDn · g G · esc, q or ctrl+o closes</span></pre></div>
       </figure>
       <figure>
         <figcaption><b>A cut: draft first, then the required rows again.</b> <small>planned (<a href="https://github.com/writfold-dev/writfold/issues/457">#457</a>)</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="dim">· context at 92% of the window: cutting before the next request</span>
-<span class="host">◆ Checkpoint(draft) · pre-compact</span>
-<span class="dim">  ⎿ drafts/7f3a9c.json: the turn so far, 2 open items · a draft is never a checkpoint</span>
-<span class="green">  ⎿ # coverage=complete source=kb:hook record=ledger:7f3a9c#31</span>
-<span class="dim">── cut · 61 blocks left the context, 9 kept · ledger:7f3a9c#32 ─────────────────────────────────────</span>
-<span class="host">◆ Session(start) · injected again after the cut</span>
-<span class="dim">  ⎿ … 40 earlier lines</span>
-<span class="dim">  ⎿ next: writfold kb resume</span>
-<span class="green">  ⎿ # coverage=complete source=kb:hook record=ledger:7f3a9c#33</span>
-<span class="host">◆ Skill(rust) · injected again after the cut</span>
-<span class="dim">  ⎿ # skill=rust digest=5be1…c20a</span>
-<span class="green">  ⎿ # coverage=complete source=.writfold/skills/rust.toml record=ledger:7f3a9c#34</span>
-<span class="dim">· reads made before the cut no longer count for rules that say &quot;since the last cut&quot;</span></pre></div>
+<pre class="t" tabindex="0"><span class=dim>· context at 92% of the window: cutting before the next request</span><span><i class=ho>◆</i> <b>Checkpoint</b>(draft)<i class=dim> · pre-compact</i></span><span class=dim>  <i class=f>⎿</i> drafts/7f3a9c.json: the turn so far, 2 open items · a draft is never a checkpoint</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=kb:hook record=ledger:7f3a9c#31</span><span class=dim>── cut · 61 blocks left the context, 9 kept · ledger:7f3a9c#32 ─────────────────────────────────────</span><span><i class=ho>◆</i> <b>Session</b>(start)<i class=dim> · injected again after the cut</i></span><span class=dim>  <i class=f>⎿</i> … 40 earlier lines</span><span class=dim>  <i class=f>⎿</i> next: writfold kb resume</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=kb:hook record=ledger:7f3a9c#33</span><span><i class=ho>◆</i> <b>Skill</b>(rust)<i class=dim> · injected again after the cut</i></span><span class=dim>  <i class=f>⎿</i> # skill=rust digest=5be1…c20a</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=.writfold/skills/rust.toml record=ledger:7f3a9c#34</span><span class=dim>· reads made before the cut no longer count for rules that say &quot;since the last cut&quot;</span></pre></div>
       </figure>
     </section>
     <section class="mock" id="resume" aria-labelledby="resume-title">
@@ -387,64 +183,28 @@ reviewer │ ● An explicit TIMEOUT_MS still wins; only the fallback changed.
       <figure>
         <figcaption><small>planned (<a href="https://github.com/writfold-dev/writfold/issues/470">#470</a>)</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="dim">$ writfold-agent --resume</span>
-<span class="host">◆ Journal(7f3a9c) · reconciled</span>
-<span class="dim">  ⎿ 23 intents, 22 outcomes · the last line was torn by the crash and is dropped</span>
-<span class="dim">  ⎿ #1–#22   settled: recorded, not run again</span>
-<span class="warm">  ⎿ #23      Run(cargo publish --dry-run): intent written, no outcome: uncertain</span>
-<span class="green">  ⎿ # coverage=complete source=journal:7f3a9c record=ledger:7f3a9c#24</span>
-<span class="warm">? Run(cargo publish --dry-run) may or may not have run. The harness will not run it again.</span>
-<span class="warm">  What it could have changed: target/package/. Look first, then ask for it again as a new call if</span>
-<span class="warm">  needed.</span>
-<span class="host">◆ Session(start) · resumed</span>
-<span class="dim">  ⎿ … 40 earlier lines</span>
-<span class="dim">  ⎿ next: writfold kb resume</span>
-<span class="green">  ⎿ # coverage=complete source=kb:hook record=ledger:7f3a9c#25</span>
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-❯ █
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 6% · 1 uncertain call</span>
-<span class="dim">  idle · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span></pre></div>
+<pre class="t" tabindex="0"><span class=dim>$ writfold-agent --resume</span><span><i class=ho>◆</i> <b>Journal</b>(7f3a9c)<i class=dim> · reconciled</i></span><span class=dim>  <i class=f>⎿</i> 23 intents, 22 outcomes · the last line was torn by the crash and is dropped</span><span class=dim>  <i class=f>⎿</i> #1–#22   settled: recorded, not run again</span><span class=warn>  <i class=f>⎿</i> #23      Run(cargo publish --dry-run): intent written, no outcome: uncertain</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=journal:7f3a9c record=ledger:7f3a9c#24</span><span class=warn>? Run(cargo publish --dry-run) may or may not have run. The harness will not run it again.</span><span class=warn>  What it could have changed: target/package/. Look first, then ask for it again as a new call if</span><span class=warn>  needed.</span><span><i class=ho>◆</i> <b>Session</b>(start)<i class=dim> · resumed</i></span><span class=dim>  <i class=f>⎿</i> … 40 earlier lines</span><span class=dim>  <i class=f>⎿</i> next: writfold kb resume</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=kb:hook record=ledger:7f3a9c#25</span><span class=hr></span><span><i class=ac>❯</i> █</span><span class=hr></span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 6% <i class=m style=--p:6%>        </i><i class=f> · </i><i class=warn>1 uncertain call</i>               <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» idle</i><i class=dim> · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</i></span></pre></div>
       </figure>
       <figure>
         <figcaption><b>A missing journal is no history, not a clean session.</b> <small>planned (<a href="https://github.com/writfold-dev/writfold/issues/470">#470</a>)</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="dim">$ writfold-agent --resume</span>
-<span class="red">✗ refused at session-start: no journal for session 7f3a9c; what ran before cannot be known</span>
-<span class="warm">  next: writfold kb runs</span></pre></div>
+<pre class="t" tabindex="0"><span class=dim>$ writfold-agent --resume</span><span class=err>✗ refused at session-start: no journal for session 7f3a9c; what ran before cannot be known</span><span class=warn>  next: writfold kb runs</span></pre></div>
       </figure>
     </section>
     <section class="mock" id="footer" aria-labelledby="footer-title">
       <p class="eyebrow">09 / <span class="state partial">partial</span></p>
       <h2 id="footer-title">Footer and status</h2>
-      <p class="lede">Two lines, each cut to the width so neither wraps. The first says where the session is. The second says what it is doing, then the keys. Nothing is invented: a field the harness does not know is left out.</p>
-      <p class="fine-print">The two-line footer is built (<a href="https://github.com/writfold-dev/writfold/issues/453">#453</a>) and shows only what is known. Model, path, branch, context, agents and owed items wait for a real session (<a href="https://github.com/writfold-dev/writfold/issues/454">#454</a>, <a href="https://github.com/writfold-dev/writfold/issues/478">#478</a>). Vim motions are later (<a href="https://github.com/writfold-dev/writfold/issues/479">#479</a>).</p>
+      <p class="lede">Two lines, each cut to the width so neither wraps. The first says where the session is, in one order: model, branch, context, agents, owed. The second says what it is doing, then the keys. The session id on the right is the one in every record=ledger: trailer. A field the harness does not know is left out.</p>
+      <p class="fine-print">The two-line footer is built (<a href="https://github.com/writfold-dev/writfold/issues/453">#453</a>) and shows only what is known. The box, colours and field order are proposed. Model, branch, context, agents, owed items and the session id wait for a real session (<a href="https://github.com/writfold-dev/writfold/issues/454">#454</a>, <a href="https://github.com/writfold-dev/writfold/issues/478">#478</a>). Vim motions are later (<a href="https://github.com/writfold-dev/writfold/issues/479">#479</a>).</p>
       <figure>
         <figcaption><small>built and planned, as marked</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — footer variants</span></div>
-<pre class="t" tabindex="0"><span class="note">── built today: the demo knows no model, project or branch ─────────────────────────────────────────</span>
-<span class="dim">  scripted mock model · no project · demo</span>
-<span class="dim">  Read(docs/rust.md) · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span>
-<span class="note">── planned (#454): idle in a real session ──────────────────────────────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 31% · 62.4k tokens</span>
-<span class="dim">  idle · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span>
-<span class="note">── planned (#478): agents working ──────────────────────────────────────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 44% · 3 agents</span>
-<span class="dim">  Kb(gate run unit) · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span>
-<span class="note">── built wording (#467): a turn that ended owing something ─────────────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 46% · owes: gate unit</span>
-<span class="dim">  ended with work owed; next: writfold kb gate run unit · esc interrupt · ctrl+o output · ctrl+…</span>
-<span class="note">── built behaviour (#483), planned look: the policy changed under the session ──────────────────────</span>
-<span class="red">  fable-5.2 · ~/src/harbor · policy moved: .writfold/guards/guidelines-first.toml · calls refused</span>
-<span class="dim">  idle · restart the session to pin the policy again · ctrl+o output · ctrl+c clear, again to exit</span>
-<span class="note">── built (#453): a narrow terminal cuts each line, it never wraps ──────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-d…</span>
-<span class="dim">  writing · esc interrupt · ctrl+o output …</span>
-<span class="note">── later (#479): Vim motions in the prompt ─────────────────────────────────────────────────────────</span>
-❯ Restore the 5 ms █efault.
-<span class="dim">────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-<span class="dim">  fable-5.2 · ~/src/harbor · fix/timeout-default · ctx 31%</span>
-<span class="dim">  -- NORMAL -- · idle · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span></pre></div>
+<pre class="t" tabindex="0"><span class=note>built today (#453): two plain lines; the demo knows no model, project or branch</span><span class=dim>  scripted mock model · no project · demo</span><span class=dim>  Read(docs/rust.md) · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</span><span class=note>proposed look, fields planned (#454): idle in a real session</span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 31% <i class=m style=--p:31%>        </i>                                 <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» idle</i><i class=dim> · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</i></span><span class=note>planned (#478): agents working</span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 44% <i class=m style=--p:44%>        </i><i class=f> · </i>3 agents                      <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» Kb(gate run unit)</i><i class=dim> · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</i></span><span class=note>built wording (#467): owed turns yellow when a turn ended owing something</span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 46% <i class=m style=--p:46%>        </i><i class=f> · </i>3 agents<i class=f> · </i><i class=warn>owes: gate unit</i>    <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=warn>» ended with work owed; next: writfold kb gate run unit</i><i class=dim> · esc interrupt · ctrl+o output · ctrl+c…</i></span><span class=note>built behaviour (#483), planned look: the pinned policy moved, so the line turns red</span><span class=err>╭─ <i class=mo>fable-5.2</i> · fix/timeout-default · policy moved: guidelines-first.toml              session 7f3a9c</span><span class=st><i class=f>╰─ </i><i class=ac>» calls refused</i><i class=dim> · restart the session to pin the policy again · ctrl+o output · ctrl+c clear, ag…</i></span><span class=note>built (#453): a narrow terminal cuts each line, it never wraps</span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ct…</span><span class=st><i class=f>╰─ </i><i class=ac>» writing</i><i class=dim> · esc interrupt · ctrl+o ou…</i></span><span class=note>later (#479): Vim motions in the prompt</span><span><i class=ac>❯</i> Restore the 5 ms █efault.</span><span class=hr></span><span class=st><i class=f>╭─ </i><i class=mo>fable-5.2</i><i class=f> · </i><i class=ok>fix/timeout-default</i><i class=f> · </i>ctx 31% <i class=m style=--p:31%>        </i>                                 <i class=dim>session 7f3a9c</i></span><span class=st><i class=f>╰─ </i><i class=ac>» -- NORMAL --</i><i class=dim> · idle · esc interrupt · ctrl+o output · ctrl+c clear, again to exit</i></span></pre></div>
+      </figure>
+      <figure>
+        <figcaption><b>Where a font or locale lacks the glyphs, the same rows in ASCII.</b> <small>proposed</small></figcaption>
+        <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
+<pre class="t" tabindex="0"><span class=u><i class=dim>&gt;</i> Restore the 5 ms default.</span><span><i class=ho>&lt;&gt;</i> <b>Kb</b>(find timeout default)<i class=dim> - prompt lookup</i></span><span class=ok>  <i class=f>|_</i> # coverage=complete source=kb:find record=ledger:7f3a9c#3</span><span><i class=ac>*</i> The default lives in the config loader. Reading it first.</span><span><i class=ok>*</i> <b>Read</b>(src/config.rs)<i class=dim></i></span><span class=ok>  <i class=f>|_</i> # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:7f3a9c#4</span><span><i class=err>*</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=err>x refused at pre-tool: rule guidelines-first: an edit to **/*.rs owes a whole read of docs/rust.md</span><span class=warn>  next: read docs/rust.md</span><span class=dim>----------------------------------------------------------------------------------------------------</span><span><i class=ac>&gt;</i> _</span><span class=dim>----------------------------------------------------------------------------------------------------</span><span class=dim>,- fable-5.2 | fix/timeout-default | ctx 9% [#-------]                              session 7f3a9c</span><span class=dim>`- &gt; writing | esc interrupt | ctrl+o output | ctrl+c clear, again to exit</span></pre></div>
       </figure>
     </section>
     <section class="mock" id="deliver" aria-labelledby="deliver-title">
@@ -455,26 +215,13 @@ reviewer │ ● An explicit TIMEOUT_MS still wins; only the fallback changed.
       <figure>
         <figcaption><small>planned (<a href="https://github.com/writfold-dev/writfold/issues/469">#469</a>)</small></figcaption>
         <div class="window"><div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold — ~/src/harbor</span></div>
-<pre class="t" tabindex="0"><span class="cy">● Kb(deliver commit-message)</span>
-<span class="red">  ⎿ line 3: &quot;see D-041&quot; cites a decision that does not exist; did you mean D-014?</span>
-<span class="red">  ⎿ # coverage=complete source=kb:deliver record=ledger:7f3a9c#15</span>
-<span class="red">✗ refused at deliver: mode commit-message: 1 stale citation; the candidate is not ready (mode:</span>
-<span class="red">  .writfold/deliveries/commit-message.toml)</span>
-<span class="warm">  next: fix line 3, then kb deliver commit-message</span>
-<span class="cy">● Kb(deliver commit-message)</span>
-<span class="dim">  ⎿ ready · candidate sha256 81d4…f09a · 6 lines</span>
-<span class="green">  ⎿ # coverage=complete source=kb:deliver record=ledger:7f3a9c#16</span>
-<span class="cy">● Run(git commit)</span>
-<span class="dim">  ⎿ the host committed the candidate&#x27;s bytes: sha256 81d4…f09a</span>
-<span class="dim">  ⎿ [fix/timeout-default 5c3e7b1] Restore the 5 ms timeout default</span>
-<span class="green">  ⎿ # coverage=complete source=run:git@5c3e7b1 record=ledger:7f3a9c#17</span>
-● Committed as 5c3e7b1.</pre></div>
+<pre class="t" tabindex="0"><span><i class=ok>●</i> <b>Kb</b>(deliver commit-message)<i class=dim></i></span><span class=err>  <i class=f>⎿</i> line 3: &quot;see D-041&quot; cites a decision that does not exist; did you mean D-014?</span><span class=err>  <i class=f>⎿</i> # coverage=complete source=kb:deliver record=ledger:7f3a9c#15</span><span class=err>✗ refused at deliver: mode commit-message: 1 stale citation; the candidate is not ready (mode:</span><span class=err>  .writfold/deliveries/commit-message.toml)</span><span class=warn>  next: fix line 3, then kb deliver commit-message</span><span><i class=ok>●</i> <b>Kb</b>(deliver commit-message)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> ready · candidate sha256 81d4…f09a · 6 lines</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=kb:deliver record=ledger:7f3a9c#16</span><span><i class=ok>●</i> <b>Run</b>(git commit)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> the host committed the candidate&#x27;s bytes: sha256 81d4…f09a</span><span class=dim>  <i class=f>⎿</i> [fix/timeout-default 5c3e7b1] Restore the 5 ms timeout default</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=run:git@5c3e7b1 record=ledger:7f3a9c#17</span><span><i class=ac>●</i> Committed as 5c3e7b1.</span></pre></div>
       </figure>
     </section>
     <section class="mock" id="before" aria-labelledby="before-title">
       <p class="eyebrow">From the first preview</p>
-      <h2 id="before-title">What was kept.</h2>
-      <p class="lede">The first preview on this site was drawn before the design existed. These screens keep its window, its palette and its agent rows. They drop its boxed status line, run-budget meter, fold-out tool rows, session tree and loops: none of them is in the design, and the footer and the Ctrl+O pager that replaced them are built. <a href="/#terminal">The home page preview</a> is the demo’s real output.</p>
+      <h2 id="before-title">What came back.</h2>
+      <p class="lede">The first preview on this site was drawn before the design existed. Its highlighted prompt, boxed status line, agent rows and window are back, in a warmer terminal palette. Its run-budget meter became the context meter. Its fold-out tool rows, session tree and loops stay out: the Ctrl+O pager is built and the other two are not in the design. <a href="/#terminal">The home page preview</a> is the demo’s real output.</p>
     </section>
   </main>
   <footer class="site-footer wrap">

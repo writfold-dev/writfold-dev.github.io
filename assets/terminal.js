@@ -4,12 +4,9 @@
   const tabs = [...demo.querySelectorAll('[role=tab]')];
   const captions = {
     session:
-      'Scripted mock output from the harness preview. It runs no model, no project and no real tools. Captured from a pull request, not a release.',
+      'Scripted mock output from the harness preview. It runs no model, no project and no real tools. Captured from a pull request, not a release. The colours are a proposal.',
     refusals: 'Both refusals are in the session. The agent keeps going once it has the fix.',
     receipts: 'The trailer is part of the tool result, so the model sees what each read covered.',
-    messages: 'Subagent mail is planned. This is an illustration, not the demo.',
-    tree: 'Session trees are planned. Select a checkpoint to preview the idea.',
-    loops: 'Loops are planned. This is an illustration, not the demo.',
   };
 
   function select(tab) {
@@ -36,22 +33,6 @@
       event.preventDefault();
       tabs[next].focus();
       select(tabs[next]);
-    });
-  }
-
-  demo.addEventListener('keydown', (event) => {
-    if (!event.ctrlKey || event.key !== 'o') return;
-    const calls = [...screen.querySelectorAll('.scene:not([hidden]) details')];
-    if (!calls.length) return;
-    event.preventDefault();
-    const expand = calls.some((call) => !call.open);
-    for (const call of calls) call.open = expand;
-  });
-  const branches = demo.querySelectorAll('.branches button');
-  for (const branch of branches) {
-    branch.addEventListener('click', () => {
-      for (const choice of branches) choice.setAttribute('aria-pressed', choice === branch);
-      demo.querySelector('#checkpoint').textContent = branch.dataset.info;
     });
   }
 

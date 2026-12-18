@@ -1,7 +1,13 @@
 """Interactive harness preview and the separately usable, released CLI."""
+import re
+
 from build_pages import GUIDE, ISSUES, MILESTONES, ONE_LINER, REL, RELEASED, SITE, VERSION, copy_line, page
 
-terminal = (SITE / 'scripts/pages/terminal.html').read_text(encoding='utf-8')
+from term import rows
+
+# Each <pre class="t"> in terminal.html holds toned rows (scripts/term.py), unwrapped.
+terminal = re.sub(r'(<pre class="t">)\n(.*?)\n(</pre>)', lambda m: m[1] + rows(m[2].split('\n')) + m[3],
+                  (SITE / 'scripts/pages/terminal.html').read_text(encoding='utf-8'), flags=re.S)
 index = f'''  <main id="main" class="wrap" tabindex="-1">
     <section class="front" aria-labelledby="hero-title">
       <div class="intro">

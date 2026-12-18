@@ -60,17 +60,8 @@
         <button role="tab" id="receipts" aria-selected="false" aria-controls="screen" tabindex="-1">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6m-6 4h6" /></svg>Receipts
         </button>
-        <button role="tab" id="messages" aria-selected="false" aria-controls="screen" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5" /></svg><span>Mail<span class="wide-label"> · planned</span></span>
-        </button>
-        <button role="tab" id="tree" aria-selected="false" aria-controls="screen" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5" /><circle cx="18" cy="7" r="2.5" /><circle cx="6" cy="19" r="2.5" /><path d="M6 8v8m0 0c0-5 12-1 12-6" /></svg><span>Tree<span class="wide-label"> · planned</span></span>
-        </button>
-        <button role="tab" id="loops" aria-selected="false" aria-controls="screen" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a7 7 0 0 1 7-6h9l-3-3m3 3-3 3M21 14a7 7 0 0 1-7 6H5l3 3m-3-3 3-3" /></svg><span>Loops<span class="wide-label"> · planned</span></span>
-        </button>
       </div>
-      <span class="label">Scripted preview</span>
+      <a class="label" href="/harness.html">All ten screens →</a>
     </div>
     <div class="window">
       <div class="bar">
@@ -84,86 +75,22 @@
       </div>
       <div id="screen" role="tabpanel" aria-labelledby="session" tabindex="0">
         <div class="scene" data-scene="session">
-<pre class="raw"><span class="cy">❯ Restore the 5 ms default and have a reviewer check it.</span>
-● The default lives in the config loader. Reading it first.
-<span class="cy">● Read(src/config.rs)</span>
-<span class="green">  ⎿ # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read
-    src/config.rs</span>
-● Line 92 falls back to 50. Changing it to 5.
-<span class="red">✗ refused at pre-tool: rule guidelines-first: an edit to **/*.rs owes a whole read of docs/rust.md since the last cut</span>
-<span class="warm">  next: read docs/rust.md</span>
-<span class="cy">● Read(docs/rust.md)</span>
-<span class="green">  ⎿ # coverage=complete source=docs/rust.md@4f2a91c#L1-L41 record=ledger:read docs/rust.md</span>
-<span class="cy">● Edit(src/config.rs)</span>
-<span class="green">  ⎿ # coverage=complete source=src/config.rs@worktree#L92 record=ledger:edit src/config.rs</span>
-<span class="cy">● Spawn(reviewer)</span>
-<span class="green">  ⎿ # coverage=unknown source=none record=ledger:spawn reviewer</span>
-● The reviewer agrees. Done.
-<span class="red">✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]</span>
-<span class="warm">  next: kb gate run unit</span>
-<span class="cy">● Kb(gate run unit)</span>
-<span class="dim">  ⎿ running 144 tests
-  ⎿ test result: ok. 144 passed</span>
-<span class="green">  ⎿ # coverage=complete source=runs/run-demo/gates/unit-0001.json record=ledger:kb gate run unit</span>
-● unit is satisfied on this change.</pre>
+<pre class="t"><span class=u><i class=dim>❯</i> Restore the 5 ms default and have a reviewer check it.</span><span><i class=ac>●</i> The default lives in the config loader. Reading it first.</span><span><i class=ok>●</i> <b>Read</b>(src/config.rs)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read</span><span class=ok>    src/config.rs</span><span><i class=ac>●</i> Line 92 falls back to 50. Changing it to 5.</span><span class=err>✗ refused at pre-tool: rule guidelines-first: an edit to **/*.rs owes a whole read of docs/rust.md</span><span class=err>  since the last cut</span><span class=warn>  next: read docs/rust.md</span><span><i class=ok>●</i> <b>Read</b>(docs/rust.md)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=docs/rust.md@4f2a91c#L1-L41 record=ledger:read docs/rust.md</span><span><i class=ok>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=src/config.rs@worktree#L92 record=ledger:edit src/config.rs</span><span><i class=ok>●</i> <b>Spawn</b>(reviewer)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> # coverage=unknown source=none record=ledger:spawn reviewer</span><span><i class=ac>●</i> The reviewer agrees. Done.</span><span class=err>✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]</span><span class=warn>  next: kb gate run unit</span><span><i class=ok>●</i> <b>Kb</b>(gate run unit)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> running 144 tests</span><span class=dim>  <i class=f>⎿</i> test result: ok. 144 passed</span><span class=ok>  <i class=f>⎿</i> # coverage=complete source=runs/run-demo/gates/unit-0001.json record=ledger:kb gate run unit</span><span><i class=ac>●</i> unit is satisfied on this change.</span></pre>
         </div>
         <div class="scene" data-scene="refusals" hidden>
-          <p class="prompt">Line 92 falls back to 50. Changing it to 5.</p>
-<pre class="raw"><span class="red">✗ refused at pre-tool: rule guidelines-first: an edit to **/*.rs owes a whole read of docs/rust.md since the last cut</span>
-<span class="warm">  next: read docs/rust.md</span></pre>
+<pre class="t"><span><i class=ac>●</i> Line 92 falls back to 50. Changing it to 5.</span><span class=err>✗ refused at pre-tool: rule guidelines-first: an edit to **/*.rs owes a whole read of docs/rust.md</span><span class=err>  since the last cut</span><span class=warn>  next: read docs/rust.md</span></pre>
           <p>The edit never ran. The refusal names the rule, what it owes and one command to run next. A call that passes prints nothing.</p>
-<pre class="raw"><span class="red">✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]</span>
-<span class="warm">  next: kb gate run unit</span></pre>
+<pre class="t"><span class=err>✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]</span><span class=warn>  next: kb gate run unit</span></pre>
           <p>“Done” was not accepted until the project’s <code>unit</code> gate had a result.</p>
         </div>
         <div class="scene" data-scene="receipts" hidden>
-          <p class="prompt">What did that read cover?</p>
-<pre class="raw"><span class="green"># coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read</span></pre>
+<pre class="t"><span><i class=ok>●</i> <b>Read</b>(src/config.rs)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read</span><span class=ok>    src/config.rs</span></pre>
           <p><b>coverage</b> says whether the read was complete, partial or unknown. <b>left</b> counts the lines not shown. <b>source</b> names the file, the revision and the lines. <b>record</b> points to the entry written before the model saw the result.</p>
           <p class="dim">Same words as Core’s receipts, in the tool’s own answer.</p>
         </div>
-        <div class="scene" data-scene="messages" hidden>
-          <p class="dim">Planned. Not in the demo. Illustrative.</p>
-          <p class="mail">
-            <b>scout</b> → tester@fixtures <small>planned</small
-            ><span class="result">Does the suite cover a dependency pointing to itself?</span>
-          </p>
-          <p class="mail">
-            <b>tester@fixtures</b> → scout <small>planned</small
-            ><span class="result">Only two-node cycles. I’ll add a self-loop fixture.</span>
-          </p>
-        </div>
-        <div class="scene" data-scene="tree" hidden>
-          <p class="dim">Planned. Not in the demo. Illustrative.</p>
-          <div class="branches">
-            <button aria-pressed="false" data-info="Initial failure · no edits yet">
-              ● Fix the resolver bug
-            </button>
-            <button aria-pressed="false" data-info="Original branch · reviewer still working here">
-              └─● Add a visited set
-            </button>
-            <button aria-pressed="true" data-info="New branch · isolated checkout · no pending messages">
-              └─● Try an iterative walk
-            </button>
-          </div>
-          <p class="green" id="checkpoint" aria-live="polite">
-            New branch · isolated checkout · no pending messages
-          </p>
-        </div>
-        <div class="scene" data-scene="loops" hidden>
-          <p class="dim">Planned. Not in the demo. Illustrative.</p>
-          <p class="prompt">/loop 5 --until 'cargo test -p resolver'</p>
-          <div class="tool failed">
-            <b>Attempt 1</b><span class="result">142 passed, 2 failed</span>
-          </div>
-          <div class="tool">
-            <b>Attempt 2</b><span class="result green">144 passed, 0 failed</span>
-          </div>
-          <p class="green">Stopped on exit code 0 · 3 attempts unused</p>
-        </div>
       </div>
     </div>
-    <p class="caption" aria-live="polite">Scripted mock output from the harness preview. It runs no model, no project and no real tools. Captured from a pull request, not a release.</p>
+    <p class="caption" aria-live="polite">Scripted mock output from the harness preview. It runs no model, no project and no real tools. Captured from a pull request, not a release. The colours are a proposal.</p>
   </div>
 </section>
 <dialog aria-label="Expanded terminal preview"></dialog>
