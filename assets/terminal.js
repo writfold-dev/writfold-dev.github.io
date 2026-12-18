@@ -2,63 +2,24 @@
   const demo = document.querySelector('#demo');
   const screen = demo.querySelector('#screen');
   const tabs = [...demo.querySelectorAll('[role=tab]')];
-  const scenes = {
-    agents: {
-      caption:
-        'Open Read or Edit to inspect the patch. The rows below the prompt track each agent separately.',
-      activity: 'working',
-      count: '2 agents',
-      work: ['Coordinating reviews', 'Reviewing cycle detection', 'Checking test coverage'],
-    },
-    messages: {
-      caption:
-        'Pair two local sessions to exchange messages. A queued question isn’t an answer.',
-      activity: 'waiting',
-      count: '2 agents',
-      work: ['Waiting for results', 'Reading graph.rs', 'Awaiting fixture'],
-    },
-    memory: {
-      caption: 'Open the checkpoint and gate to see why a passing test from the last session no longer counts.',
-      activity: 'resuming',
-      count: '1 stale gate',
-      work: [],
-    },
-    code: {
-      caption: 'An idea we’ve set aside for now: a script could send the reviewer a shortlist instead of raw logs.',
-      activity: 'working',
-      count: '1 agent',
-      work: ['Queued failure summary', 'Awaiting summary'],
-    },
-    tree: {
-      caption:
-        'Select a checkpoint to preview it. In Writfold, a new prompt there would fork the session, not rewind the checkout.',
-      activity: 'browsing',
-      count: '4 checkpoints',
-      work: [],
-    },
-    loops: {
-      caption: 'Exit zero stops this trial. The project’s unit gate still needs a fresh check.',
-      activity: 'stopped',
-      count: '3/5 attempts',
-      work: [],
-    },
+  const captions = {
+    session:
+      'Scripted mock output from the harness preview. It runs no model, no project and no real tools. Captured from a pull request, not a release.',
+    refusals: 'Both refusals are in the session. The agent keeps going once it has the fix.',
+    receipts: 'The trailer is part of the tool result, so the model sees what each read covered.',
+    messages: 'Subagent mail is planned. This is an illustration, not the demo.',
+    tree: 'Session trees are planned. Select a checkpoint to preview the idea.',
+    loops: 'Loops are planned. This is an illustration, not the demo.',
   };
 
   function select(tab) {
-    const { caption, activity, count, work } = scenes[tab.id];
     for (const item of tabs) {
       item.setAttribute('aria-selected', item === tab);
       item.tabIndex = item === tab ? 0 : -1;
     }
     for (const panel of screen.querySelectorAll('[data-scene]')) panel.hidden = panel.dataset.scene !== tab.id;
     screen.setAttribute('aria-labelledby', tab.id);
-    demo.querySelector('.caption').textContent = caption;
-    screen.querySelector('#activity').textContent = `» ${activity}`;
-    screen.querySelector('#count').textContent = count;
-    screen.querySelectorAll('#fleet > div').forEach((row, i) => {
-      row.hidden = !work[i];
-      if (work[i]) row.querySelector('span').textContent = work[i];
-    });
+    demo.querySelector('.caption').textContent = captions[tab.id];
   }
   select(tabs[0]);
   demo.querySelector('.tabs').hidden = false;

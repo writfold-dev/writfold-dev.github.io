@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Writfold — A coding agent for work that spans sessions</title>
-  <meta name="description" content="Preview the Writfold coding agent. Pick up a fix with the reasons behind it, see what changed and find the tests still due. Install the Core CLI today.">
+  <title>Writfold — An agent that can’t skip your rules</title>
+  <meta name="description" content="Preview the Writfold harness: scripted terminal output, receipts on every tool result and policy checked at every step. Core, the offline CLI, installs today.">
   <link rel="canonical" href="https://writfold.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Writfold">
-  <meta property="og:title" content="Writfold — A coding agent for work that spans sessions">
-  <meta property="og:description" content="Preview the Writfold coding agent. Pick up a fix with the reasons behind it, see what changed and find the tests still due. Install the Core CLI today.">
+  <meta property="og:title" content="Writfold — An agent that can’t skip your rules">
+  <meta property="og:description" content="Preview the Writfold harness: scripted terminal output, receipts on every tool result and policy checked at every step. Core, the offline CLI, installs today.">
   <meta property="og:url" content="https://writfold.dev/">
   <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Writfold’s folded W. Pick up where you left off. Coding agent design preview. Core v0.6.0-dev.80.">
+  <meta property="og:image:alt" content="Writfold’s folded W. Pick up where you left off. Harness preview. Core v0.6.0-dev.80.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#16221E" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
@@ -32,176 +32,115 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header wrap">
     <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>Writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/concepts.html">Agent tour</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Docs <span aria-hidden="true">↗</span></a><a href="https://github.com/writfold-dev/writfold">GitHub <span aria-hidden="true">↗</span></a></nav>
+    <nav aria-label="Main navigation"><a href="/concepts.html">Harness tour</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Docs <span aria-hidden="true">↗</span></a><a href="https://github.com/writfold-dev/writfold">GitHub <span aria-hidden="true">↗</span></a></nav>
     <label class="theme-control" hidden><span class="visually-hidden">Theme</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 13.3a9 9 0 0 1-10.1-10A9 9 0 1 0 20.8 13.3Z"/></svg><select title="Theme" id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
   </header>
   <main id="main" class="wrap" tabindex="-1">
     <section class="front" aria-labelledby="hero-title">
       <div class="intro">
-        <h1 id="hero-title">Pick up where<br>you <em>left off.</em></h1>
-        <p>We’re building a coding agent for your terminal. Come back to a fix tomorrow and see what changed, why you chose that approach and which tests still need to run.</p>
+        <h1 id="hero-title">An agent that<br>can’t skip <em>the rules.</em></h1>
+        <p>Writfold keeps your project’s decisions, plans and test results in Git. We’re building a terminal agent that checks them at every step, so a skipped requirement becomes a refusal that names the fix. The harness is a preview with scripted output.</p>
         <div class="actions">
-          <a class="button primary" href="#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9-1h7"/></svg>Try the preview</a>
+          <a class="button primary" href="#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9-1h7"/></svg>See the preview</a>
           <a class="button" href="#what">Get the CLI <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
         </div>
       </div>
       <img class="landscape" width="1350" height="758" fetchpriority="high" src="/assets/valley.avif" alt="A steam train crosses a forested valley beneath snowy peaks and a copper sun.">
     </section>
-<section id="terminal" aria-label="Interactive terminal mockups">
+<section id="terminal" aria-label="Harness preview terminal">
   <div id="demo">
     <div class="toolbar">
       <div class="tabs" hidden role="tablist" aria-label="Terminal scenes">
-        <button role="tab" id="agents" aria-selected="true" aria-controls="screen">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="9" cy="8" r="3.5" />
-            <path
-              d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1m0-15a3.5 3.5 0 0 1 0 6.5m2 3a5 5 0 0 1 4 5.5"
-            /></svg
-          >Agents
+        <button role="tab" id="session" aria-selected="true" aria-controls="screen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M3 12h5m8 0h5" /></svg>Session
+        </button>
+        <button role="tab" id="refusals" aria-selected="false" aria-controls="screen" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></svg>Refusals
+        </button>
+        <button role="tab" id="receipts" aria-selected="false" aria-controls="screen" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6m-6 4h6" /></svg>Receipts
         </button>
         <button role="tab" id="messages" aria-selected="false" aria-controls="screen" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5"
-            /></svg
-          >Messages
-        </button>
-        <button role="tab" id="memory" aria-selected="false" aria-controls="screen" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" /></svg
-          >Memory
-        </button>
-        <button role="tab" id="code" aria-selected="false" aria-controls="screen" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" /></svg
-          ><span>Code<span class="wide-label"> mode</span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5" /></svg><span>Mail<span class="wide-label"> · planned</span></span>
         </button>
         <button role="tab" id="tree" aria-selected="false" aria-controls="screen" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="6" cy="5" r="2.5" />
-            <circle cx="18" cy="7" r="2.5" />
-            <circle cx="6" cy="19" r="2.5" />
-            <path d="M6 8v8m0 0c0-5 12-1 12-6" /></svg
-          ><span><span class="wide-label">Session </span>Tree</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5" /><circle cx="18" cy="7" r="2.5" /><circle cx="6" cy="19" r="2.5" /><path d="M6 8v8m0 0c0-5 12-1 12-6" /></svg><span>Tree<span class="wide-label"> · planned</span></span>
         </button>
         <button role="tab" id="loops" aria-selected="false" aria-controls="screen" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 10a7 7 0 0 1 7-6h9l-3-3m3 3-3 3M21 14a7 7 0 0 1-7 6H5l3 3m-3-3 3-3" /></svg
-          >Loops
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a7 7 0 0 1 7-6h9l-3-3m3 3-3 3M21 14a7 7 0 0 1-7 6H5l3 3m-3-3 3-3" /></svg><span>Loops<span class="wide-label"> · planned</span></span>
         </button>
       </div>
-      <span class="label">Design preview</span>
+      <span class="label">Scripted preview</span>
     </div>
     <div class="window">
       <div class="bar">
         <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span
-        ><span>writfold <span class="dim">—</span> <span class="desktop">~/workspace/gripsack</span><span class="mobile-label">design preview</span></span>
+        ><span>writfold <span class="dim">—</span> <span class="desktop">harness preview · scripted mock</span><span class="mobile-label">scripted mock</span></span>
         <button class="icon" hidden id="expand" title="Expand preview" aria-label="Expand preview">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" />
           </svg>
         </button>
       </div>
-      <div id="screen" role="tabpanel" aria-labelledby="agents" tabindex="0">
-        <div class="scene" data-scene="agents">
-          <p class="prompt">Fix the resolver bug and have two agents review the changes.</p>
-          <details class="tool">
-            <summary>
-              <b>Read</b>(crates/resolver/src/graph.rs)<span class="result">Lines 92–95 of 184</span>
-            </summary>
-            <pre>
- 92  fn visit(&amp;mut self, node: NodeId) {
- 93      self.visit_deps(node);
- 94      self.visited.insert(node);
- 95  }</pre
-            >
-          </details>
-          <details class="tool">
-            <summary>
-              <b>Edit</b>(crates/resolver/src/graph.rs)<span class="result"
-                ><span class="green">+4</span> <span class="red">−1</span>
-                <span class="aside">· private patch · ctrl+o to toggle</span></span
-              >
-            </summary>
-            <pre><span class="green">+    if self.visited.contains(&amp;node) {
-+        return;
-+    }
-+    self.visited.insert(node);</span>
-     self.visit_deps(node);
-<span class="red">−    self.visited.insert(node);</span></pre>
-          </details>
-          <div class="tool busy"><b>Spawn</b>(2 agents)<span class="result">reviewer · scout</span></div>
-          <p class="working">Reviewing changes… <span class="dim">(42s · ↓ 8.4k tokens)</span></p>
+      <div id="screen" role="tabpanel" aria-labelledby="session" tabindex="0">
+        <div class="scene" data-scene="session">
+<pre class="raw"><span class="cy">❯ Restore the 5 ms default and have a reviewer check it.</span>
+● The default lives in the config loader. Reading it first.
+<span class="cy">● Read(src/config.rs)</span>
+<span class="green">  ⎿ # coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read
+    src/config.rs</span>
+● Line 92 falls back to 50. Changing it to 5.
+<span class="red">✗ refused at pre-tool: rule guidelines-first: an edit to **/*.rs owes a whole read of docs/rust.md since the last cut</span>
+<span class="warm">  next: read docs/rust.md</span>
+<span class="cy">● Read(docs/rust.md)</span>
+<span class="green">  ⎿ # coverage=complete source=docs/rust.md@4f2a91c#L1-L41 record=ledger:read docs/rust.md</span>
+<span class="cy">● Edit(src/config.rs)</span>
+<span class="green">  ⎿ # coverage=complete source=src/config.rs@worktree#L92 record=ledger:edit src/config.rs</span>
+<span class="cy">● Spawn(reviewer)</span>
+<span class="green">  ⎿ # coverage=unknown source=none record=ledger:spawn reviewer</span>
+● The reviewer agrees. Done.
+<span class="red">✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]</span>
+<span class="warm">  next: kb gate run unit</span>
+<span class="cy">● Kb(gate run unit)</span>
+<span class="dim">  ⎿ running 144 tests
+  ⎿ test result: ok. 144 passed</span>
+<span class="green">  ⎿ # coverage=complete source=runs/run-demo/gates/unit-0001.json record=ledger:kb gate run unit</span>
+● unit is satisfied on this change.</pre>
+        </div>
+        <div class="scene" data-scene="refusals" hidden>
+          <p class="prompt">Line 92 falls back to 50. Changing it to 5.</p>
+<pre class="raw"><span class="red">✗ refused at pre-tool: rule guidelines-first: an edit to **/*.rs owes a whole read of docs/rust.md since the last cut</span>
+<span class="warm">  next: read docs/rust.md</span></pre>
+          <p>The edit never ran. The refusal names the rule, what it owes and one command to run next. A call that passes prints nothing.</p>
+<pre class="raw"><span class="red">✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]</span>
+<span class="warm">  next: kb gate run unit</span></pre>
+          <p>“Done” was not accepted until the project’s <code>unit</code> gate had a result.</p>
+        </div>
+        <div class="scene" data-scene="receipts" hidden>
+          <p class="prompt">What did that read cover?</p>
+<pre class="raw"><span class="green"># coverage=partial left=178 source=src/config.rs@4f2a91c#L90-L95 record=ledger:read</span></pre>
+          <p><b>coverage</b> says whether the read was complete, partial or unknown. <b>left</b> counts the lines not shown. <b>source</b> names the file, the revision and the lines. <b>record</b> points to the entry written before the model saw the result.</p>
+          <p class="dim">Same words as Core’s receipts, in the tool’s own answer.</p>
         </div>
         <div class="scene" data-scene="messages" hidden>
-          <p class="prompt">Ask the test agent in my other session about cycle coverage.</p>
+          <p class="dim">Planned. Not in the demo. Illustrative.</p>
           <p class="mail">
-            <b>scout</b> → tester@fixtures <small>paired locally · included</small
+            <b>scout</b> → tester@fixtures <small>planned</small
             ><span class="result">Does the suite cover a dependency pointing to itself?</span>
           </p>
           <p class="mail">
-            <b>tester@fixtures</b> → scout <small>answered</small
+            <b>tester@fixtures</b> → scout <small>planned</small
             ><span class="result">Only two-node cycles. I’ll add a self-loop fixture.</span>
           </p>
-          <p class="mail">
-            <b>scout</b> → main <small>queued</small
-            ><span class="result">A new fixture is on the way. Wait for it before merging.</span>
-          </p>
-          <p class="working">Waiting for the fixture…</p>
-        </div>
-        <div class="scene" data-scene="memory" hidden>
-          <p class="prompt">New session. Where did we leave the resolver fix?</p>
-          <details class="tool">
-            <summary>
-              <b>Read</b>(last checkpoint)<span class="result"
-                >Mark each node before visiting its dependencies.</span
-              >
-            </summary>
-            <pre>
-Previous attempt: marking nodes on return allowed a cycle to revisit its own root.
-Source: resolver-fix/checkpoint.md:8</pre
-            >
-          </details>
-          <details class="tool failed">
-            <summary>
-              <b>Check</b>(unit gate)<span class="result red"
-                >Stale · graph.rs changed since the last pass</span
-              >
-            </summary>
-            <pre>
-The last test run passed before the edit. It covered the old graph.rs, not this version.</pre
-            >
-          </details>
-          <p>
-            The reviewer asked for a self-loop test. I’ll check for that fixture before running the suite
-            again.
-          </p>
-          <p class="working">Next step: verify cycle coverage</p>
-        </div>
-        <div class="scene" data-scene="code" hidden>
-          <p class="prompt">Scan the test archives and send the five most common failures to the reviewer.</p>
-          <div class="tool"><b>Code</b>(Python · Polars) <span class="dim">· concept only</span></div>
-          <pre><span class="blue">import</span> polars <span class="blue">as</span> pl
-<span class="blue">from</span> writfold <span class="blue">import</span> send, handles
-
-runs = pl.scan_parquet(<span class="green">"runs/*.parquet"</span>)
-top = (runs.filter(~pl.col(<span class="green">"passed"</span>)).group_by(<span class="green">"test"</span>)
-       .len().top_k(5, by=<span class="green">"len"</span>).collect())
-<span class="blue">await</span> send(handles.reviewer, top.to_dicts())</pre>
-          <p class="result">5 failures · queued for reviewer</p>
         </div>
         <div class="scene" data-scene="tree" hidden>
-          <p class="prompt">/tree</p>
-          <p class="dim">Session history · Select a checkpoint to inspect it</p>
+          <p class="dim">Planned. Not in the demo. Illustrative.</p>
           <div class="branches">
             <button aria-pressed="false" data-info="Initial failure · no edits yet">
               ● Fix the resolver bug
             </button>
-            <button aria-pressed="false" data-info="Original branch · 1 failing test">
-              └─● Reproduce dependency cycle
-            </button>
             <button aria-pressed="false" data-info="Original branch · reviewer still working here">
-              ├─● Add a visited set
+              └─● Add a visited set
             </button>
             <button aria-pressed="true" data-info="New branch · isolated checkout · no pending messages">
               └─● Try an iterative walk
@@ -212,64 +151,38 @@ top = (runs.filter(~pl.col(<span class="green">"passed"</span>)).group_by(<span 
           </p>
         </div>
         <div class="scene" data-scene="loops" hidden>
+          <p class="dim">Planned. Not in the demo. Illustrative.</p>
           <p class="prompt">/loop 5 --until 'cargo test -p resolver'</p>
           <div class="tool failed">
-            <b>Attempt 1</b> · Reproduce the cycle<span class="result">142 passed, 2 failed</span>
-          </div>
-          <div class="tool failed">
-            <b>Attempt 2</b> · Track visited packages<span class="result">143 passed, 1 failed</span>
+            <b>Attempt 1</b><span class="result">142 passed, 2 failed</span>
           </div>
           <div class="tool">
-            <b>Attempt 3</b> · Check the root node first<span class="result green">144 passed, 0 failed</span>
+            <b>Attempt 2</b><span class="result green">144 passed, 0 failed</span>
           </div>
-          <p class="green">Stopped on exit code 0 · 2 attempts unused</p>
-        </div>
-        <div class="editor" aria-hidden="true">❯ <span></span></div>
-        <div class="status">
-          <div>
-            ╭─ <strong>GPT-6.3 ASTRA</strong> <span class="desktop">:: ~/workspace/gripsack </span>::
-            <span class="green">main</span><span class="context"> :: ctx 31%</span><span class="gate"> :: unit stale</span>
-          </div>
-          <div>╰─ <strong id="activity">» working</strong> · <span id="count">2 agents</span></div>
-          <span class="meter">Run budget <i></i> 62%</span>
-        </div>
-        <div id="fleet">
-          <div><b>main</b><span id="main-work">Coordinating reviews</span><span>42s · ↓ 8.4k</span></div>
-          <div>
-            <b>reviewer</b><span id="review-work">Reviewing cycle detection</span><span>23s · ↓ 3.1k</span>
-          </div>
-          <div><b>scout</b><span id="scout-work">Checking test coverage</span><span>18s · ↓ 2.6k</span></div>
+          <p class="green">Stopped on exit code 0 · 3 attempts unused</p>
         </div>
       </div>
     </div>
-    <p class="caption" aria-live="polite">
-      Design preview. Open Read or Edit to inspect a sample result.
-    </p>
-    <details class="customize">
-      <summary>Customize the status line</summary>
-      <label><input type="checkbox" id="show-context" checked> Context</label>
-      <label><input type="checkbox" id="show-gate"> Gate status</label>
-      <label><input type="checkbox" id="show-agents" checked> Agent rows</label>
-    </details>
+    <p class="caption" aria-live="polite">Scripted mock output from the harness preview. It runs no model, no project and no real tools. Captured from a pull request, not a release.</p>
   </div>
 </section>
 <dialog aria-label="Expanded terminal preview"></dialog>
 
     <section class="chapter" id="tools" aria-labelledby="tools-title">
-      <p class="eyebrow">Agent design preview</p>
-      <h2 id="tools-title">One fix. Three tools.</h2>
-      <p class="lede">Keep typing while the agent works. Open a diff, answer a reviewer or steer the next attempt.</p>
+      <p class="eyebrow">Harness · Preview</p>
+      <h2 id="tools-title">Few tools. One path.</h2>
+      <p class="lede">The preview above is real output from the harness demo, with a scripted model and canned tools. Nothing in it calls a provider or reads your project.</p>
       <div class="layers">
-        <article><span>01 / Read</span><h3>Trace the bug.</h3><p>Jump from a failing test to the function that keeps calling itself. See the lines the agent read and what it skipped.</p><a href="/concepts.html#knowledge">Follow the bug →</a></article>
-        <article><span>02 / Edit</span><h3>Try both fixes.</h3><p>Review a small patch. Branch from the failing test to try a second approach while another agent reviews the first.</p><a href="/concepts.html#branches">Branch the session →</a></article>
-        <article><span>03 / Run</span><h3>Check the patch.</h3><p>Give the agent five tries. Stop when the test passes, then check the patch against your project’s rules.</p><a href="/assurance.html">Inspect the evidence →</a></article>
+        <article><span>01 / Receipts</span><h3>Results say what they covered.</h3><p>Six tools: read, search, edit, run, kb and skill. Each answer ends in a coverage, source and record trailer, the words Core’s receipts already use.</p><a href="/concepts.html#knowledge">Follow a read →</a></article>
+        <article><span>02 / Policy</span><h3>Seventeen places to say no.</h3><p>Your rules, plans and delivery modes are checked from session start to session end. A pass prints nothing. A refusal ends in one <code>next:</code> line. A check that can’t answer is a refusal.</p><a href="/concepts.html#execution">See a refusal →</a></article>
+        <article><span>03 / Proof</span><h3>The turn is proved.</h3><p>The rule for what a turn may do next is proved in Lean over the Rust. That proof is on a pull request, not in a release.</p><a href="/assurance.html#boundary">Where proof ends →</a></article>
       </div>
-      <a class="button" href="/concepts.html">Take the agent tour →</a>
+      <p class="fine-print">Planned: real model providers, flows for your own way of working, subagent mail and Vim motions. Code Mode is set aside. Written in Rust, with no plugins. Latency budgets are targets, not measurements. <a href="/concepts.html">Take the tour →</a></p>
     </section>
     <section class="chapter" id="what" aria-labelledby="what-title">
       <p class="eyebrow">Available now · Writfold Core</p>
-      <h2 id="what-title">Keep the work with your code.</h2>
-      <p class="lede">Core powers every session in the <a href="https://github.com/writfold-dev/writfold/issues/450">agent design</a>. Use the offline CLI today. Keep decisions, plans and test results in Git, follow a run in <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/watch.md">watch</a> or bring it into <a href="/quickstart.html#claude">Claude Code</a> with model-free hooks.</p>
+      <h2 id="what-title">Core works on its own.</h2>
+      <p class="lede">The harness builds on Core. Core never needs the harness. Use the offline CLI today. Keep decisions, plans and test results in Git, follow a run in <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/watch.md">watch</a> or bring it into <a href="/quickstart.html#claude">Claude Code</a> with model-free hooks. Hooks are a guard there, not enforcement.</p>
       <div class="install">
         <div><h3>Install Writfold Core</h3><p>Linux x86_64 or WSL2 · <a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.80">v0.6.0-dev.80</a></p></div>
         <div><div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" aria-description="Install Writfold Core" aria-live="polite" hidden>Copy</button></div><p class="fine-print">The <a href="/install.sh">installer</a> asks before adding the plugin. <a href="/quickstart.html">Core quickstart →</a></p></div>
@@ -284,7 +197,7 @@ top = (runs.filter(~pl.col(<span class="green">"passed"</span>)).group_by(<span 
   <footer class="site-footer wrap">
     <div class="footer-line">
       <span class="footer-credit">© 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      <a href="/concepts.html">Agent tour</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Guides</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      <a href="/concepts.html">Harness tour</a><a href="/assurance.html">Assurance</a><a href="/quickstart.html">Core CLI</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Guides</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/news/README.md">News</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Core pre-release</span>
     </div>
     <p class="footer-note">This site uses no analytics.</p>
