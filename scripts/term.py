@@ -1,8 +1,8 @@
 """Rows of a terminal frame, wrapped at 100 cells and painted as the harness would paint them.
 
 A row is a tone letter, a space and the text: p plain, c call or prompt, w a call still running,
-g receipt, r refusal or failed call, y next, d dim, h host block, a agent row (a leading `❯` is the
-picker's focus, `✉ …` at its end is waiting mail), `-` and `+` diff
+g receipt (q a partial one), r refusal or failed call, y next, d dim, h host block, a agent row (a leading `❯` is the
+picker's focus, `✉ …` at its end is waiting mail; `p ❯ To NAME │ ` is an addressed prompt), `-` and `+` diff
 rows, s and t the two status lines (`{>}` sends the rest of s to the right edge); `=` is a rule
 and `~` a note that is not terminal output. b is a row of the operator's box: `╭ title{>}right`,
 `│ text` (`❯ 1. label  what it means` is the focused option, `$ ` the command, `· ` dim), `╰ keys`. The glyph at the head of a row decides its marks.
@@ -11,13 +11,14 @@ from html import escape as e
 import re
 
 WIDTH = 100
-BASE = {'p': '', 'c': '', 'w': '', 'a': '', 'h': '', 'r': 'err', 'y': 'warn', 'd': 'dim', 'g': 'ok', '-': 'del', '+': 'add'}
+BASE = {'p': '', 'c': '', 'w': '', 'a': '', 'h': '', 'r': 'err', 'y': 'warn', 'd': 'dim', 'g': 'ok', 'q': 'am', '-': 'del', '+': 'add'}
 MARK = {'c': 'ok', 'w': 'am', 'r': 'err', 'h': 'ho'}
 GUTTER = re.compile(r'^\s*(?:(?:[⎿●◆✗❯·○?+*>x]|\|_|<>) )?')
 CHILD = re.compile(r'^\w+ │ ')
 HEAD = re.compile(r'^(●|◆|\*|<>) (\w+)(\([^)]*\))(.*)$')
 AGENT = re.compile(r'^(❯?)(\s*)([●○✓✗]) (\S+)(\s+)(.*?)(✉ .*)?$')
 OPTION = re.compile(r'^(❯| ) (\d\.(?: \[[x ]\])?) (.*?)(  +.*)?$')
+TO = re.compile(r'❯ (To \S+(?: ✉)?) │ ?(.*)')
 GLYPH = {'●': 'ok', '○': 'f', '✓': 'ok', '✗': 'err'}
 
 
@@ -60,6 +61,8 @@ def first_row(tone, row):
         return '', f'{pad}{i(MARK[tone], glyph)} <b>{name}</b>{e(args)}{i("dim", rest)}'
     if tone == 'c' and body[:2] in ('❯ ', '> '):
         return 'u', f'{i("dim", body[0])}{e(body[1:])}'
+    if tone == 'p' and (m := TO.match(body)):
+        return '', f'{i("ac", "❯")} {i("am", m[1])}{i("f", " │ ")}{e(m[2])}'
     if tone == 'p' and body[:2] in ('● ', '* ', '❯ ', '> '):
         return '', f'{pad}{i("ac", body[0])}{e(body[1:])}'
     return base, e(row)
@@ -80,7 +83,7 @@ def paint(tone, text, width=WIDTH):
     return [(cls, head)] + [(cls, e(row)) for row in lines[1:]]
 
 
-def status(tone, text):
+def status(tone, text, width=WIDTH):
     """The boxed status line: where the session is (s), then what it is doing and the keys (t)."""
     left, _, right = text.partition('{>}')
     fields = left.split(' · ')
@@ -92,6 +95,8 @@ def status(tone, text):
                 segs.append(('f', ' · '))
             if n == 0:
                 segs.append(('mo', field))
+            elif field.startswith('ctx ') and field.endswith('%-'):
+                segs.append(('', field[:-1]))
             elif field.startswith('ctx ') and field.endswith('%'):
                 segs += [('', field + ' '), (f'm style=--p:{field[4:]}', ' ' * 8)]
             elif field.startswith('owes') or 'uncertain' in field:
@@ -104,8 +109,8 @@ def status(tone, text):
             segs.append(('dim', ' · ' + ' · '.join(fields[1:])))
     used = sum(len(t) for _, t in segs)
     if right:
-        segs += [('', ' ' * max(2, WIDTH - used - len(right))), ('dim', right)]
-    out, room = '', WIDTH
+        segs += [('', ' ' * max(2, width - used - len(right))), ('dim', right)]
+    out, room = '', width
     for cls, t in segs:
         if len(t) > room:
             t = t[:room - 1] + '…'
@@ -136,7 +141,7 @@ def box(text):
     return '', i('f', '│  ') + (i('dim', body) if body[:2] == '· ' else e(body))
 
 
-def rows(lines):
+def rows(lines, width=WIDTH):
     out = []
     for line in lines:
         tone, text = line[:1], line[2:]
@@ -148,11 +153,11 @@ def rows(lines):
         elif tone == '~':
             painted = [('note', e(text))]
         elif tone in 'st':
-            painted = [status(tone, text)]
+            painted = [status(tone, text, width)]
         elif tone == 'b':
             painted = [box(text)]
         elif tone in BASE:
-            painted = paint(tone, text)
+            painted = paint(tone, text, width)
         else:
             raise SystemExit(f'unknown tone in {line!r}')
         out += [f'<span class={cls}>{row}</span>' if cls else f'<span>{row}</span>' for cls, row in painted]

@@ -77,9 +77,9 @@ def section(letter, slug, title, mode, copy):
 links = ''.join(f'<a href="#{slug}">{letter} · {mode}</a>' for letter, (slug, _, mode, _) in ideas.items())
 main = f'''  <main id="main" class="wrap ideas" tabindex="-1">
     <section class="hero" aria-labelledby="ideas-title">
-      <p class="eyebrow">Harness ideas · Static mocks</p>
+      <p class="eyebrow">Harness ideas · Archive</p>
       <h1 id="ideas-title">One session.<br><span>Three views.</span></h1>
-      <p class="lede">Follow Harbor’s timeout fix or <a href="#fold-follow">compare agent views</a>. Choose A, B or C beside any frame to see the same moment. <a href="/harness.html">Original screens</a></p>
+      <p class="lede">Follow Harbor’s timeout fix or <a href="#fold-follow">compare agent views</a>. Choose A, B or C beside any frame. An archive: <a href="/harness.html">the final design</a> took B’s results and C’s switching.</p>
     </section>
     <nav class="scenes" id="layouts" aria-label="Terminal layouts">{links}</nav>
     <p class="fine-print key">The prompt, status and agents stay in place. Opening a view never changes what agents see. Mail arrives with the recipient’s next request. Token counts and interactive approvals are proposals. Ctrl+O shows full receipts.</p>

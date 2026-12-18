@@ -2,6 +2,7 @@
   const demo = document.querySelector('#demo');
   const screen = demo.querySelector('#screen');
   const tabs = [...demo.querySelectorAll('[role=tab]')];
+  const caption = demo.querySelector('.caption');
   const captions = {
     session:
       'Scripted mock output from the harness preview. It runs no model, no project and no real tools. Captured from a pull request, not a release. The colours are a proposal.',
@@ -16,23 +17,30 @@
     }
     for (const panel of screen.querySelectorAll('[data-scene]')) panel.hidden = panel.dataset.scene !== tab.id;
     screen.setAttribute('aria-labelledby', tab.id);
-    demo.querySelector('.caption').textContent = captions[tab.id];
+    if (caption) caption.textContent = captions[tab.id];
   }
-  select(tabs[0]);
+  // A link to #agents opens that screen.
+  const linked = () => tabs.find((tab) => '#' + tab.id === location.hash);
+  select(linked() || tabs[0]);
+  addEventListener('hashchange', () => linked() && select(linked()));
   demo.querySelector('.tabs').hidden = false;
+  function move(to, focus) {
+    const tab = tabs[(to + tabs.length) % tabs.length];
+    if (focus) tab.focus();
+    select(tab);
+  }
+  const current = () => tabs.findIndex((tab) => tab.tabIndex === 0);
+  for (const step of demo.querySelectorAll('[data-step]')) {
+    step.parentElement.hidden = false;
+    step.addEventListener('click', () => move(current() + Number(step.dataset.step)));
+  }
   for (const [i, tab] of tabs.entries()) {
     tab.addEventListener('click', () => select(tab));
     tab.addEventListener('keydown', (event) => {
-      const next = {
-        ArrowRight: (i + 1) % tabs.length,
-        ArrowLeft: (i + tabs.length - 1) % tabs.length,
-        Home: 0,
-        End: tabs.length - 1,
-      }[event.key];
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
       if (next === undefined) return;
       event.preventDefault();
-      tabs[next].focus();
-      select(tabs[next]);
+      move(next, true);
     });
   }
 

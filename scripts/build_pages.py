@@ -36,6 +36,8 @@ def head(title, desc, path):
   <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/preview.css">
   <link rel="stylesheet" href="/assets/harness.css">'''
+    if path == "harness.html":
+        preview += '\n  <script src="/assets/terminal.js" defer></script>'
     if path == "harness-ideas.html":
         preview += '\n  <link rel="stylesheet" href="/assets/harness-ideas.css">'
     return f'''<!doctype html>

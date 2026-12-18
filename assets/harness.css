@@ -17,7 +17,20 @@
 .mock .window { font-size: clamp(.68rem,1.2vw,.95rem); line-height: 1.5; width: calc(102ch + 46px); max-width: 100%; }
 .mock .bar { min-height: 38px; }
 .mock .t { margin: 0; padding: 18px calc(22px + 1ch) 20px; white-space: pre; overflow-x: auto; }
-.mock .t > span { width: 100ch; }
-.mock .t > .add, .mock .t > .del { margin-left: 4ch; width: 96ch; }
+.mock .t > span { width: var(--w,100ch); }
+.mock .t > .add, .mock .t > .del { margin-left: 4ch; width: calc(var(--w,100ch) - 4ch); }
 .mock .t > .sel { background: var(--t-band); color: var(--t-hi); }
 @media (max-width: 700px) { .mock .t { padding: 12px calc(12px + 1ch); } }
+/* The final screens: the home page's tabs and window (#demo), one 100-column frame a tab. */
+#demo .tabs { flex-wrap: wrap; gap: 0 1rem; }
+#demo .tabs button { min-height: 30px; font-size: .8rem; }
+.steps button { width: 2.2rem; height: 2.2rem; border: 1px solid var(--hairline-strong); border-radius: 50%; margin-left: .4rem; }
+.mock #screen { padding: 0; }
+.mock #screen .t > span { padding-left: 0; text-indent: 0; }
+.mock .scene { min-height: 0; }
+.says { font: 400 .92rem/1.5 Inter, sans-serif; letter-spacing: 0; padding: 12px 22px; background: var(--t-bar); border-bottom: 1px solid var(--t-line); color: var(--t-2); white-space: normal; }
+.says b { color: var(--t-hi); }
+.says small { font: 500 .74rem var(--mono); color: var(--t-dim); margin-left: .5em; }
+.says a { color: inherit; }
+dialog .mock, dialog #demo { border: 0; padding: 0; }
+@media (max-width: 700px) { #demo .tabs { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; } }
