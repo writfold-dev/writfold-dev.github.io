@@ -2,13 +2,13 @@
   "about": "Limits for scripts/check_site.py. Sizes in bytes (KiB x 1024), words visible inside <main> with code left out. An exception is a row in \"exceptions\": {\"file\", \"limit\", \"reason\"}.",
   "totals": {
     "pages": 6,
-    "page_raw": 142336,
+    "page_raw": 158720,
     "words": 4700,
     "css_raw": 20480,
     "js_raw": 3072,
     "home_cold_gzip": 20480,
     "allowlist_raw": 262144,
-    "generator": 92160
+    "generator": 96256
   },
   "pages": {
     "index.html": {
@@ -28,7 +28,7 @@
       "words": 1400
     },
     "harness-ideas.html": {
-      "raw": 24576,
+      "raw": 40960,
       "words": 450
     },
     "assurance.html": {
@@ -41,6 +41,6 @@
     {"file": "totals", "measure": "css_raw", "limit": 24576, "reason": "#449: responsive terminal, full-screen dialog, and the CLI install section."},
     {"file": "totals", "measure": "js_raw", "limit": 7680, "reason": "#449: local preview tabs, keyboard controls and expanded view; no framework."},
     {"file": "totals", "measure": "home_cold_gzip", "limit": 245760, "reason": "#449: include the train illustration (110 KiB AVIF) and two local subset variable fonts (97 KiB)."},
-    {"file": "totals", "measure": "allowlist_raw", "limit": 450560, "reason": "#449: include the illustration, fonts and OFL notices as well as the interactive preview. #453: harness.html draws ten screens as 100-column terminal frames (about 52 KiB of rows)."}
+    {"file": "totals", "measure": "allowlist_raw", "limit": 466944, "reason": "#449: include the illustration, fonts and OFL notices as well as the interactive preview. #453: harness.html draws ten screens as 100-column terminal frames (about 52 KiB of rows). The layout comparison adds 15 frames beyond the original nine subagent mocks (16 KiB extra HTML budget)."}
   ]
 }
