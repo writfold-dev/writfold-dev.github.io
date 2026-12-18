@@ -13,7 +13,7 @@ Four pages, and the detail on GitHub. The site is a short introduction; the prod
 - `install.sh`: the installer, served as `https://writfold.dev/install.sh` (see "Releasing the installer").
 - `404.html`: the missing-page response.
 
-Old addresses (`how.html`, `how/*.html`, `status.html` and earlier stubs) were deleted on 3 December 2026 by the owner's decision, not redirected. The release log, roadmap, what runs today and the FAQ are not on the site: release notes are `docs/guide/changes.md`, what is built is the status column of `docs/guide/README.md`, and what is planned is the GitHub milestones.
+Old addresses (`how.html`, `how/*.html`, `status.html` and earlier stubs) were deleted on 3 December 2026 by the owner's decision, not redirected. The release log, roadmap, what runs today and the FAQ are not on the site: release notes are `docs/guide/changes.md`, what is built is the status column of `docs/guide/README.md`, and what is planned is the GitHub milestones. News is not a page either: the footer's News link goes to dated notes in the product repository (`docs/news/`), each saying what runs today and what is planned.
 
 Describe only exercised capabilities as running. The [agent design](https://github.com/writfold-dev/writfold/issues/450) uses Core in every native session. Keep the [site preview](https://github.com/writfold-dev/writfold/issues/449) visibly distinct from the available CLI and link to the milestone tracker.
 

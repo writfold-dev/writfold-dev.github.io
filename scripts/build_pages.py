@@ -15,6 +15,7 @@ ALT = ("Writfold’s folded W. Pick up where you left off. "
 NAV = [("/concepts.html", "Agent tour"), ("/assurance.html", "Assurance"), ("/quickstart.html", "Core CLI")]
 GUIDE = "https://github.com/writfold-dev/writfold/blob/main/docs/guide/"
 DOCS = GUIDE + "README.md"
+NEWS = "https://github.com/writfold-dev/writfold/blob/main/docs/news/README.md"
 ISSUES = "https://github.com/writfold-dev/writfold/issues/"
 MILESTONES = "https://github.com/writfold-dev/writfold/milestones"
 ONE_LINER = "curl -fsSL https://writfold.dev/install.sh | sh"
@@ -75,7 +76,7 @@ def header(current):
 FOOTER = f'''  <footer class="site-footer wrap">
     <div class="footer-line">
       <span class="footer-credit">© 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
-      {''.join(f'<a href="{h}">{t}</a>' for h, t in NAV)}<a href="{DOCS}">Guides</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
+      {''.join(f'<a href="{h}">{t}</a>' for h, t in NAV)}<a href="{DOCS}">Guides</a><a href="{NEWS}">News</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
       <span class="footer-state">Core pre-release</span>
     </div>
     <p class="footer-note">This site uses no analytics.</p>
