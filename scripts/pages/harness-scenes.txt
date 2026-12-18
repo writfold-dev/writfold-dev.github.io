@@ -47,12 +47,12 @@ d   ⎿ 1 exact replacement at L92 · write generation 1 → 2
 g   ⎿ # coverage=complete source=src/config.rs@worktree#L92 digest=3fa9…e1b2 record=ledger:7f3a9c#5
 ~ two calls passed pre-tool and were recorded at post-tool · neither printed a word about it
 p ● The fallback is 5 ms again. An explicit TIMEOUT_MS still
-a ● main       writing
 =
 p ❯ █
 =
 s fable-5.2 · fix/timeout-default · ctx 9%{>}session 7f3a9c
 t writing · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+a   ● main        writing · 9.6k tokens
 @@ writfold — ~/src/harbor | planned (#455)
 > The edit refuses itself when the text is not unique, or the file changed since it was read. Nothing is written.
 r ● Edit(src/config.rs)
@@ -106,12 +106,12 @@ y ? Edit(src/config.rs) was refused twice by rule changelog-entry. Let this exac
 p   y approve once · n keep refusing · e explain the rule
 d   y, n and e answer while the prompt is empty; anything typed is a message to the agent.
 d   An approval is recorded in the ledger as yours. It does not change the rule.
-a ● main       waiting for the operator
 =
 p ❯ █
 =
 s fable-5.2 · fix/timeout-default · ctx 14%{>}session 7f3a9c
 t waiting for the operator · y approve · n refuse · e explain · esc interrupt · ctrl+o output
+a   ● main        waiting for the operator · 15.1k tokens
 
 ## stop | Stop | built | Built (#467). The first frame is the demo's own output; the second uses Core's wording under a script.
 The model saying "done" is a call like any other. The stop site asks the project's stop rules; an unmet rule continues the turn with what is owed, at most twice. A turn that still owes something never shows as done.
@@ -147,51 +147,73 @@ p ❯ █
 s fable-5.2 · fix/timeout-default · ctx 16% · owes: gate unit{>}session 7f3a9c
 t ended with work owed; next: writfold kb gate run unit · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
 
-## agents | Subagents and mail | planned | Planned (#478). The agent rows and their fold into four rows and a count are built in the view (#453).
-A child is another turn in the same engine: its calls pass the same sites, and its grants are what it asked for and its parent holds. Only the main agent's blocks enter the scrollback. A child is one row in the live region; its whole transcript is in the Ctrl+O pager. Its report comes back as the result of the spawn.
+## agents | Subagents and the picker | planned | Planned (#478, #527 to #530). Built: the rows' fold (#453); a stopped agent's children end with it (#522).
+A child is another turn in the same engine: its calls pass the same sites, and its grants are what it asked for and its parent holds. Each agent is a row under the status line: what it is doing, tokens the provider reported, mail waiting. Open, stop or mail one by key or click; opening changes nothing any agent sees.
 @@ writfold — ~/src/harbor | planned (#478)
-> Spawn with narrowed grants; two agents working.
+> Spawn with narrowed grants.
 ~ live region: the spawn is still running, so its block is repainted too
 w ● Spawn(reviewer)
 d   ⎿ task: review the change to src/config.rs; does an explicit override still win?
 d   ⎿ grants asked: read, search, kb, run · given: read, search, kb · dropped: run
-a ● main       Spawn(reviewer)
-a   ○ reviewer   Read(src/config.rs)
 =
 p ❯ █
 =
 s fable-5.2 · fix/timeout-default · ctx 18% · 1 agent{>}session 7f3a9c
-t Spawn(reviewer) · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
-@@ writfold — ~/src/harbor | fold built (#453); spawn planned (#478)
-> More than five active agents share four rows and a count.
-w ● Spawn(6 agents)
-d   ⎿ … 2 earlier lines
-d   ⎿ fuzz      grants: read, search, run
-d   ⎿ docs      grants: read, search
-d   ⎿ bench     grants: read, run
-d   ⎿ changelog grants: read, search, edit
-a ● main       Spawn(6 agents)
-a   ○ reviewer   Read(src/config.rs)
-a   ○ tester     Run(cargo test -p harbor timeout)
-a   ○ fuzz       Search(parse_ms)
-d   + 3 more agents working · ctrl+o shows their output
+t Spawn(reviewer) · ↓ agents · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+a   ● main        Spawn(reviewer) · 19.4k tokens
+a     ○ reviewer    Read(src/config.rs) · 1/20 · 3.2k tokens
+@@ writfold — ~/src/harbor | planned (#530); fold built (#453)
+> ↓ from an empty prompt, or a click, enters the list.
+w ● Spawn(reviewer)
+d   ⎿ task: review the change to src/config.rs; does an explicit override still win?
+w ● Spawn(tester)
+d   ⎿ task: add a test that pins the 5 ms default
 =
-p ❯ █
+p ❯
 =
 s fable-5.2 · fix/timeout-default · ctx 19% · 6 agents{>}session 7f3a9c
-t Spawn(6 agents) · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
-@@ writfold — ~/src/harbor | planned (#478)
-> The report returns as the spawn's result. Mail waits for the recipient's next model request and arrives marked as data.
+t 5 spawns running · ↑↓ j k move · enter open · x stop · m mail · esc prompt
+a   ● main        waiting on 5 of 6 spawns · 41.2k tokens
+a     ○ reviewer    Mail(main/tester) · 5/20 · 15.2k tokens
+a ❯   ○ tester      Run(cargo test -p harbor timeout) · 2/20 · 8.1k tokens · ✉ 1 from reviewer
+a     ✓ docs        done · 5/20 · 6.3k tokens
+d     + 3 more agents working · ↓ scrolls to them
+@@ writfold — tester | planned (#528, #530)
+> Enter opens the child's transcript, mail included. Typing here mails it.
+a     ○ tester      child of main · given: read, edit, run · 3/20 · 9.9k tokens
+=
+c ❯ Add a test that pins the 5 ms default.
+c ● Run(cargo test -p harbor timeout)
+d   ⎿ test result: ok. 2 passed · exit 0 · changed: target/ only
+g   ⎿ # coverage=unknown source=none record=ledger:7f3a9c#13
+h ◆ Mail(reviewer → tester) · delivered with this request, as data
+d   ⎿ TIMEOUT_MS=0 is parsed as "unset" in src/env.rs; your test should cover it.
+g   ⎿ # coverage=complete source=mail:main/reviewer#1 record=ledger:7f3a9c#14
+p ● Adding a case for TIMEOUT_MS=0.
+=
+p ✉ to tester ❯ █
+=
+d tester · rows 1–8 of 8, following · ↑↓ scroll · tab next agent · ctrl+x stop · esc back
+@@ writfold — ~/src/harbor | planned (#529, #527)
+> x stops only the focused child; its command is uncertain. A report ends with a host-written line.
+r ● Spawn(tester)
+r   ⎿ stopped by the operator · Run(cargo test -p harbor timeout) was running: uncertain, its processes ended
+d   ⎿ # agent=tester calls=4 reads=1 edits=2 runs=2 uncertain=1 requests=4/20 tokens=11.3k
+r   ⎿ # coverage=unknown source=agent:2 record=ledger:7f3a9c#17
 c ● Spawn(reviewer)
-d   ⎿ An explicit TIMEOUT_MS still wins; only the fallback changed. No test pins the default.
-g   ⎿ # coverage=complete source=agent:reviewer#turn-1 record=ledger:7f3a9c#12
-h ◆ Mail(tester → main) · delivered with this request, as data
-d   ⎿ default_is_5ms added in tests/config.rs; it fails on a41c9e2 and passes on the work tree.
-g   ⎿ # coverage=complete source=mail:tester#1 record=ledger:7f3a9c#13
-p ● The reviewer agrees and the tester added a test that pins the default.
-r ● Mail(main → fuzz)
-r ✗ refused at mail-send: fuzz's box is full (8 waiting); nothing was dropped
-y   next: send again after fuzz's next request
+d   ⎿ An explicit TIMEOUT_MS still wins; only the fallback changed. TIMEOUT_MS=0 reads as unset.
+d   ⎿ # agent=reviewer calls=7 reads=4 edits=0 runs=0 uncertain=0 requests=6/20 tokens=17.8k
+g   ⎿ # coverage=complete source=agent:1 record=ledger:7f3a9c#18
+=
+p ❯
+=
+s fable-5.2 · fix/timeout-default · ctx 19% · 6 agents · 1 uncertain call{>}session 7f3a9c
+t 3 spawns running · ↑↓ j k move · enter open · x stop · m mail · esc prompt
+a   ● main        waiting on 3 of 6 spawns · 41.2k tokens
+a     ✓ reviewer    done · 6/20 · 17.8k tokens
+a ❯   ✗ tester      stopped by the operator · 4/20 · 11.3k tokens
+a     ✓ docs        done · 5/20 · 6.3k tokens
+d     + 3 more agents working · ↓ scrolls to them
 
 ## run | A contained run | planned | Planned (#456).
 There is no raw shell. run is one command under Landlock and seccomp, supervised: it reports its exit status and what changed on disk. A command that hangs becomes an error result, so the turn always ends. A test run through run credits no gate; only Core's own gate run writes a receipt.

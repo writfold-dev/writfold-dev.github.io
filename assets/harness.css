@@ -19,4 +19,5 @@
 .mock .t { margin: 0; padding: 18px calc(22px + 1ch) 20px; white-space: pre; overflow-x: auto; }
 .mock .t > span { width: 100ch; }
 .mock .t > .add, .mock .t > .del { margin-left: 4ch; width: 96ch; }
+.mock .t > .sel { background: var(--t-band); color: var(--t-hi); }
 @media (max-width: 700px) { .mock .t { padding: 12px calc(12px + 1ch); } }

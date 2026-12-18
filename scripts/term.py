@@ -1,7 +1,8 @@
 """Rows of a terminal frame, wrapped at 100 cells and painted as the harness would paint them.
 
 A row is a tone letter, a space and the text: p plain, c call or prompt, w a call still running,
-g receipt, r refusal or failed call, y next, d dim, h host block, a agent row, `-` and `+` diff
+g receipt, r refusal or failed call, y next, d dim, h host block, a agent row (a leading `❯` is the
+picker's focus, `✉ …` at its end is waiting mail), `-` and `+` diff
 rows, s and t the two status lines (`{>}` sends the rest of s to the right edge); `=` is a rule
 and `~` a note that is not terminal output. The glyph at the head of a row decides its marks.
 """
@@ -14,7 +15,8 @@ MARK = {'c': 'ok', 'w': 'am', 'r': 'err', 'h': 'ho'}
 GUTTER = re.compile(r'^\s*(?:(?:[⎿●◆✗❯·○?+*>x]|\|_|<>) )?')
 CHILD = re.compile(r'^\w+ │ ')
 HEAD = re.compile(r'^(●|◆|\*|<>) (\w+)(\([^)]*\))(.*)$')
-AGENT = re.compile(r'^(\s*)([●○]) (\S+)(\s+)(.*)$')
+AGENT = re.compile(r'^(❯?)(\s*)([●○✓✗]) (\S+)(\s+)(.*?)(✉ .*)?$')
+GLYPH = {'●': 'ok', '○': 'f', '✓': 'ok', '✗': 'err'}
 
 
 def wrap(text, width=WIDTH):
@@ -45,9 +47,10 @@ def first_row(tone, row):
     if tone in '-+':
         return base, e(body)
     if tone == 'a' and (m := AGENT.match(row)):
-        lead, glyph, name, gap, doing = m.groups()
-        who = f'<b>{e(name)}</b>' if glyph == '●' else i('am', name)
-        return '', f'{lead}{i("ok" if glyph == "●" else "f", glyph)} {who}{gap}{i("dim", doing)}'
+        focus, lead, glyph, name, gap, doing, mail = m.groups()
+        who = f'<b>{e(name)}</b>' if glyph == '●' else i('am' if glyph == '○' else 'dim', name)
+        head = f'{focus and i("ac", focus)}{lead}{i(GLYPH[glyph], glyph)} {who}{gap}{i("dim", doing)}{i("ac", mail) if mail else ""}'
+        return ('sel' if focus else ''), head
     if body[:2] in ('⎿ ', '|_'):
         return base, f'{pad}{i("f", body[:2].strip())}{e(body[len(body[:2].strip()):])}'
     if tone in MARK and (m := HEAD.match(body)):
