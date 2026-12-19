@@ -228,52 +228,51 @@ w ● Spawn(reviewer)
 p ❯ To main │
 =
 s scripted mock model · 2 agents{>}demo
-t Spawn(reviewer) · ↓ agents · esc interrupt · ctrl+o output · ctrl+c clear, again to exit
+t Spawn(reviewer) · ↓ agents · esc interrupt · ctrl+o output · ctrl+c clear, twice to exit
 a   ● main          Spawn(reviewer)
-a     ○ reviewer    idle
+a     ○ reviewer    thinking
 
-## picker | The agent list | partial | Keys, the addressed prompt, x then y and click built (#530); mail flag and m: #528 | shot
+## picker | The agent list | partial | Keys, the addressed prompt, m, x then y and click built (#530, #528) | shot
 ↓ from the draft's last row, or a click, moves the keys to the list. The draft stays.
 w ● Spawn(reviewer)
 =
 p ❯ To main │
 =
 s scripted mock model · 2 agents{>}demo
-t Spawn(reviewer) · ↑↓ move · enter open · x stop · esc back
+t Spawn(reviewer) · ↑↓ move · enter open · m mail · x stop · esc back
 a   ● main          Spawn(reviewer)
 a ❯   ○ reviewer    Read(src/config.rs)
 
 ## opened | An agent, opened | partial | Filtered view with the chrome fixed built (#530); grants in the breadcrumb: #478 | shot
 Enter swaps only the transcript. The prompt, the status box and the rows stay where they are, and the draft is still to main. Opening changes nothing any agent sees.
-d main › reviewer · writing
+d main › reviewer · Read(src/config.rs)
 c ❯ Review the change to src/config.rs. Does an explicit override still win?
 p ● Reading the changed lines.
-c ● Read(src/config.rs)
-q   ⎿ partial · L90-L95 · 178 lines left · ledger:read:src/config.rs
-p ● An explicit TIMEOUT_MS still wins; only the fallback changed.
+w ● Read(src/config.rs)
 =
 p ❯ To main │
 =
 s scripted mock model · 2 agents{>}demo
-t reviewer · rows 1–5 of 5, following · ↑↓ scroll · tab next agent · x stop · esc back
+t reviewer · rows 1–3 of 3, following · ↑↓ scroll · tab next agent · m mail · x stop · esc back
 a   ● main          Spawn(reviewer)
-a ❯   ○ reviewer    writing
+a ❯   ○ reviewer    Read(src/config.rs)
 
-## mail | Mail | planned | #528, #530
-m readdresses the prompt for one line. Mail is delivered with the recipient's next request, so it is shown where it waits. Typing never mails by accident.
-d main › tester · working · given: read, edit, run
-w ● Run(cargo test -p harbor timeout)
-d   ⎿ running 3 tests
-h ◆ Mail(operator → tester) · queued: delivered with tester's next request
-d   ⎿ also cover TIMEOUT_MS=-1
+## mail | Mail | partial | m, the one-line mail prompt, the host block and the flag on the row built (#528); an agent sending mail itself is not in the demo | shot
+m readdresses the prompt for one line: Enter sends it, Esc brings the draft to main back. Mail rides the recipient's next request, so it is shown where it waits: a host block and a flag on its row.
+d main › reviewer · Read(src/config.rs)
+c ❯ Review the change to src/config.rs. Does an explicit override still win?
+p ● Reading the changed lines.
+c ● Read(src/config.rs)
+q   ⎿ partial · L90-L95 · 178 lines left · ledger:read:src/config.rs
+h ◆ Mail(operator → reviewer) · queued: delivered with reviewer's next request
+d   ⎿ and keep the fixture off
 =
-p ❯ To tester ✉ │ and keep the fixture off█
+p ❯ To main │
 =
-s fable-5.2 · fix/timeout-default · ctx 19% · 3 agents{>}session 7f3a9c
-t mail to tester · enter send · esc cancel: the draft to main comes back
-a   ● main        waiting on 2 spawns · 19.4k tokens
-a     ○ reviewer    writing · 6/20 · 17.1k tokens
-a ❯   ○ tester      Run(cargo test -p harbor timeout) · 3/20 · 9.9k tokens · ✉ 1
+s scripted mock model · 2 agents{>}demo
+t reviewer · rows 1–6 of 6, following · ↑↓ scroll · tab next agent · m mail · x stop · esc back
+a   ● main          Spawn(reviewer)
+a ❯   ○ reviewer    Read(src/config.rs) · ✉ 1
 
 ## child | A child asks | planned | #552, #551
 A child's question goes to you, not to its waiting parent. The box names the agent. One box at a time, in the order raised; the rows say who waits.
@@ -306,25 +305,19 @@ t stop reviewer? Read(src/config.rs) is running · y stop · any other key keeps
 a   ● main          Spawn(reviewer)
 a ❯   ○ reviewer    Read(src/config.rs)
 
-## stopped | A stop's receipt | planned | #529, #527
-The receipt says what is known and no more. A report ends with a line the host wrote from the journal. The uncertain call is counted in the status line.
-r ● Spawn(tester)
-r   ⎿ stopped by the operator
-y     Run(cargo test -p harbor timeout) was interrupted. Effects unknown. No result was recorded.
-d   ⎿ agent=tester calls=4 reads=1 edits=2 runs=2 uncertain=1 requests=3/20 tokens=9.9k
-d   ⎿ unknown · agent:2 · #19
-c ● Spawn(reviewer)
-d   ⎿ An explicit TIMEOUT_MS still wins; only the fallback changed. TIMEOUT_MS=0 reads as unset.
-d   ⎿ agent=reviewer calls=7 reads=4 edits=0 runs=0 uncertain=0 requests=6/20 tokens=17.8k
-g   ⎿ complete · agent:1 · #20
+## stopped | A stop's receipt | partial | The stopped row built (#530); the receipt line and the uncertain-call count: #529, #527 | shot
+y stops the reviewer: its row turns to a cross and says interrupted, and its transcript ends where it was.
+d main › reviewer · interrupted
+c ❯ Review the change to src/config.rs. Does an explicit override still win?
+p ● Reading the changed lines.
+w ● Read(src/config.rs)
 =
-p ❯ To main │ Show the diff when they finish
+p ❯ To main │
 =
-s fable-5.2 · fix/timeout-default · ctx 21% · 3 agents · 1 uncertain call{>}session 7f3a9c
-t writing · ↓ agents · esc interrupt · ctrl+o output
-a   ● main        writing · 24.0k tokens
-a     ✓ reviewer    done · 6/20 · 17.8k tokens
-a     ✗ tester      stopped by the operator · 3/20 · 9.9k tokens
+s scripted mock model · 2 agents{>}demo
+t reviewer · rows 1–3 of 3, following · ↑↓ scroll · tab next agent · m mail · x stop · esc back
+a   ● main          Spawn(reviewer)
+a ❯   ✗ reviewer    interrupted
 
 ## finish | Finishing | partial | The stop site is built (#467); the uncertain-call count: #560 | shot
 "Done" is a call like any other. The stop site refuses while a gate is owed, the gate runs inside the turn, and the turn settles.
@@ -341,7 +334,7 @@ p ● unit is satisfied on this change.
 p ❯
 =
 s scripted mock model{>}demo
-t done · ctrl+o output · ctrl+c clear, again to exit
+t done · ctrl+o output · ctrl+c clear, twice to exit
 
 ## pager | The pager | partial | Built (#453, #559) | shot
 Ctrl+O opens the whole transcript on the alternate screen: nothing folded, each trailer as the model got it under its receipt line.
@@ -401,7 +394,7 @@ w ● Spawn(reviewer)
 p ❯ To main │
 =
 s scripted mock model · 2 agents{>}demo
-t Spawn(reviewer) · ↑↓ move · enter open · x stop
+t Spawn(reviewer) · ↑↓ move · enter open · m mail
 a   ● main          Spawn(reviewer)
 a ❯   ○ reviewer    Read(src/config.rs)
 
@@ -424,7 +417,7 @@ d ------------------------------------------------------------------------------
 d > To main |
 d ---------------------------------------------------------------------------------------------------
 d +- scripted mock model - 2 agents                                                              demo
-d +- > Spawn(reviewer) - up/down move - enter open - x stop - esc back
+d +- > Spawn(reviewer) - up/down move - enter open - m mail - x stop - esc back
 d   * main          Spawn(reviewer)
 d >   o reviewer    Read(src/config.rs)
 
