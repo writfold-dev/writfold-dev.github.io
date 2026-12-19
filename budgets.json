@@ -50,6 +50,6 @@
     {"file": "totals", "measure": "page_raw", "limit": 200704, "reason": "#543: decisions.html, thirteen 100-column terminal frames (about 34 KiB). Home slider: the 26 final screens are the hero, listed whole for no-JS readers (about 48 KiB of rows plus captions); harness.html now lists them instead of repeating the frames."},
     {"file": "totals", "measure": "generator", "limit": 114688, "reason": "#543: the rows of decisions.html (scripts/pages/decisions-scenes.txt, about 14 KiB) and the box painter in scripts/term.py."},
     {"file": "index.html", "measure": "raw", "limit": 70000, "reason": "Home slider: the 26 final screens are the hero, listed whole for no-JS readers (about 48 KiB of rows plus captions); harness.html now lists them instead of repeating the frames."},
-    {"file": "totals", "measure": "words", "limit": 5000, "reason": "Home slider: the 26 final screens are the hero, listed whole for no-JS readers (about 48 KiB of rows plus captions); harness.html now lists them instead of repeating the frames."}
+    {"file": "totals", "measure": "words", "limit": 5050, "reason": "Quickstart: the opt-in crawler install (about 25 words). Home slider: the 26 final screens are the hero, listed whole for no-JS readers (about 48 KiB of rows plus captions); harness.html now lists them instead of repeating the frames."}
   ]
 }

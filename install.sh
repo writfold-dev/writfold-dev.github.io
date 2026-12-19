@@ -10,6 +10,9 @@
 #   2. verifies the SHA-256 before anything is installed;
 #   3. writes the binary to ~/.local/bin/writfold (temporary file in that
 #      directory, then an atomic rename);
+#   3b. with --with-crawl only: the same for writfold-crawl, the web crawler
+#      (a second static binary of the same release, checked against its own
+#      .sha256 before either file is installed);
 #   4. optionally registers the Claude Code plugin by running the `claude`
 #      CLI, which writes into Claude Code's configuration directory
 #      ($CLAUDE_CONFIG_DIR, else ~/.claude). This step is never run unless
@@ -32,6 +35,8 @@ WRITFOLD_DEFAULT_SHA256="e94fafa9a93b608d42e905b93f1275b7c9d0942210f33d77f42e8c5
 REPO="writfold-dev/writfold"
 ASSET="writfold-x86_64-linux-musl"
 BIN="writfold"
+CRAWL_ASSET="writfold-crawl-x86_64-linux-musl"
+CRAWL_BIN="writfold-crawl"
 MARKETPLACE_CMD="claude plugin marketplace add writfold-dev/writfold"
 PLUGIN_CMD="claude plugin install writfold@writfold"
 
@@ -78,6 +83,9 @@ Options:
   --version V      Install release V instead of the default ($WRITFOLD_DEFAULT_VERSION).
   --prefix DIR     Directory to put the binary in; the file is DIR/$BIN.
                    Default: \$HOME/.local/bin
+  --with-crawl     Also install writfold-crawl (the web crawler) next to the
+                   binary, from the same release, verified by its own .sha256.
+                   Default: not installed.
   --plugin         Also register the Claude Code plugin, without asking.
   --no-plugin      Never run the plugin step and never ask about it.
   --yes            Do not prompt. Installs the binary; the plugin step runs
@@ -155,6 +163,29 @@ version_of() {
     "$1" --version </dev/null 2>/dev/null | sed -n '1p'
 }
 
+# install_crawl SHA256: put the verified $TMP_DIR/$CRAWL_ASSET at $crawl_dest
+# the way the main binary is put at $dest: staged, run once, then renamed.
+install_crawl() {
+    if [ -f "$crawl_dest" ] && [ "$(sha256_of "$crawl_dest")" = "$1" ]; then
+        detail "the file already there is identical (same SHA-256); left as it is"
+        return 0
+    fi
+    [ -d "$install_dir" ] || mkdir -p "$install_dir" \
+        || die "could not create $install_dir. $dest is installed; the crawler is not."
+    STAGED="$(mktemp "$install_dir/.writfold-install.XXXXXX")" \
+        || die "could not write in $install_dir. $dest is installed; the crawler is not."
+    cat "$TMP_DIR/$CRAWL_ASSET" >"$STAGED" || die "could not write $STAGED. The crawler is not installed."
+    chmod 755 "$STAGED"
+    [ "$(sha256_of "$STAGED")" = "$1" ] \
+        || die "the copy in $install_dir does not match the verified crawler. The crawler is not installed."
+    crawl_version="$(version_of "$STAGED" || true)"
+    [ -n "$crawl_version" ] \
+        || die "the verified crawler does not run here ($STAGED --version failed). The crawler is not installed."
+    mv -f "$STAGED" "$crawl_dest" || die "could not rename into $crawl_dest."
+    STAGED=""
+    detail "installed: $crawl_version"
+}
+
 print_plugin_commands() {
     detail "$MARKETPLACE_CMD"
     detail "$PLUGIN_CMD"
@@ -167,11 +198,13 @@ main() {
     plugin=ask
     assume_yes=no
     dry_run=no
+    with_crawl=no
 
     while [ $# -gt 0 ]; do
         case "$1" in
             --dry-run) dry_run=yes ;;
             --yes|-y) assume_yes=yes ;;
+            --with-crawl) with_crawl=yes ;;
             --plugin) plugin=yes ;;
             --no-plugin) plugin=no ;;
             --version)
@@ -237,6 +270,7 @@ main() {
     install_dir="${install_dir%/}"
     [ -n "$install_dir" ] || die "refusing to install into /"
     dest="$install_dir/$BIN"
+    crawl_dest="$install_dir/$CRAWL_BIN"
 
     if have curl; then
         DOWNLOADER=curl
@@ -255,6 +289,9 @@ main() {
 
     if [ -d "$dest" ]; then
         die "$dest is a directory; choose another --prefix"
+    fi
+    if [ "$with_crawl" = yes ] && [ -d "$crawl_dest" ]; then
+        die "$crawl_dest is a directory; choose another --prefix"
     fi
     if [ -e "$install_dir" ] && [ ! -d "$install_dir" ]; then
         die "$install_dir exists and is not a directory"
@@ -301,6 +338,7 @@ main() {
 
     url_bin="$base/v$version/$ASSET"
     url_sum="$url_bin.sha256"
+    crawl_url="$base/v$version/$CRAWL_ASSET"
 
     # ---- The plan --------------------------------------------------------
 
@@ -324,6 +362,14 @@ main() {
         row "" "$pinned_sha"
     fi
     row "" "nothing is installed unless it matches"
+    if [ "$with_crawl" = yes ]; then
+        row "crawler" "--with-crawl: also downloads and verifies, the same way:"
+        row "" "$crawl_url"
+        row "" "$crawl_url.sha256"
+        row "" "and installs $crawl_dest (mode 755), only if both files verify"
+    else
+        row "crawler" "not installed (add --with-crawl for writfold-crawl)"
+    fi
     row "install" "$dest (mode 755)"
     if [ -n "$old_version" ]; then
         row "" "replaces: $old_version"
@@ -377,6 +423,16 @@ main() {
         || die "could not download $url_bin. Nothing was installed."
     [ -s "$TMP_DIR/$ASSET" ] || die "the downloaded binary is empty. Nothing was installed."
     detail "received $(wc -c <"$TMP_DIR/$ASSET" | tr -d ' ') bytes"
+    if [ "$with_crawl" = yes ]; then
+        detail "$crawl_url.sha256"
+        fetch "$crawl_url.sha256" "$TMP_DIR/$CRAWL_ASSET.sha256" \
+            || die "could not download $crawl_url.sha256 (does release $version include writfold-crawl?). Nothing was installed."
+        detail "$crawl_url"
+        fetch "$crawl_url" "$TMP_DIR/$CRAWL_ASSET" \
+            || die "could not download $crawl_url. Nothing was installed."
+        [ -s "$TMP_DIR/$CRAWL_ASSET" ] || die "the downloaded crawler is empty. Nothing was installed."
+        detail "received $(wc -c <"$TMP_DIR/$CRAWL_ASSET" | tr -d ' ') bytes"
+    fi
 
     # ---- 2. Verify -------------------------------------------------------
 
@@ -396,6 +452,18 @@ main() {
             || die "checksum mismatch: the binary is not the one this installer pins for $version. Nothing was installed."
     fi
     detail "match"
+    if [ "$with_crawl" = yes ]; then
+        crawl_expected="$(awk 'NR == 1 { print $1 }' "$TMP_DIR/$CRAWL_ASSET.sha256" | tr 'A-F' 'a-f')"
+        is_sha256 "$crawl_expected" \
+            || die "the crawler's .sha256 file does not start with a SHA-256 checksum. Nothing was installed."
+        crawl_actual="$(sha256_of "$TMP_DIR/$CRAWL_ASSET")"
+        is_sha256 "$crawl_actual" || die "could not compute the SHA-256 of the crawler. Nothing was installed."
+        detail "crawler .sha256  $crawl_expected"
+        detail "crawler file     $crawl_actual"
+        [ "$crawl_actual" = "$crawl_expected" ] \
+            || die "checksum mismatch: the crawler is not the one the release's .sha256 file describes. Nothing was installed."
+        detail "crawler match"
+    fi
 
     # ---- 3. Install ------------------------------------------------------
 
@@ -434,6 +502,11 @@ main() {
         *"$version"*) ;;
         *) warn "asked for $version, but $dest --version reports '$new_version'" ;;
     esac
+
+    if [ "$with_crawl" = yes ]; then
+        say "      Installing $crawl_dest"
+        install_crawl "$crawl_actual"
+    fi
 
     # ---- 4. Claude Code plugin -------------------------------------------
 
@@ -478,6 +551,9 @@ main() {
 
     say ""
     say "Done. $new_version is at $dest"
+    if [ "$with_crawl" = yes ]; then
+        say "      $crawl_version is at $crawl_dest"
+    fi
     case ":${PATH:-}:" in
         *":$install_dir:"*)
             on_path="$(command -v "$BIN" 2>/dev/null || true)"

@@ -23,6 +23,10 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
           {copy_line(DRY_RUN, 'Preview installation')}
           <p>Nothing is installed. See the {guide('install', 'install guide')} for manual setup and options.</p>
         </details>
+        <details class="manual"><summary>Also install the web crawler</summary>
+          {copy_line('curl -fsSL https://writfold.dev/install.sh | sh -s -- --with-crawl', 'Install Writfold Core and the crawler')}
+          <p>Opt-in. Adds <code>writfold-crawl</code> next to <code>writfold</code>, checked by its own checksum first.</p>
+        </details>
         <p>In your own Git repository, initialize the project knowledge base. This commits nothing.</p>
         {command('writfold kb init')}
         <details id="claude" class="sample" open>
