@@ -282,7 +282,7 @@ d   rewind to before a prompt · enter edits it · esc closes
 p     1  Restore the 5 ms default in src/config.rs
 p     2  Does an explicit override still win?
 p     3  Add a test for the override
-s gpt-5 · auto{>}s-shot
+s gpt-6.3-astra · auto{>}s-shot
 t done · esc esc rewind · ctrl+o output · ctrl+c clear, twice to exit · shift+tab mode
 
 ## recall | Prompt history | partial | Built (#688) | shot
@@ -296,7 +296,7 @@ p ● Café is open.
 =
 p ❯ Does an explicit override still win?
 =
-s gpt-5 · auto{>}s-shot
+s gpt-6.3-astra · auto{>}s-shot
 t done · esc esc rewind · ctrl+o output · ctrl+c clear, twice to exit · shift+tab mode
 
 ## agents | Subagents | partial | Rows built (#453, #530); spawn with grants and request counts: #478 | shot
@@ -411,7 +411,7 @@ p ● unit is satisfied on this change.
 =
 p ❯
 =
-s scripted mock model · auto{>}demo
+s scripted mock model{>}demo
 t done · ctrl+o output · ctrl+c clear, twice to exit
 
 ## pager | The pager | partial | Built (#453, #559) | shot
