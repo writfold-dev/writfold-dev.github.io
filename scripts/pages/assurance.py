@@ -44,7 +44,7 @@ Damage the receipt    design <b>open</b> · invalid record</pre>
         <p><strong>Model-checked.</strong> Bounded TLA+ models explore crashes and competing writers in the <a href="{MAIN}spec/KbWrite.tla">write protocol</a> and <a href="{MAIN}spec/RunGraph.tla">run graph</a>. These are <a href="{ASSURANCE}#model-checked">protocol checks</a>, not proofs of the filesystem.</p>
         <p><strong>Tested.</strong> <a href="{ASSURANCE}#tested">Reader and interruption tests</a> exercise how Core gets facts from files and recovers from interrupted writes.</p>
         <p><strong>Trusted.</strong> A name supplied with <code>--by</code> is not authentication. Neither a receipt nor a proof establishes that the model’s answer is correct. See the <a href="{ASSURANCE}#trusted-not-checked">trust assumptions</a> and <a href="{ASSURANCE}#claims-register">claims register</a>.</p>''')}
-{chapter('preview', 'Release status', f'Core {VERSION}', f'''<p><a href="{REL}">Released {RELEASED}</a> for Linux x86_64 or WSL2. This pre-release includes the CLI and read-only watch view. Commands and formats may change. The harness is a <a href="{ISSUES}449">preview</a> that plays scripted output. It has no release.</p>
+{chapter('preview', 'Release status', f'Core {VERSION}', f'''<p><a href="{REL}">Released {RELEASED}</a> for Linux x86_64 or WSL2. The one export is <code>kb export</code>. Commands and formats may change. The harness is a <a href="{ISSUES}449">preview</a> that plays scripted output. It has no release.</p>
         <p><a href="/quickstart.html#install">Install Core →</a> · {guide('changes', 'Release notes')} · <a href="{DOCS}">Guides</a> · <a href="{MILESTONES}">Milestones</a> · <a href="{ISSUES}">Issues</a></p>''')}
   </main>
 '''
