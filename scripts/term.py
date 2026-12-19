@@ -17,7 +17,7 @@ GUTTER = re.compile(r'^\s*(?:(?:[⎿●◆✗❯·○?+*>x]|\|_|<>) )?')
 CHILD = re.compile(r'^\w+ │ ')
 HEAD = re.compile(r'^(●|◆|\*|<>) (\w+)(\([^)]*\))(.*)$')
 AGENT = re.compile(r'^(❯?)(\s*)([●○✓✗]) (\S+)(\s+)(.*?)(✉ .*)?$')
-OPTION = re.compile(r'^(❯| ) (\d\.(?: \[[x ]\])?) (.*?)(  +.*)?$')
+OPTION = re.compile(r'^(❯| ) (\d\.(?: \[[x ]\])?) (.*?)(  +.*| · .*)?$')
 TO = re.compile(r'❯ (To \S+(?: ✉)?) │ ?(.*)')
 GLYPH = {'●': 'ok', '○': 'f', '✓': 'ok', '✗': 'err'}
 

@@ -134,11 +134,11 @@ t writing · esc interrupt · ctrl+o output
 A question is a call to the ask tool. The box takes the prompt's place; your draft comes back after. The answer is the call's result, recorded as yours.
 p ● unit is satisfied on this change.
 w ● Ask(Which default should the loader fall back to?)
-b ╭ main asks{>}1 of 1
+b ╭ main asks · 1 of 1
 b │ Which default should the loader fall back to?
-b │ ❯ 1. 5 ms everywhere  what D-014 says; tests/slow.rs gets an explicit TIMEOUT_MS
-b │   2. 5 ms, and 50 ms in tests  keeps the fixture as it is; adds a second constant
-b │   3. Leave 50 ms  and record a decision that replaces D-014
+b │ ❯ 1. 5 ms everywhere · what D-014 says; tests/slow.rs gets an explicit TIMEOUT_MS
+b │   2. 5 ms, and 50 ms in tests · keeps the fixture as it is; adds a second constant
+b │   3. Leave 50 ms · and record a decision that replaces D-014
 b │   4. type an answer
 b ╰
 s scripted mock model · 2 agents · owes: kb gate run unit{>}demo
@@ -188,7 +188,7 @@ r   ⎿ ✗ refused at pre-tool
 p     running outside the sandbox needs the operator's approval
 y     next: none named
 d · call 9 waits for the operator's answer
-b ╭ main asks{>}1 of 1
+b ╭ main asks · 1 of 1
 b │ run: this runs outside the sandbox. Allow it?
 b │ $ gh pr create --fill --base main
 b │   1. Yes, this call, once
