@@ -130,21 +130,19 @@ p ❯ █
 s fable-5.2 · fix/timeout-default · ctx 13% · owes: changelog-entry{>}session 7f3a9c
 t writing · esc interrupt · ctrl+o output
 
-## ask | The agent asks | planned | #549, #551
+## ask | The agent asks | partial | Built (#549, #551) | shot
 A question is a call to the ask tool. The box takes the prompt's place; your draft comes back after. The answer is the call's result, recorded as yours.
-p ● The fixture in tests/slow.rs waits 20 ms, so a 5 ms default fails it. There are two ways to go.
+p ● unit is satisfied on this change.
 w ● Ask(Which default should the loader fall back to?)
-b ╭ ? main asks{>}1 of 1
+b ╭ main asks{>}1 of 1
 b │ Which default should the loader fall back to?
-b │
-b │ ❯ 1. 5 ms everywhere            what D-014 says; tests/slow.rs gets an explicit TIMEOUT_MS
-b │   2. 5 ms, and 50 ms in tests   keeps the fixture as it is; adds a second constant
-b │   3. Leave 50 ms                and record a decision that replaces D-014
-b │   4. Something else:            type an answer
-b ╰ ↑↓ move · 1–4 pick · enter confirm · tab type · esc dismiss
-
-s fable-5.2 · fix/timeout-default · ctx 15%{>}session 7f3a9c
-t waiting for the operator · esc dismiss · ctrl+o output
+b │ ❯ 1. 5 ms everywhere  what D-014 says; tests/slow.rs gets an explicit TIMEOUT_MS
+b │   2. 5 ms, and 50 ms in tests  keeps the fixture as it is; adds a second constant
+b │   3. Leave 50 ms  and record a decision that replaces D-014
+b │   4. type an answer
+b ╰
+s scripted mock model · 2 agents · owes: kb gate run unit{>}demo
+t Ask(Which default should the loader fall back to?) · ↑↓ move · enter confirm · 1-4 choose
 
 ## network | Permission: the network | planned | #547, #551
 A command asks for the least that would work. The first rung adds the network and nothing else. A permission box starts on No.
@@ -183,29 +181,23 @@ b ╰ ↑↓ move · 1–4 pick · y once · n no · [ ] prefix · enter confirm
 s fable-5.2 · fix/timeout-default · ctx 18%{>}session 7f3a9c
 t waiting for the operator · y once · n no · ctrl+o output
 
-## outside | Permission: outside the sandbox | planned | #544, #547, #551
-The last rung. The box shows the exact command, the agent's reason and what leaving the sandbox adds. Auto mode never answers this for you.
-c ● Run(gh pr create --fill --base main)
-d   ⎿ To get started with GitHub CLI, please run: gh auth login
-d   ⎿ exit 4 · 0.1 s · contained: no network, no home folder · changed: nothing
-g   ⎿ complete · run:gh@5c3e7b1 · #26
-w ● Run(gh pr create --fill --base main) · outside
-b ╭ ! main asks to run outside the sandbox{>}1 of 1
+## outside | Permission: outside the sandbox | partial | Box and answer built (#546, #551); its reason and folder rows: #547 | shot
+The last rung. The box shows the exact command and starts on No. Auto never answers it; with no operator it is refused.
+r ● Run(gh pr create --fill --base main)
+r   ⎿ ✗ refused at pre-tool
+p     running outside the sandbox needs the operator's approval
+y     next: none named
+d · call 9 waits for the operator's answer
+b ╭ main asks{>}1 of 1
+b │ run: this runs outside the sandbox. Allow it?
 b │ $ gh pr create --fill --base main
-b │ in    ~/src/harbor · fix/timeout-default
-b │ why   "gh needs its login in ~/.config/gh and the network" · the agent's words
-b │ adds  runs as you: reads and writes whatever your account can, the network included
-b │       changes outside the work tree are not observed
-b │ else  the work tree only: no home folder, no network
-b │
 b │   1. Yes, this call, once
-b │   2. Yes, for this session: commands that start with `gh pr create`, outside the sandbox
+b │   2. Yes, for this session: starts with `gh pr` ([ ] words)
 b │ ❯ 3. No
-b │   4. No, and say what to do instead: type it
-b ╰ ↑↓ move · 1–4 pick · y once · n no · [ ] prefix · enter confirm · esc no
-
-s fable-5.2 · fix/timeout-default · ctx 24%{>}session 7f3a9c
-t waiting for the operator · y once · n no · ctrl+o output
+b │   4. No, and say what to do instead
+b ╰
+s scripted mock model · 2 agents · owes: kb gate run unit{>}demo
+t Ask(Which default should the loader fall back to?) · ↑↓ move · enter confirm · 1-4 choose
 
 ## answers | After your answer | planned | #546, #547
 The box closes and the call is one block. Its receipt says how it was approved. A run outside the sandbox is never complete: what it changed elsewhere was not observed.
