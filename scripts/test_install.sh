@@ -53,6 +53,20 @@ mkrelease 9.9.9 'echo "writfold 9.9.9"; echo "profile=test"'
 mkrelease 9.9.8 'echo "writfold 9.9.8"'
 mkrelease 6.6.6 'echo "writfold 6.6.6"' bad-checksum
 mkrelease 5.5.5 'exit 1'
+CRAWL=writfold-crawl-x86_64-linux-musl
+mkcrawl() { # mkcrawl VERSION BODY [bad-checksum]
+    local d="$WORK/www/v$1"
+    printf '#!/bin/sh\n%s\n' "$2" >"$d/$CRAWL"
+    if [ "${3:-}" = bad-checksum ]; then
+        printf '%064d  %s\n' 0 "$CRAWL" >"$d/$CRAWL.sha256"
+    else
+        printf '%s  %s\n' "$(sha256sum "$d/$CRAWL" | cut -d' ' -f1)" "$CRAWL" >"$d/$CRAWL.sha256"
+    fi
+}
+mkcrawl 9.9.9 'echo "writfold-crawl 9.9.9"'
+mkcrawl 6.6.6 'echo "writfold-crawl 6.6.6"'
+mkrelease 4.4.4 'echo "writfold 4.4.4"'
+mkcrawl 4.4.4 'echo "writfold-crawl 4.4.4"' bad-checksum
 NEW_SHA="$(cut -d' ' -f1 "$WORK/www/v9.9.9/$ASSET.sha256")"
 
 PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
@@ -194,6 +208,30 @@ suite() {
     fresh; run --version 1.2.3
     check "missing release: non-zero exit" [ "$RC" != 0 ]
     check "missing release: nothing installed" [ ! -e "$PREFIX" ]
+
+    # --with-crawl: off by default, opt-in installs the second binary, verified.
+    fresh; run --no-plugin
+    check "crawl off: not installed" [ ! -e "$PREFIX/writfold-crawl" ]
+    check "crawl off: not downloaded" out_lacks "$CRAWL"
+    fresh; run --no-plugin --with-crawl
+    check "crawl: exit 0" [ "$RC" = 0 ]
+    check "crawl: installed, mode 755" [ "$(stat -c %a "$PREFIX/writfold-crawl" 2>/dev/null)" = 755 ]
+    check "crawl: runs" [ "$("$PREFIX/writfold-crawl" --version)" = "writfold-crawl 9.9.9" ]
+    check "crawl: its own checksum shown" out_has "crawler match"
+    check "crawl: plan names its URL" out_has "$BASE/v9.9.9/$CRAWL.sha256"
+    check "crawl: leftovers removed" [ -z "$(ls -A "$TMP_T")" ] && [ -z "$(ls -A "$PREFIX" | grep -v -e '^writfold$' -e '^writfold-crawl$')" ]
+    fresh; run --dry-run --with-crawl
+    check "crawl dry run: writes nothing" nothing_written
+    check "crawl dry run: plan names the destination" out_has "$PREFIX/writfold-crawl (mode 755)"
+    # A bad crawler checksum stops everything, the main binary included.
+    fresh; run --no-plugin --with-crawl --version 4.4.4
+    check "crawl mismatch: non-zero exit" [ "$RC" != 0 ]
+    check "crawl mismatch: says so" out_has "the crawler is not the one"
+    check "crawl mismatch: nothing installed" [ ! -e "$PREFIX" ]
+    # A release without the crawler.
+    fresh; run --no-plugin --with-crawl --version 9.9.8
+    check "crawl missing: non-zero exit" [ "$RC" != 0 ]
+    check "crawl missing: nothing installed" [ ! -e "$PREFIX" ]
 
     # The plugin directory and where it came from (#185).
     fresh; run --dry-run

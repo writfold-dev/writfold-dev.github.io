@@ -49,6 +49,10 @@
           <div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run" aria-description="Preview installation" aria-live="polite" hidden>Copy</button></div>
           <p>Nothing is installed. See the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/install.md">install guide</a> for manual setup and options.</p>
         </details>
+        <details class="manual"><summary>Also install the web crawler</summary>
+          <div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh -s -- --with-crawl</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh -s -- --with-crawl" aria-description="Install Writfold Core and the crawler" aria-live="polite" hidden>Copy</button></div>
+          <p>Opt-in. Adds <code>writfold-crawl</code> next to <code>writfold</code>, checked by its own checksum first.</p>
+        </details>
         <p>In your own Git repository, initialize the project knowledge base. This commits nothing.</p>
         <div class="copy-line"><code>writfold kb init</code><button type="button" class="copy" data-copy="writfold kb init" aria-description="writfold kb init" aria-live="polite" hidden>Copy</button></div>
         <details id="claude" class="sample" open>
