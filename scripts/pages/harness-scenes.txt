@@ -141,8 +141,10 @@ b │   2. 5 ms, and 50 ms in tests · keeps the fixture as it is; adds a second
 b │   3. Leave 50 ms · and record a decision that replaces D-014
 b │   4. type an answer
 b ╰
-s scripted mock model · 2 agents · owes: kb gate run unit{>}demo
-t Ask(Which default should the loader fall back to?) · ↑↓ move · enter confirm · 1-4 choose
+s scripted mock model · 2 agents{>}demo
+t waiting for the operator · ↑↓ move · enter confirm · 1-4 choose · esc no
+a ● main          waiting for the operator
+a ✓ reviewer      done
 
 ## network | Permission: the network | planned | #547, #551
 A command asks for the least that would work. The first rung adds the network and nothing else. A permission box starts on No.
@@ -183,11 +185,13 @@ t waiting for the operator · y once · n no · ctrl+o output
 
 ## outside | Permission: outside the sandbox | partial | Box and answer built (#546, #551); its reason and folder rows: #547 | shot
 The last rung. The box shows the exact command and starts on No. Auto never answers it; with no operator it is refused.
+c ● Ask(Which default should the loader fall back to?)
+g   ⎿ complete · 1 · ledger:ask:9
 r ● Run(gh pr create --fill --base main)
 r   ⎿ ✗ refused at pre-tool
 p     running outside the sandbox needs the operator's approval
 y     next: none named
-d · call 9 waits for the operator's answer
+d · call 10 waits for the operator's answer
 b ╭ main asks · 1 of 1
 b │ run: this runs outside the sandbox. Allow it?
 b │ $ gh pr create --fill --base main
@@ -196,8 +200,10 @@ b │   2. Yes, for this session: starts with `gh pr` ([ ] words)
 b │ ❯ 3. No
 b │   4. No, and say what to do instead
 b ╰
-s scripted mock model · 2 agents · owes: kb gate run unit{>}demo
-t Ask(Which default should the loader fall back to?) · ↑↓ move · enter confirm · 1-4 choose
+s scripted mock model · 2 agents{>}demo
+t waiting for the operator · ↑↓ move · enter confirm · 1-4 choose · esc no
+a ● main          waiting for the operator
+a ✓ reviewer      done
 
 ## answers | After your answer | planned | #546, #547
 The box closes and the call is one block. Its receipt says how it was approved. A run outside the sandbox is never complete: what it changed elsewhere was not observed.
