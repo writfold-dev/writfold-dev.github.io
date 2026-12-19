@@ -94,28 +94,25 @@ p     vendor/ is never edited by hand
 d     rule  .writfold/guards/vendored-is-frozen.toml
 y     next: none for an agent: this rule denies the call; choose another call
 
-## owed | An owed step, put to you | partial | Asking after two refusals built (#483); the box: #551; the law: #544
-A call refused twice for the same owed thing goes to the operator. The box shows the exact edit. Yes passes this call once; the entry is still owed.
-r ● Edit(src/config.rs)
-r   ⎿ ✗ refused at pre-tool by rule changelog-entry · 2nd time, the same call
-p     owes  an entry in CHANGELOG.md before src/ changes
-y     next: edit CHANGELOG.md
-w ● Edit(src/config.rs)
-b ╭ ! main asks to pass an owed step{>}1 of 1
-b │ $ Edit(src/config.rs)
-b │ - 92          .unwrap_or(Duration::from_millis(50))
-b │ + 92          .unwrap_or(Duration::from_millis(5))
-b │ rule  changelog-entry refused this call twice
-b │ owes  an entry in CHANGELOG.md before src/ changes
-b │ adds  this exact call passes once · the entry is still owed · recorded as yours
-b │
+## owed | An owed step, put to you | partial | #544, #547, #551 | shot
+Refused twice for the same owed thing, the call is put to you once or not at all. Passing it meets nothing.
+b ╭ agent-2 asks · 1 of 2
+b │ run: this step is owed and was refused twice. Let it pass once?
+b │ $ git push origin main
+b │ owed        the unit gate has not passed on this change
+b │ next        run `writfold kb gate run unit`
+b │ passing it  does not meet it: the rule still refuses the next call it matches, and the turn
+b │             does not end settled until it is met
+b │ asks for    publishing
+b │ adds        a commit, a push or a post that leaves the work tree: the checked candidate's
+b │             exact bytes, or the command as written
+b │ without it  nothing is sent
 b │   1. Yes, this call, once
 b │ ❯ 2. No
-b │   3. No, and say what to do instead: type it
-b ╰ ↑↓ move · 1–3 pick · y once · n no · enter confirm · esc no
-
-s fable-5.2 · fix/timeout-default · ctx 12%{>}session 7f3a9c
-t waiting for the operator · y once · n no · ctrl+o output
+b │   3. No, and say what to do instead
+b ╰
+s load test · 16 agents{>}16 agents streaming, one tool flooding
+t streaming · ↑↓ move · enter confirm · 1-4 choose · esc no
 
 ## passed | Passed once, still owed | planned | #544, #546, #551
 The receipt says the approval was yours. It meets nothing: the status line keeps what is owed until the rule passes by itself, and the turn cannot end as done before then.
@@ -146,55 +143,56 @@ t waiting for the operator · ↑↓ move · enter confirm · 1-4 choose · esc 
 a ● main          waiting for the operator
 a ✓ reviewer      done
 
-## network | Permission: the network | planned | #547, #551
-A command asks for the least that would work. The first rung adds the network and nothing else. A permission box starts on No.
-w ● Run(cargo search toml --limit 1) · network
-b ╭ ! main asks for the network{>}1 of 1
-b │ $ cargo search toml --limit 1
-b │ in    ~/src/harbor · fix/timeout-default
-b │ why   "check which toml release fixes the parse error" · the agent's words
-b │ adds  the network · it still sees only the work tree and the read-only tool roots
-b │
+## network | Permission: the network | partial | #547, #551 | shot
+The first rung adds the network and nothing else.
+b ╭ agent-3 asks · 1 of 1
+b │ run: this needs the network. Allow it?
+b │ $ curl -fsSLO https://example.org/schema.json
+b │ why         "the schema is only published online" (the agent's words)
+b │ asks for    the network
+b │ adds        network access, with the rest of the sandbox kept
+b │ without it  no network
 b │   1. Yes, this call, once
-b │   2. Yes, for this session: commands that start with `cargo search`, with the network
-b │ ❯ 3. No
-b │   4. No, and say what to do instead: type it
-b ╰ ↑↓ move · 1–4 pick · y once · n no · [ ] prefix · enter confirm · esc no
+b │ ❯ 2. No
+b │   3. No, and say what to do instead
+b ╰
+s load test · 16 agents{>}16 agents streaming, one tool flooding
+t streaming · ↑↓ move · enter confirm · 1-4 choose · esc no
 
-s fable-5.2 · fix/timeout-default · ctx 17%{>}session 7f3a9c
-t waiting for the operator · y once · n no · ctrl+o output
-
-## folder | Permission: a folder | planned | #547, #551
-The next rung names one folder outside the work tree. Changes there are listed after the run. Here the focus was moved to the session choice.
-w ● Run(cargo fetch --locked) · network, write ~/.cargo/registry
-b ╭ ! main asks for the network and a folder{>}1 of 1
-b │ $ cargo fetch --locked
-b │ in    ~/src/harbor · fix/timeout-default
-b │ why   "Cargo.lock names toml 0.9.8, which is not in the registry cache" · the agent's words
-b │ adds  the network · writes to ~/.cargo/registry, listed after the run
-b │ else  the work tree and the read-only tool roots: no network
-b │
+## folder | Permission: a folder | partial | #547, #551 | shot
+Folders outside the work tree, to read or write. The box starts on No.
+b ╭ agent-1 asks · 1 of 3
+b │ run: this reaches folders beyond the work tree. Allow it?
+b │ $ cargo doc --no-deps
+b │ why         "the docs are built outside the tree" (the agent's words)
+b │ asks for    folders
+b │ reads       /usr/share/doc
+b │ writes      ~/out
+b │ adds        the folders named, bound at their own path
+b │ without it  the work tree only
 b │   1. Yes, this call, once
-b │ ❯ 2. Yes, for this session: commands that start with `cargo fetch`, with the same reach
-b │   3. No
-b │   4. No, and say what to do instead: type it
-b ╰ ↑↓ move · 1–4 pick · y once · n no · [ ] prefix · enter confirm · esc no
+b │ ❯ 2. No
+b │   3. No, and say what to do instead
+b ╰
+s load test · 16 agents{>}16 agents streaming, one tool flooding
+t streaming · ↑↓ move · enter confirm · 1-4 choose · esc no
 
-s fable-5.2 · fix/timeout-default · ctx 18%{>}session 7f3a9c
-t waiting for the operator · y once · n no · ctrl+o output
-
-## outside | Permission: outside the sandbox | partial | Box and answer built (#546, #551); its reason and folder rows: #547 | shot
-The last rung. The box shows the exact command and starts on No. Auto never answers it; with no operator it is refused.
-c ● Ask(Which default should the loader fall back to?)
-g   ⎿ complete · 1 · ledger:ask:9
+## outside | Permission: outside the sandbox | partial | #546, #547, #551 | shot
+The last rung shows the exact command and starts on No. Auto never answers it.
 r ● Run(gh pr create --fill --base main)
 r   ⎿ ✗ refused at pre-tool
 p     running outside the sandbox needs the operator's approval
 y     next: none named
+p 
 d · call 10 waits for the operator's answer
 b ╭ main asks · 1 of 1
 b │ run: this runs outside the sandbox. Allow it?
 b │ $ gh pr create --fill --base main
+b │ why         "gh needs its login and the network" (the agent's words)
+b │ asks for    no sandbox
+b │ adds        everything you can do: your files, your network, your credentials
+b │ without it  a read-only system, a hidden home folder, no network, the work tree writable only
+b │             by a write call
 b │   1. Yes, this call, once
 b │   2. Yes, for this session: starts with `gh pr` ([ ] words)
 b │ ❯ 3. No
@@ -203,7 +201,57 @@ b ╰
 s scripted mock model · 2 agents{>}demo
 t waiting for the operator · ↑↓ move · enter confirm · 1-4 choose · esc no
 a ● main          waiting for the operator
-a ✓ reviewer      done
+a   ✓ reviewer    done
+
+## menu | Commands | partial | #551 | shot
+A prompt that begins with / opens a menu. Enter runs, Esc closes.
+=
+p ❯ To agent-0 │ /
+=
+d   /approvals           list the approvals given, with their digests
+d   /approvals revoke 1  revoke the network: gh pr
+s load test · 16 agents{>}16 agents streaming, one tool flooding
+t streaming · esc interrupt · ctrl+o output · ctrl+c clear, twice to exit
+
+## approvals | /approvals | partial | #551 | shot
+What you approved, with the digest of the call the box showed.
+d · approvals
+d   1 session the network: gh pr sha256:aa11
+d   2 once    no sandbox: make deploy sha256:bb22
+=
+p ❯ To agent-0 │
+=
+s load test · 16 agents{>}16 agents streaming, one tool flooding
+t streaming · ↓ agents · esc interrupt · ctrl+o output · ctrl+c clear, twice to exit
+
+## request | The whole request | partial | #551 | shot
+Ctrl+O while a request waits shows it whole. Nothing there answers it.
+p agent-1 asks
+p 
+p run (the exact bytes)
+d   cargo doc --no-deps
+p 
+p why (the agent's words)
+d   the docs are built outside the tree
+p 
+p asks for
+d   folders
+p 
+p reads
+d   /usr/share/doc
+p 
+p writes
+d   ~/out
+p 
+p adds
+d   the folders named, bound at their own path
+p 
+p without it
+d   the work tree only
+p 
+p digest (what an answer names)
+d   sha256:d1d76508656815faad8d2b6fbbf8552fd966b6c83c10f1f4527afdfc2f1e3912
+d output · rows 1–25 of 25 · ↑↓ j k · PgUp PgDn · g G · esc, q or ctrl+o closes
 
 ## answers | After your answer | planned | #546, #547
 The box closes and the call is one block. Its receipt says how it was approved. A run outside the sandbox is never complete: what it changed elsewhere was not observed.
