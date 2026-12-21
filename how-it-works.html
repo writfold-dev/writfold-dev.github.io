@@ -41,7 +41,7 @@
     <nav class="route" aria-label="On this page"><a href="#rules"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M46 5 72 15v17q0 20-26 33Q20 52 20 32V15z"/><path class="tick" d="m33 33 9 9 18-20"/></svg>Rules</a><a href="#refusal"><svg viewBox="0 0 92 70" aria-hidden="true"><rect class="wash" x="11" y="10" width="62" height="46" rx="5"/><path d="M12 21h60M18 16h2m5 0h2m-6 13 9 7-9 7m15 0h8"/><circle class="sheet" cx="66" cy="47" r="15"/><path class="tick" d="M59 47l5 5 10-11"/></svg>Refusal</a><a href="#receipts"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M14 13h43v45H14z"/><path d="M23 23h20m-20 9h13m-13 9h11"/><circle class="sheet" cx="61" cy="41" r="20"/><path d="M61 28v13l10 6"/><circle class="spot" cx="61" cy="41" r="3"/></svg>Receipts</a><a href="#proof"><svg viewBox="0 0 92 70" aria-hidden="true"><path class="wash" d="M10 13l36 6 36-6v42l-36 6-36-6z"/><path d="M46 19v42m-28-37 20 3m-20 6 20 3m-20 6 12 2"/><path class="tick" d="M55 37l6 6 13-16"/></svg>Proof</a></nav>
 
     <section id="rules" class="section" aria-labelledby="rules-title">
-      <div class="section-heading"><p class="eyebrow">01 / Rules</p><h2 id="rules-title">Your project writes them down.</h2></div>
+      <div class="section-heading"><p class="eyebrow">Rules</p><h2 id="rules-title">Your project writes them down.</h2></div>
       <div>
         <p>A <strong>plan</strong> lists the steps of a change. A <strong>gate</strong> is a check a step needs, such as “the unit tests pass”. A <strong>rule</strong> says what must be true before the agent may do something, such as “read the style guide before editing Rust”.</p>
         <p>All of it is plain files under <code>.writfold/</code>, committed with your code. The CLI, the Claude Code hooks and the terminal agent read the same files, so they agree.</p>
@@ -49,7 +49,7 @@
     </section>
 
     <section id="refusal" class="section" aria-labelledby="refusal-title">
-      <div class="section-heading"><p class="eyebrow">02 / Refusal</p><h2 id="refusal-title">A no that tells you what to do.</h2></div>
+      <div class="section-heading"><p class="eyebrow">Refusal</p><h2 id="refusal-title">A refusal that says what to do.</h2></div>
       <div>
         <p>In the terminal agent, every call is checked before it runs. A pass prints nothing. A refusal prints the rule, what it wants and one line to run. If a check can’t answer, that counts as a no.</p>
         <details class="sample" open>
@@ -58,12 +58,12 @@
   next: kb gate run unit</pre>
           <p>The agent runs the gate, Core records which files it covered, and then the turn can end.</p>
         </details>
-        <p>Every tool answer also ends with a line saying how much it covered, such as “read six lines, 178 unread”, so the agent and you both know what it actually saw.</p>
+        <p>Every tool answer also ends with a line saying how much it covered, such as “read six lines, 178 unread”, so you and the agent both know what it saw.</p>
       </div>
     </section>
 
     <section id="receipts" class="section" aria-labelledby="receipts-title">
-      <div class="section-heading"><p class="eyebrow">03 / Receipts</p><h2 id="receipts-title">What still counts?</h2></div>
+      <div class="section-heading"><p class="eyebrow">Receipts</p><h2 id="receipts-title">What still counts?</h2></div>
       <div>
         <p>When you run a gate through Core, the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/gates.md">receipt</a> records which files it covered and which version of the check ran. A test run by hand leaves no such record.</p>
         <details class="sample" open>
@@ -79,7 +79,7 @@ Damage the receipt    design <b>open</b> · invalid record</pre>
     </section>
 
     <section id="proof" class="section" aria-labelledby="proof-title">
-      <div class="section-heading"><p class="eyebrow">04 / Proof</p><h2 id="proof-title">What is checked, and how.</h2></div>
+      <div class="section-heading"><p class="eyebrow">Proof</p><h2 id="proof-title">How it’s checked.</h2></div>
       <div>
         <p><strong>Proved in Lean.</strong> The <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#proved">decision functions</a> that pick the current step, say whether a gate is met and whether a guard passes. See the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/writfold/laws.md">laws</a>.</p>
         <p><strong>Model-checked.</strong> Bounded TLA+ models explore crashes and competing writers in the <a href="https://github.com/writfold-dev/writfold/blob/main/spec/KbWrite.tla">write protocol</a> and <a href="https://github.com/writfold-dev/writfold/blob/main/spec/RunGraph.tla">run graph</a>.</p>

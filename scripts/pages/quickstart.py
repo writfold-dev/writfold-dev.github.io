@@ -68,7 +68,7 @@ reflected   <b>open</b></pre>
         {command('writfold kb checkpoint --note "reflection: replay timing is not checked."')}
         {command('writfold kb propose ticket HBR-131 --title "Check replay time in CI" --summary "Batching was chosen to keep replay under a minute; nothing checks that."')}
         {command('writfold kb gate run reflected')}
-        <p><a href="{OUTPUT}reflect.site.txt">Both steps are done.</a> The one-minute goal is still untested, and now the project knows it.</p>
+        <p><a href="{OUTPUT}reflect.site.txt">Both steps are done.</a> The one-minute goal is still untested, and the project now records that.</p>
         <p>More: the <a href="{OUTPUT.replace('/blob/', '/tree/')}">recorded demo</a>, the {guide('tour', 'tour')} and the {guide('README', 'guides')}.</p>''')}
   </main>
 '''
