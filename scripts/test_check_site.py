@@ -25,9 +25,9 @@ def run(site, *argv):
 
 
 def oversized(site):
-    page = site / "assurance.html"
+    page = site / "how-it-works.html"
     page.write_text(page.read_text(encoding="utf-8").replace("</main>", "<p>" + "padding " * 4000 + "</p></main>"), encoding="utf-8")
-    return "assurance.html: raw"
+    return "how-it-works.html: raw"
 
 
 def unlisted(site):
@@ -37,8 +37,8 @@ def unlisted(site):
 
 def broken_anchor(site):
     page = site / "index.html"
-    page.write_text(page.read_text(encoding="utf-8").replace("</main>", '<a href="/concepts.html#nowhere">x</a></main>'), encoding="utf-8")
-    return "concepts.html has no id 'nowhere'"
+    page.write_text(page.read_text(encoding="utf-8").replace("</main>", '<a href="/quickstart.html#nowhere">x</a></main>'), encoding="utf-8")
+    return "quickstart.html has no id 'nowhere'"
 
 
 def main():

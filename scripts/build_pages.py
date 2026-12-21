@@ -10,16 +10,14 @@ VERSION = "v0.6.0-dev.81"
 RELEASED = "21 December 2026"
 RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
-ALT = ("Writfold’s folded W. Pick up where you left off. "
-       f"Harness preview. Core {VERSION}.")
-NAV = [("/concepts.html", "Harness tour"), ("/harness.html", "Screens"), ("/assurance.html", "Assurance"), ("/quickstart.html", "Core CLI")]
+ALT = f"Writfold’s folded W. An agent that can’t skip the checks. {VERSION}."
+NAV = [("/quickstart.html", "Get started"), ("/how-it-works.html", "How it works")]
 GUIDE = "https://github.com/writfold-dev/writfold/blob/main/docs/guide/"
 DOCS = GUIDE + "README.md"
 NEWS = "https://github.com/writfold-dev/writfold/blob/main/docs/news/README.md"
-ISSUES = "https://github.com/writfold-dev/writfold/issues/"
-MILESTONES = "https://github.com/writfold-dev/writfold/milestones"
-ONE_LINER = "curl -fsSL https://writfold.dev/install.sh | sh"
-DRY_RUN = ONE_LINER + " -s -- --dry-run"
+ONE_LINER = "curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent"
+CORE_ONLY = "curl -fsSL https://writfold.dev/install.sh | sh"
+DRY_RUN = ONE_LINER + " --dry-run"
 _pin = re.search(r'^WRITFOLD_DEFAULT_VERSION="([^"]+)"$', (SITE / "install.sh").read_text(encoding="utf-8"), re.M)
 if not _pin or "v" + _pin.group(1) != VERSION:
     raise SystemExit(f"install.sh pins {_pin.group(1) if _pin else 'nothing'}; the pages describe {VERSION}")
@@ -32,13 +30,6 @@ def head(title, desc, path):
   <link rel="stylesheet" href="/assets/preview.css">
   <link rel="stylesheet" href="/assets/harness.css">
   <script src="/assets/terminal.js" defer></script>'''
-    if path in ("harness.html", "harness-ideas.html", "decisions.html"):
-        preview = '''
-  <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/preview.css">
-  <link rel="stylesheet" href="/assets/harness.css">'''
-    if path == "harness-ideas.html":
-        preview += '\n  <link rel="stylesheet" href="/assets/harness-ideas.css">'
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -85,7 +76,7 @@ FOOTER = f'''  <footer class="site-footer wrap">
     <div class="footer-line">
       <span class="footer-credit">© 2026 <a href="https://tknawara.dev">Tarek Nawara</a></span>
       {''.join(f'<a href="{h}">{t}</a>' for h, t in NAV)}<a href="{DOCS}">Guides</a><a href="{NEWS}">News</a><a href="/LICENSE.txt">MIT license</a><a href="/Inter-OFL.txt">Inter</a><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a><a href="https://github.com/writfold-dev/writfold">GitHub</a><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a>
-      <span class="footer-state">Core pre-release</span>
+      <span class="footer-state">Pre-release</span>
     </div>
     <p class="footer-note">This site uses no analytics.</p>
   </footer>
@@ -123,12 +114,12 @@ def copy_line(command, label):
             'aria-live="polite" hidden>Copy</button></div>')
 
 
-NOT_FOUND = '''  <main id="main" class="wrap error-page" tabindex="-1"><p class="eyebrow">404 / Page not found</p><h1>This page is off the map.</h1><p>The address may have changed, or the page may never have existed.</p><div class="actions"><a class="button" href="/#terminal">Preview the harness</a><a href="/concepts.html">Harness tour</a><a href="/quickstart.html">Install Core</a></div></main>
+NOT_FOUND = '''  <main id="main" class="wrap error-page" tabindex="-1"><p class="eyebrow">404 / Page not found</p><h1>This page is off the map.</h1><p>The address may have changed, or the page may never have existed.</p><div class="actions"><a class="button" href="/">Home</a><a href="/quickstart.html">Get started</a><a href="/how-it-works.html">How it works</a></div></main>
 '''
 
 
 def main():
-    for name in ("home", "quickstart", "concepts", "harness", "harness_ideas", "assurance"):
+    for name in ("home", "quickstart", "how"):
         importlib.import_module(f"pages.{name}")
     page("404.html", "Page not found — Writfold", "This page is not part of writfold.dev.", None, NOT_FOUND)
     print("built")

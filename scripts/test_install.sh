@@ -60,6 +60,17 @@ mkagent() { # mkagent VERSION BODY [bad-checksum]
         printf '%s  %s\n' "$(sha256sum "$d/$AGENT_ASSET" | cut -d' ' -f1)" "$AGENT_ASSET" >"$d/$AGENT_ASSET.sha256"
     fi
 }
+CRAWL_ASSET=writfold-crawl-x86_64-linux-musl
+mkcrawl() { # mkcrawl VERSION BODY [bad-checksum]
+    local d="$WORK/www/v$1"
+    mkdir -p "$d"
+    printf '#!/bin/sh\n%s\n' "$2" >"$d/$CRAWL_ASSET"
+    if [ "${3:-}" = bad-checksum ]; then
+        printf '%064d  %s\n' 0 "$CRAWL_ASSET" >"$d/$CRAWL_ASSET.sha256"
+    else
+        printf '%s  %s\n' "$(sha256sum "$d/$CRAWL_ASSET" | cut -d' ' -f1)" "$CRAWL_ASSET" >"$d/$CRAWL_ASSET.sha256"
+    fi
+}
 mkrelease 9.9.9 'echo "writfold 9.9.9"; echo "profile=test"'
 mkrelease 9.9.8 'echo "writfold 9.9.8"'
 mkrelease 6.6.6 'echo "writfold 6.6.6"' bad-checksum
@@ -72,6 +83,11 @@ mkrelease 4.4.4 'echo "writfold 4.4.4"'
 mkrelease 3.3.3 'echo "writfold 3.3.3"'
 mkrelease 8.8.8 'echo "writfold 8.8.8"'   # a release with no agent asset
 mkagent 3.3.3 'exit 1'
+mkcrawl 9.9.9 'echo "writfold-crawl 9.9.9"'
+mkcrawl 9.9.8 'echo "writfold-crawl 9.9.8"'
+mkcrawl 4.4.4 'echo "writfold-crawl 4.4.4"' bad-checksum
+mkcrawl 3.3.3 'exit 1'
+CRAWL_SHA="$(cut -d' ' -f1 "$WORK/www/v9.9.9/$CRAWL_ASSET.sha256")"
 AGENT_SHA="$(cut -d' ' -f1 "$WORK/www/v9.9.9/$AGENT_ASSET.sha256")"
 NEW_SHA="$(cut -d' ' -f1 "$WORK/www/v9.9.9/$ASSET.sha256")"
 
@@ -86,20 +102,25 @@ BASE="http://127.0.0.1:$PORT"
 
 # ---- The installer under test: install.sh stamped the way a release does --
 
-stamp() { # stamp VERSION SHA256 AGENT_SHA256 <install.sh >stamped
+stamp() { # stamp VERSION SHA256 AGENT_SHA256 CRAWL_SHA256 <install.sh >stamped
     sed -e "s/^WRITFOLD_DEFAULT_VERSION=.*/WRITFOLD_DEFAULT_VERSION=\"$1\"/" \
         -e "s/^WRITFOLD_DEFAULT_SHA256=.*/WRITFOLD_DEFAULT_SHA256=\"$2\"/" \
-        -e "s/^WRITFOLD_DEFAULT_AGENT_SHA256=.*/WRITFOLD_DEFAULT_AGENT_SHA256=\"$3\"/"
+        -e "s/^WRITFOLD_DEFAULT_AGENT_SHA256=.*/WRITFOLD_DEFAULT_AGENT_SHA256=\"$3\"/" \
+        -e "s/^WRITFOLD_DEFAULT_CRAWL_SHA256=.*/WRITFOLD_DEFAULT_CRAWL_SHA256=\"$4\"/"
 }
 INSTALLER="$WORK/install.sh"
-stamp 9.9.9 "$NEW_SHA" "$AGENT_SHA" <"$SRC" >"$INSTALLER"
+stamp 9.9.9 "$NEW_SHA" "$AGENT_SHA" "$CRAWL_SHA" <"$SRC" >"$INSTALLER"
 BADPIN="$WORK/install-badpin.sh"
-stamp 9.9.9 "$(printf '%064d' 1)" "$AGENT_SHA" <"$SRC" >"$BADPIN"
+stamp 9.9.9 "$(printf '%064d' 1)" "$AGENT_SHA" "$CRAWL_SHA" <"$SRC" >"$BADPIN"
 BADAGENTPIN="$WORK/install-badagentpin.sh"
-stamp 9.9.9 "$NEW_SHA" "$(printf '%064d' 1)" <"$SRC" >"$BADAGENTPIN"
+stamp 9.9.9 "$NEW_SHA" "$(printf '%064d' 1)" "$CRAWL_SHA" <"$SRC" >"$BADAGENTPIN"
+BADCRAWLPIN="$WORK/install-badcrawlpin.sh"
+stamp 9.9.9 "$NEW_SHA" "$AGENT_SHA" "$(printf '%064d' 1)" <"$SRC" >"$BADCRAWLPIN"
 SH_NAME=setup; OUT=/nonexistent
-check "stamping changes exactly the three pin lines" \
-    [ "$(diff "$SRC" "$INSTALLER" | grep -c '^>')" = 3 ]
+check "stamping changes exactly the four pin lines" \
+    [ "$(diff "$SRC" "$INSTALLER" | grep -c '^>')" = 4 ]
+check "the crawl pin in the source is a SHA-256" \
+    grep -q '^WRITFOLD_DEFAULT_CRAWL_SHA256="[0-9a-f]\{64\}"$' "$SRC"
 check "the agent pin in the source is the v0.6.0-dev.81 agent's" \
     grep -q '^WRITFOLD_DEFAULT_AGENT_SHA256="[0-9a-f]\{64\}"$' "$SRC"
 
@@ -161,7 +182,7 @@ run_tty() {
     RC=$?
 }
 nothing_written() { [ ! -e "$HOME_T/.local" ] && [ -z "$(ls -A "$TMP_T")" ] && [ ! -e "$HOME_T/.claude" ]; }
-tmp_clean() { [ -z "$(ls -A "$TMP_T")" ] && [ -z "$(ls -A "$PREFIX" | grep -v -e '^writfold$' -e '^writfold-agent$')" ]; }
+tmp_clean() { [ -z "$(ls -A "$TMP_T")" ] && [ -z "$(ls -A "$PREFIX" | grep -v -e '^writfold$' -e '^writfold-agent$' -e '^writfold-crawl$')" ]; }
 
 suite() {
     # Happy path, default (stamped) version, script piped on stdin.
@@ -340,6 +361,44 @@ plugin install writfold@writfold" ]
     check "agent broken: old writfold kept" [ "$("$PREFIX/writfold" --version)" = "writfold 9.9.8" ]
     check "agent broken: old agent kept" [ "$("$PREFIX/writfold-agent" --version)" = "writfold-agent 9.9.8" ]
     check "agent broken: no leftovers" tmp_clean
+    # --crawl: the crawler, with or without the agent; every binary or none.
+    fresh; run --crawl --no-plugin
+    check "--crawl: exit 0" [ "$RC" = 0 ]
+    check "--crawl: writfold installed" [ -x "$PREFIX/writfold" ]
+    check "--crawl: writfold-crawl installed" [ -x "$PREFIX/writfold-crawl" ]
+    check "--crawl: mode 755" [ "$(stat -c %a "$PREFIX/writfold-crawl" 2>/dev/null)" = 755 ]
+    check "--crawl: bytes are the release's" [ "$(sha256sum "$PREFIX/writfold-crawl" | cut -d' ' -f1)" = "$CRAWL_SHA" ]
+    check "--crawl: plan names the crawl URL" out_has "$BASE/v9.9.9/$CRAWL_ASSET"
+    check "--crawl: plan names the checksum URL" out_has "$BASE/v9.9.9/$CRAWL_ASSET.sha256"
+    check "--crawl: pin shown" out_has "installer's pin  $CRAWL_SHA"
+    check "--crawl: version reported" out_has "installed: writfold-crawl 9.9.9"
+    check "--crawl: agent not installed" [ ! -e "$PREFIX/writfold-agent" ]
+    check "--crawl: no leftovers" tmp_clean
+    fresh; EXTRA_ENV=(WRITFOLD_CRAWL=1); run --no-plugin
+    check "WRITFOLD_CRAWL=1: crawler installed" [ -x "$PREFIX/writfold-crawl" ]
+    fresh; run --agent --crawl --no-plugin
+    check "--agent --crawl: all three installed" [ -x "$PREFIX/writfold" ] && [ -x "$PREFIX/writfold-agent" ] && [ -x "$PREFIX/writfold-crawl" ]
+    fresh; run --crawl --no-plugin --version 9.9.8
+    check "--crawl non-default: installed, no pin shown" [ -x "$PREFIX/writfold-crawl" ] && out_lacks "installer's pin"
+    fresh; run --agent --crawl --no-plugin --version 4.4.4
+    check "crawl bad checksum: non-zero exit" [ "$RC" != 0 ]
+    check "crawl bad checksum: nothing installed" [ ! -e "$PREFIX" ]
+    fresh; SCRIPT="$BADCRAWLPIN"; run --crawl --no-plugin
+    check "crawl pin mismatch: non-zero exit" [ "$RC" != 0 ]
+    check "crawl pin mismatch: says so" out_has "not the one this installer pins"
+    check "crawl pin mismatch: nothing installed" [ ! -e "$PREFIX" ]
+    fresh; SCRIPT="$BADCRAWLPIN"; run --no-plugin
+    check "crawl pin unused without --crawl: installs writfold" [ -x "$PREFIX/writfold" ]
+    fresh; run --crawl --no-plugin --version 8.8.8
+    check "crawl missing: non-zero exit, nothing installed" [ "$RC" != 0 ] && [ ! -e "$PREFIX" ]
+    fresh; run --crawl --no-plugin --version 9.9.8; run --crawl --no-plugin --version 3.3.3
+    check "crawl broken: non-zero exit" [ "$RC" != 0 ]
+    check "crawl broken: old crawler kept" [ "$("$PREFIX/writfold-crawl" --version)" = "writfold-crawl 9.9.8" ]
+    fresh; before="$(requests)"; run --dry-run --crawl
+    check "dry-run --crawl: names the crawler" out_has "$PREFIX/writfold-crawl (mode 755)"
+    check "dry-run --crawl: nothing written, no requests" nothing_written && [ "$(requests)" = "$before" ]
+    fresh; run
+    check "default: crawler not installed" [ ! -e "$PREFIX/writfold-crawl" ]
     # --dry-run --agent: names both, writes nothing, fetches nothing.
     fresh; before="$(requests)"; run --dry-run --agent
     check "dry-run --agent: exit 0" [ "$RC" = 0 ]

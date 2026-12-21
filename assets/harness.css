@@ -1,12 +1,4 @@
 /* Harness screens: scene sections around the home page's terminal window (preview.css). */
-.scenes { display: flex; flex-wrap: wrap; gap: .5rem .6rem; margin-bottom: 1rem; }
-.scenes a { display: inline-flex; align-items: center; gap: .5em; padding: .3rem .75rem; border: 1px solid var(--hairline-strong); border-radius: 99px; font-size: .88rem; font-weight: 550; color: var(--ink); text-decoration: none; }
-.scenes a:hover { background: var(--brand-soft); }
-.state { font: 600 .7rem/1.6 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: .05rem .5rem; border-radius: 99px; color: var(--accent-text); border: 1px solid currentColor; }
-.state.built { color: var(--terminal-green); }
-.state.partial { color: var(--terminal-yellow); }
-.key { margin-bottom: 2.5rem; max-width: 80ch; }
-.key .state { margin-right: .2em; }
 .mock { border-top: 1px solid var(--hairline-strong); padding-block: clamp(2rem,4vw,3.5rem); }
 .mock h2 { font-size: clamp(1.7rem,3vw,2.5rem); letter-spacing: -.035em; margin-bottom: .8rem; }
 .mock .lede, .mock .fine-print { max-width: 76ch; margin-block: 0 .7rem; }
@@ -30,22 +22,6 @@
 .mock .scene { min-height: 0; }
 .says { font: 400 .92rem/1.5 Inter, sans-serif; letter-spacing: 0; padding: 12px 22px; background: var(--t-bar); border-bottom: 1px solid var(--t-line); color: var(--t-2); white-space: normal; }
 .says b { color: var(--t-hi); }
-.says small { font: 500 .74rem var(--mono); color: var(--t-dim); margin-left: .5em; }
-.says a { color: inherit; }
 dialog .mock, dialog #demo { border: 0; padding: 0; }
 @media (max-width: 700px) { #demo .tabs { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; } }
 /* What a frame is: a design mock (dashed, copper) or a screenshot of the real app (solid, green). */
-.kind { display: inline-flex; align-items: center; gap: .4em; font: 600 .7rem/1.6 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: .05rem .55rem; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
-.kind::before { content: ""; width: .5em; height: .5em; border-radius: 50%; border: 1.5px solid currentColor; }
-.kind.mock { color: var(--accent-text); border-style: dashed; }
-.kind.shot { color: var(--terminal-green); background: var(--brand-soft); }
-.kind.shot::before { background: currentColor; }
-.window .kind.mock { color: var(--t-amber); }
-.window .kind.shot { color: #8FCBA6; background: transparent; }
-.window .says .state.built { color: #8FCBA6; } .window .says .state.partial { color: #E0B04E; } .window .says .state { color: var(--t-amber); }
-.screens { padding: 0; margin: 0 0 3rem; list-style: none; display: grid; gap: .55rem 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%,26rem), 1fr)); counter-reset: s; }
-.screens li { counter-increment: s; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; border-bottom: 1px solid var(--hairline); padding-bottom: .55rem; }
-.screens li::before { content: counter(s, decimal-leading-zero); font: 500 .8rem var(--mono); color: var(--ink-2); }
-.screens a { font-weight: 600; }
-.screens small { font: 500 .78rem var(--mono); color: var(--ink-2); flex-basis: 100%; }
-.screens small a { font-weight: 500; }
