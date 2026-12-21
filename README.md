@@ -92,20 +92,22 @@ Per file it gives raw and gzip bytes (`gzip -9`, no timestamp) and, for each sub
 
 ## Releasing the installer
 
-`install.sh` installs one release by default, named by two lines at its top: `WRITFOLD_DEFAULT_VERSION` and `WRITFOLD_DEFAULT_SHA256`. For that version the downloaded binary must match both the release's `.sha256` file and the checksum pinned in the script, so a swapped release asset is refused. Stamp both lines at each release, after the release assets exist and their re-downloaded copies have passed `sha256sum -c` (a script published ahead of its release refuses to install):
+`install.sh` installs one release by default, named by three lines at its top: `WRITFOLD_DEFAULT_VERSION`, `WRITFOLD_DEFAULT_SHA256` and `WRITFOLD_DEFAULT_AGENT_SHA256` (the `writfold-agent` binary that `--agent` also installs). For that version each downloaded binary must match both the release's `.sha256` file and the checksum pinned in the script, so a swapped release asset is refused. Stamp all three lines at each release (`scripts/release site` in the product repository does it), after the release assets exist and their re-downloaded copies have passed `sha256sum -c` (a script published ahead of its release refuses to install):
 
 ```sh
 v=0.5.0-dev.10                      # the new release, without the leading v
 sha=$(cut -d' ' -f1 /path/to/downloaded/writfold-x86_64-linux-musl.sha256)
+agent=$(cut -d' ' -f1 /path/to/downloaded/writfold-agent-x86_64-linux-musl.sha256)
 sed -i -e "s/^WRITFOLD_DEFAULT_VERSION=.*/WRITFOLD_DEFAULT_VERSION=\"$v\"/" \
-       -e "s/^WRITFOLD_DEFAULT_SHA256=.*/WRITFOLD_DEFAULT_SHA256=\"$sha\"/" install.sh
-git diff --stat install.sh          # expect exactly 2 lines changed
+       -e "s/^WRITFOLD_DEFAULT_SHA256=.*/WRITFOLD_DEFAULT_SHA256=\"$sha\"/" \
+       -e "s/^WRITFOLD_DEFAULT_AGENT_SHA256=.*/WRITFOLD_DEFAULT_AGENT_SHA256=\"$agent\"/" install.sh
+git diff --stat install.sh          # expect exactly 3 lines changed
 ```
 
 Then:
 
 1. Set `VERSION` in `scripts/build_pages.py` to the same release and run it. It stops if `install.sh` pins a different version, so the manual steps on the page and the installer cannot disagree.
-2. Run `bash scripts/test_install.sh` (offline: a fake release on a local server, an emptied environment, a fake `claude`).
+2. Run `bash scripts/test_install.sh` (offline: a fake release on a local server, an emptied environment, a fake `claude`, and `--agent` installing both binaries or neither).
 3. Check `sh install.sh --dry-run` shows the new version, and `sh install.sh --no-plugin --prefix "$(mktemp -d)"` installs it and reports the new `writfold --version`.
 4. Package and publish as below, then confirm `curl -s https://writfold.dev/install.sh | sha256sum` equals the digest of `_site/install.sh`.
 
