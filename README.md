@@ -34,7 +34,7 @@ Edit a page's copy in `scripts/pages/<name>.py`, run the script, and review the 
 
 The home page shows one frame captured from `writfold-agent --demo`. It is crisp text, not an image: the rows are the real output, painted by `scripts/term.py`.
 
-1. Build the harness in a worktree of the product repository (`cargo build --release -p writfold-agent`), run `tmux new -d -s shot -x 100 -y 32 'target/release/writfold-agent --demo'`, and `tmux capture-pane -t shot -e -p` when the screen you want is up. The demo plays on its own, so poll the capture until the text you want appears.
+1. Build the harness in a worktree of the product repository (`cargo build --release -p writfold-agent`), run `tmux new -d -s shot -x 120 -y 32 'target/release/writfold-agent --demo'`, and `tmux capture-pane -t shot -e -p` when the screen you want is up. The demo plays on its own, so poll the capture until the text you want appears.
 2. Convert the capture to rows in `scripts/pages/shot.txt`: one row per line, with the tone letter that matches its colour (`scripts/term.py` lists them), the text unchanged.
 3. `python3 scripts/build_pages.py`, then `python3 scripts/check_site.py --check`.
 

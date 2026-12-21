@@ -11,11 +11,10 @@ y   next: kb gate run unit
 c ● Kb(gate run unit)
 d   ⎿ running 144 tests
 d   ⎿ test result: ok. 144 passed
-g   ⎿ complete · runs/run-demo/gates/unit-0001.json · ledger:kb:gate:run:unit
 =
 p ❯ To main │
 =
-s scripted mock model · auto · 2 agents{>}demo
-t Kb(gate run unit) · ↓ agents · ctrl+t child · esc interrupt · ctrl+o output
+s scripted mock model · auto · 2 agents · owes: kb gate run unit{>}demo
+t Kb(gate run unit) · ↓ agents · ctrl+t child · esc interrupt · ctrl+o output · ctrl+c clear, twice to exit
 a   ● main          Kb(gate run unit)
 a     ✓ reviewer    done

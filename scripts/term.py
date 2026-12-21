@@ -1,4 +1,4 @@
-"""Rows of a terminal frame, wrapped at 100 cells and painted as the harness would paint them.
+"""Rows of a terminal frame, wrapped at 120 cells and painted as the harness would paint them.
 
 A row is a tone letter, a space and the text: p plain, c call or prompt, w a call still running,
 g receipt (q a partial one), r refusal or failed call, y next, d dim, h host block, a agent row (a leading `❯` is the
@@ -10,7 +10,7 @@ and `~` a note that is not terminal output. b is a row of the operator's box: `�
 from html import escape as e
 import re
 
-WIDTH = 100
+WIDTH = 120
 BASE = {'p': '', 'c': '', 'w': '', 'a': '', 'h': '', 'r': 'err', 'y': 'warn', 'd': 'dim', 'g': 'ok', 'q': 'am', '-': 'del', '+': 'add'}
 MARK = {'c': 'ok', 'w': 'am', 'r': 'err', 'h': 'ho'}
 GUTTER = re.compile(r'^\s*(?:(?:[⎿●◆✗❯·○?+*>x]|\|_|<>) )?')
