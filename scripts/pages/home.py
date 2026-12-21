@@ -21,7 +21,7 @@ index = f'''  <main id="main" class="wrap" tabindex="-1">
     <figure class="shot">
       <div class="window">
         <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold <span class="dim">—</span> ~/src/harbor</span></div>
-        <pre class="t" tabindex="0" aria-label="Terminal output from writfold-agent --demo" style="--w:100ch">{rows(SHOT, 100)}</pre>
+        <pre class="t" tabindex="0" aria-label="Terminal output from writfold-agent --demo" style="--w:120ch">{rows(SHOT, 120)}</pre>
       </div>
       <figcaption>The agent says it’s done. Writfold refuses until the unit tests pass, then lets the turn end. Captured from <code>writfold-agent --demo</code>.</figcaption>
     </figure>
