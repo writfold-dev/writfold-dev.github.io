@@ -2,18 +2,18 @@
   "about": "Limits for scripts/check_site.py. Sizes in bytes (KiB x 1024), words visible inside <main> with code left out. An exception is a row in \"exceptions\": {\"file\", \"limit\", \"reason\"}.",
   "totals": {
     "pages": 3,
-    "page_raw": 81920,
-    "words": 2400,
-    "css_raw": 24576,
-    "js_raw": 6144,
-    "home_cold_gzip": 245760,
-    "allowlist_raw": 409600,
-    "generator": 71680
+    "page_raw": 61440,
+    "words": 1800,
+    "css_raw": 16384,
+    "js_raw": 3072,
+    "home_cold_gzip": 229376,
+    "allowlist_raw": 368640,
+    "generator": 49152
   },
   "pages": {
     "index.html": {
-      "raw": 30720,
-      "words": 450
+      "raw": 10240,
+      "words": 180
     },
     "quickstart.html": {
       "raw": 30720,

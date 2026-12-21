@@ -27,9 +27,7 @@ def head(title, desc, path):
     url = "https://writfold.dev/" + path
     preview = '' if path else '''
   <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/preview.css">
-  <link rel="stylesheet" href="/assets/harness.css">
-  <script src="/assets/terminal.js" defer></script>'''
+  <link rel="stylesheet" href="/assets/preview.css">'''
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -114,7 +112,7 @@ def copy_line(command, label):
             'aria-live="polite" hidden>Copy</button></div>')
 
 
-NOT_FOUND = '''  <main id="main" class="wrap error-page" tabindex="-1"><p class="eyebrow">404 / Page not found</p><h1>This page is off the map.</h1><p>The address may have changed, or the page may never have existed.</p><div class="actions"><a class="button" href="/">Home</a><a href="/quickstart.html">Get started</a><a href="/how-it-works.html">How it works</a></div></main>
+NOT_FOUND = '''  <main id="main" class="wrap error-page" tabindex="-1"><p class="eyebrow">404</p><h1>Page not found.</h1><p>The address may have changed, or it never existed.</p><div class="actions"><a class="button" href="/">Home</a><a href="/quickstart.html">Get started</a><a href="/how-it-works.html">How it works</a></div></main>
 '''
 
 

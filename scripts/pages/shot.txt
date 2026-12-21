@@ -1,0 +1,21 @@
+c ● Edit(src/config.rs)
+-       92 - .unwrap_or(50);
++       92 + .unwrap_or(5);
+g   ⎿ complete · L92 · ledger:edit:src/config.rs
+c ● Spawn(reviewer)
+g   ⎿ complete · agent:1 · ledger:spawn:reviewer
+p ● The reviewer agrees. Done.
+r ✗ refused at stop
+p   rule finish-with-gates: step fix owes gate unit [open]
+y   next: kb gate run unit
+c ● Kb(gate run unit)
+d   ⎿ running 144 tests
+d   ⎿ test result: ok. 144 passed
+g   ⎿ complete · runs/run-demo/gates/unit-0001.json · ledger:kb:gate:run:unit
+=
+p ❯ To main │
+=
+s scripted mock model · auto · 2 agents{>}demo
+t Kb(gate run unit) · ↓ agents · ctrl+t child · esc interrupt · ctrl+o output
+a   ● main          Kb(gate run unit)
+a     ✓ reviewer    done

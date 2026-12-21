@@ -1,12 +1,12 @@
 # Writfold website
 
-The introduction to Writfold at **writfold.dev**. Static HTML, CSS and local scripts for theme selection, copying commands and the harness frames. No third-party requests, analytics, dependency installation or product build. The source files are the publication input. The folded-W assets are unchanged copies of Writfold's brand files.
+The introduction to Writfold at **writfold.dev**. Static HTML, CSS and local scripts for theme selection and copying commands. No third-party requests, analytics, dependency installation or product build. The source files are the publication input. The folded-W assets are unchanged copies of Writfold's brand files.
 
 ## Pages
 
 Three pages and the installer. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them instead of restating them.
 
-- `index.html` (Home): what Writfold is, the install command with `--agent`, three cards (Core CLI, terminal agent, evidence) and six real frames of the harness. Source: `scripts/pages/home.py`, `scripts/pages/screens.py` and `scripts/pages/scenes.txt`.
+- `index.html` (Home): what Writfold is, the install command with `--agent`, one real screenshot of the harness and three one-line points. Source: `scripts/pages/home.py` and `scripts/pages/shot.txt`.
 - `quickstart.html` (Get started): install, start the agent (`writfold`, then `/login`; `writfold-agent --demo` to try it without a key), the CLI on its own, and a real change to Harbor across two clones. The command boxes are highlights, not a script for an empty repository.
 - `how-it-works.html`: rules in files, a refusal that says what to do, receipts that go stale, and what is proved, model-checked and tested.
 - `install.sh`: the installer, served as `https://writfold.dev/install.sh` (see "Releasing the installer").
@@ -30,15 +30,15 @@ Edit a page's copy in `scripts/pages/<name>.py`, run the script, and review the 
 - The Harbor demo files and transcripts live under `scripts/examples/story/`, outside the publication package. To refresh them, run `sh scripts/examples/story-demo.sh DIR OUT` with the release `writfold`, `git` and `cargo` on PATH (DIR must not exist), then `python3 scripts/examples/story-trim.py OUT`. Review and copy `OUT/<beat>.site.txt`, `OUT/version.txt` and `OUT/checkpoint.md` into `scripts/examples/story/output/`.
 - The release the site describes is `VERSION` and `RELEASED` at the top of `scripts/build_pages.py`, and `product_release` in `scripts/package.py`. A release sets those and nothing else in the copy; `scripts/release site` in the product repository stamps the installer pins, `product_release` and the social card.
 
-## Refreshing a frame
+## Refreshing the screenshot
 
-The home page shows frames captured from `writfold-agent --demo`. They are crisp text, not images: the rows are the real output, painted by `scripts/term.py`.
+The home page shows one frame captured from `writfold-agent --demo`. It is crisp text, not an image: the rows are the real output, painted by `scripts/term.py`.
 
-1. Build the harness in a worktree of the product repository (`nice -n 19 cargo build -p writfold-agent -j 2`), run `tmux new -d -s shot -x 100 -y 40 'target/debug/writfold-agent --demo'`, drive it to the screen, and `tmux capture-pane -t shot -e -p`.
-2. Convert the capture to rows: one block per row, with the tone letter that matches its colour (`scripts/term.py` lists them), the text unchanged. Replace that frame's rows in `scripts/pages/scenes.txt` (`## id | title`, a one-sentence caption, then the rows).
+1. Build the harness in a worktree of the product repository (`cargo build --release -p writfold-agent`), run `tmux new -d -s shot -x 100 -y 32 'target/release/writfold-agent --demo'`, and `tmux capture-pane -t shot -e -p` when the screen you want is up. The demo plays on its own, so poll the capture until the text you want appears.
+2. Convert the capture to rows in `scripts/pages/shot.txt`: one row per line, with the tone letter that matches its colour (`scripts/term.py` lists them), the text unchanged.
 3. `python3 scripts/build_pages.py`, then `python3 scripts/check_site.py --check`.
 
-Only add a frame that is a real capture.
+Only use a real capture. Detailed design mocks live in the product repository's wiki, not here.
 
 ## Serve locally
 

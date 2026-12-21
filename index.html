@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Writfold — An agent that can’t skip the checks</title>
+  <title>Writfold: an agent that can’t skip the checks</title>
   <meta name="description" content="Writfold keeps decisions, plans and test results in Git and makes your coding agent follow them. Install the CLI and the terminal agent with one command.">
   <link rel="canonical" href="https://writfold.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Writfold">
-  <meta property="og:title" content="Writfold — An agent that can’t skip the checks">
+  <meta property="og:title" content="Writfold: an agent that can’t skip the checks">
   <meta property="og:description" content="Writfold keeps decisions, plans and test results in Git and makes your coding agent follow them. Install the CLI and the terminal agent with one command.">
   <meta property="og:url" content="https://writfold.dev/">
   <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
@@ -24,8 +24,6 @@
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/preview.css">
-  <link rel="stylesheet" href="/assets/harness.css">
-  <script src="/assets/terminal.js" defer></script>
   <script src="/assets/theme.js"></script>
   <script src="/assets/copy.js" defer></script>
 </head>
@@ -40,63 +38,27 @@
     <section class="front" aria-labelledby="hero-title">
       <div class="intro">
         <h1 id="hero-title">An agent that<br>can’t skip <em>the checks.</em></h1>
-        <p>Writfold keeps your project’s decisions, plans and test results in Git, and makes your coding agent follow them. If a step was skipped, the agent is told what’s missing and what to run next.</p>
+        <p>Writfold keeps your project’s decisions, plans and test results in Git, and makes your coding agent follow them.</p>
         <div class="install-hero">
           <div class="copy-line"><code>curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent" aria-description="Install Writfold and its terminal agent" aria-live="polite" hidden>Copy</button></div>
-          <p class="fine-print">Linux x86_64 or WSL2 · <a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.81">v0.6.0-dev.81</a> · then run <code>writfold</code> and type <code>/login</code>. <a href="/quickstart.html">Get started →</a></p>
+          <p class="fine-print">Linux x86_64 or WSL2 · <a href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.81">v0.6.0-dev.81</a>. Then run <code>writfold</code> and type <code>/login</code>.</p>
         </div>
       </div>
       <img class="landscape" width="1350" height="758" fetchpriority="high" src="/assets/valley.avif" alt="A steam train crosses a forested valley beneath snowy peaks and a copper sun.">
     </section>
-    <section class="chapter" id="what" aria-labelledby="what-title">
-      <p class="eyebrow">What you get</p>
-      <h2 id="what-title">Three pieces. Use any of them.</h2>
-      <div class="layers">
-        <article><span>01 / Core CLI</span><h3>Works on its own.</h3><p>A small offline command, <code>writfold</code>, that keeps notes, plans and test results next to your code. Your agent can call it from any shell, or let it guard <a href="/quickstart.html#core">Claude Code</a> through hooks.</p><a href="/quickstart.html#core">Try Core →</a></article>
-        <article><span>02 / Terminal agent</span><h3>One that follows your rules.</h3><p>A coding agent for your terminal, built on Core. Every tool call is checked before it runs. A refusal names the rule and the one command that fixes it. Works with OpenAI.</p><a href="/quickstart.html#harness">Start it →</a></article>
-        <article><span>03 / Evidence</span><h3>Check it yourself.</h3><p>“Tests passed” is recorded as a receipt for the exact files it covered. Change one of them and the result goes stale. The decision code is proved in Lean and model-checked.</p><a href="/how-it-works.html">See how →</a></article>
+    <figure class="shot">
+      <div class="window">
+        <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold <span class="dim">—</span> ~/src/harbor</span></div>
+        <pre class="t" tabindex="0" aria-label="Terminal output from writfold-agent --demo" style="--w:100ch"><span><i class=ok>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=del>92 - .unwrap_or(50);</span><span class=add>92 + .unwrap_or(5);</span><span class=ok>  <i class=f>⎿</i> complete · L92 · ledger:edit:src/config.rs</span><span><i class=ok>●</i> <b>Spawn</b>(reviewer)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> complete · agent:1 · ledger:spawn:reviewer</span><span><i class=ac>●</i> The reviewer agrees. Done.</span><span class=err>✗ refused at stop</span><span>  rule finish-with-gates: step fix owes gate unit [open]</span><span class=warn>  next: kb gate run unit</span><span><i class=ok>●</i> <b>Kb</b>(gate run unit)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> running 144 tests</span><span class=dim>  <i class=f>⎿</i> test result: ok. 144 passed</span><span class=ok>  <i class=f>⎿</i> complete · runs/run-demo/gates/unit-0001.json · ledger:kb:gate:run:unit</span><span class=hr></span><span><i class=ac>❯</i> <i class=am>To main</i><i class=f> │ </i></span><span class=hr></span><span class=st><i class=f>╭─ </i><i class=mo>scripted mock model</i><i class=f> · </i><i class=ok>auto</i><i class=f> · </i>2 agents                                                        <i class=dim>demo</i></span><span class=st><i class=f>╰─ </i><i class=ac>» Kb(gate run unit)</i><i class=dim> · ↓ agents · ctrl+t child · esc interrupt · ctrl+o output</i></span><span>  <i class=ok>●</i> <b>main</b>          <i class=dim>Kb(gate run unit)</i></span><span>    <i class=ok>✓</i> <i class=dim>reviewer</i>    <i class=dim>done</i></span></pre>
       </div>
-    </section>
-    <section class="mock" id="terminal" aria-label="The harness in use">
-      <div id="demo">
-        <div class="toolbar">
-          <div class="tabs" hidden role="tablist" aria-label="Screens"><button role="tab" id="refusal" aria-selected="true" aria-controls="screen">A refusal that says what to do</button><button role="tab" id="finish" aria-selected="false" aria-controls="screen" tabindex=-1>Done means the check passed</button><button role="tab" id="ask" aria-selected="false" aria-controls="screen" tabindex=-1>The agent asks you</button><button role="tab" id="outside" aria-selected="false" aria-controls="screen" tabindex=-1>Asking before it leaves the sandbox</button><button role="tab" id="agents" aria-selected="false" aria-controls="screen" tabindex=-1>Helpers, one row each</button><button role="tab" id="rewind" aria-selected="false" aria-controls="screen" tabindex=-1>Rewind</button></div>
-          <span class="steps" hidden><button data-step="-1" aria-label="Previous screen">←</button><button data-step="1" aria-label="Next screen">→</button></span>
-        </div>
-        <div class="window">
-          <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold <span class="dim">—</span> ~/src/harbor</span>
-            <button class="icon" hidden id="expand" title="Expand" aria-label="Expand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" /></svg></button>
-          </div>
-          <div id="screen" role="tabpanel" aria-labelledby="refusal" tabindex="0">
-        <div class="scene" data-scene="refusal">
-          <p class="says"><b>A refusal that says what to do.</b> Edit a Rust file before reading the project’s guideline and the call never runs. You get the rule, what it wants, and one line to run. The agent reads the file and the edit goes through.</p>
-<pre class="t" tabindex="0" style="--w:100ch"><span><i class=err>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=err>  <i class=f>⎿</i> ✗ refused at pre-tool by rule guidelines-first</span><span>    owes  a whole read of docs/rust.md since the last cut</span><span class=dim>    rule  .writfold/guards/guidelines-first.toml</span><span class=warn>    next: read docs/rust.md</span><span><i class=ok>●</i> <b>Read</b>(docs/rust.md)<i class=dim></i></span><span class=ok>  <i class=f>⎿</i> complete · L1-L41 · ledger:read:docs/rust.md</span><span><i class=ok>●</i> <b>Edit</b>(src/config.rs)<i class=dim></i></span><span class=del>92 - .unwrap_or(50);</span><span class=add>92 + .unwrap_or(5);</span><span class=ok>  <i class=f>⎿</i> complete · L92 · ledger:edit:src/config.rs</span></pre>
-        </div>
-        <div class="scene" data-scene="finish">
-          <p class="says"><b>Done means the check passed.</b> The agent says it’s finished, but the unit tests are still owed. The stop is refused, the tests run, and then the turn ends.</p>
-<pre class="t" tabindex="0" style="--w:100ch"><span><i class=ac>●</i> The reviewer agrees. Done.</span><span class=err>✗ refused at stop</span><span>  rule finish-with-gates: step fix owes gate unit [open]</span><span class=warn>  next: kb gate run unit</span><span><i class=ok>●</i> <b>Kb</b>(gate run unit)<i class=dim></i></span><span class=dim>  <i class=f>⎿</i> running 144 tests</span><span class=dim>  <i class=f>⎿</i> test result: ok. 144 passed</span><span class=ok>  <i class=f>⎿</i> complete · runs/run-demo/gates/unit-0001.json · ledger:kb:gate:run:unit</span><span><i class=ac>●</i> unit is satisfied on this change.</span><span class=hr></span><span>❯</span><span class=hr></span><span class=st><i class=f>╭─ </i><i class=mo>scripted mock model</i>                                                                          <i class=dim>demo</i></span><span class=st><i class=f>╰─ </i><i class=ac>» done</i><i class=dim> · ctrl+o output · ctrl+c clear, twice to exit</i></span></pre>
-        </div>
-        <div class="scene" data-scene="ask">
-          <p class="says"><b>The agent asks you.</b> When it needs a decision, it asks. The box takes the place of the prompt, and your half-typed message comes back afterwards.</p>
-<pre class="t" tabindex="0" style="--w:100ch"><span><i class=ac>●</i> unit is satisfied on this change.</span><span><i class=am>●</i> <b>Ask</b>(Which default should the loader fall back to?)<i class=dim></i></span><span><i class=f>╭─ </i><i class=ac>main asks · 1 of 1</i>                                                                               <i class=dim></i></span><span><i class=f>│  </i>Which default should the loader fall back to?</span><span class=sel><i class=f>│  </i><i class=ac>❯</i> <i class=dim>1.</i> 5 ms everywhere<i class=dim> · what D-014 says; tests/slow.rs gets an explicit TIMEOUT_MS</i></span><span><i class=f>│  </i><i class=ac> </i> <i class=dim>2.</i> 5 ms, and 50 ms in tests<i class=dim> · keeps the fixture as it is; adds a second constant</i></span><span><i class=f>│  </i><i class=ac> </i> <i class=dim>3.</i> Leave 50 ms<i class=dim> · and record a decision that replaces D-014</i></span><span><i class=f>│  </i><i class=ac> </i> <i class=dim>4.</i> type an answer<i class=dim></i></span><span><i class=f>╰─ </i><i class=dim></i></span><span class=st><i class=f>╭─ </i><i class=mo>scripted mock model</i><i class=f> · </i><i class=ok>auto</i><i class=f> · </i>2 agents                                                        <i class=dim>demo</i></span><span class=st><i class=f>╰─ </i><i class=ac>» waiting for the operator</i><i class=dim> · ↑↓ move · enter confirm · 1-4 choose · esc no</i></span><span><i class=ok>●</i> <b>main</b>          <i class=dim>waiting for the operator</i></span><span><i class=ok>✓</i> <i class=dim>reviewer</i>      <i class=dim>done</i></span></pre>
-        </div>
-        <div class="scene" data-scene="outside">
-          <p class="says"><b>Asking before it leaves the sandbox.</b> Commands outside the sandbox show the exact command and the agent’s reason, and start on No.</p>
-<pre class="t" tabindex="0" style="--w:100ch"><span><i class=err>●</i> <b>Run</b>(gh pr create --fill --base main)<i class=dim></i></span><span class=err>  <i class=f>⎿</i> ✗ refused at pre-tool</span><span>    running outside the sandbox needs the operator&#x27;s approval</span><span class=warn>    next: none named</span><span></span><span class=dim>· call 10 waits for the operator&#x27;s answer</span><span><i class=f>╭─ </i><i class=ac>main asks · 1 of 1</i>                                                                               <i class=dim></i></span><span><i class=f>│  </i>run: this runs outside the sandbox. Allow it?</span><span><i class=f>│  </i><i class=dim>$</i> <b>gh pr create --fill --base main</b></span><span><i class=f>│  </i>why         &quot;gh needs its login and the network&quot; (the agent&#x27;s words)</span><span><i class=f>│  </i>asks for    no sandbox</span><span><i class=f>│  </i>adds        everything you can do: your files, your network, your credentials</span><span><i class=f>│  </i>without it  a read-only system, a hidden home folder, no network, the work tree writable only</span><span><i class=f>│  </i>            by a write call</span><span><i class=f>│  </i><i class=ac> </i> <i class=dim>1.</i> Yes, this call, once<i class=dim></i></span><span><i class=f>│  </i><i class=ac> </i> <i class=dim>2.</i> Yes, for this session: starts with `gh pr` ([ ] words)<i class=dim></i></span><span class=sel><i class=f>│  </i><i class=ac>❯</i> <i class=dim>3.</i> No<i class=dim></i></span><span><i class=f>│  </i><i class=ac> </i> <i class=dim>4.</i> No, and say what to do instead<i class=dim></i></span><span><i class=f>╰─ </i><i class=dim></i></span><span class=st><i class=f>╭─ </i><i class=mo>scripted mock model</i><i class=f> · </i><i class=ok>auto</i><i class=f> · </i>2 agents                                                        <i class=dim>demo</i></span><span class=st><i class=f>╰─ </i><i class=ac>» waiting for the operator</i><i class=dim> · ↑↓ move · enter confirm · 1-4 choose · esc no</i></span><span><i class=ok>●</i> <b>main</b>          <i class=dim>waiting for the operator</i></span><span>  <i class=ok>✓</i> <i class=dim>reviewer</i>    <i class=dim>done</i></span></pre>
-        </div>
-        <div class="scene" data-scene="agents">
-          <p class="says"><b>Helpers, one row each.</b> Hand a job to a reviewer. It runs as its own agent, one row under the status line.</p>
-<pre class="t" tabindex="0" style="--w:100ch"><span><i class=am>●</i> <b>Spawn</b>(reviewer)<i class=dim></i></span><span class=hr></span><span><i class=ac>❯</i> <i class=am>To main</i><i class=f> │ </i></span><span class=hr></span><span class=st><i class=f>╭─ </i><i class=mo>scripted mock model</i><i class=f> · </i><i class=ok>auto</i><i class=f> · </i>2 agents<i class=f> · </i><i class=warn>owes: kb gate run unit</i>                               <i class=dim>demo</i></span><span class=st><i class=f>╰─ </i><i class=ac>» Spawn(reviewer)</i><i class=dim> · ↓ agents · esc interrupt · ctrl+o output · ctrl+c clear, twice to exit</i></span><span>  <i class=ok>●</i> <b>main</b>          <i class=dim>Spawn(reviewer)</i></span><span>    <i class=f>○</i> <i class=am>reviewer</i>    <i class=dim>thinking</i></span></pre>
-        </div>
-        <div class="scene" data-scene="rewind">
-          <p class="says"><b>Rewind.</b> Press Esc twice to list your prompts. Enter takes you back to just before one.</p>
-<pre class="t" tabindex="0" style="--w:100ch"><span class=u><i class=dim>❯</i> Restore the 5 ms default in src/config.rs</span><span><i class=ac>●</i> Café is open.</span><span class=u><i class=dim>❯</i> Does an explicit override still win?</span><span><i class=ac>●</i> Café is open.</span><span class=u><i class=dim>❯</i> Add a test for the override</span><span><i class=ac>●</i> Café is open.</span><span class=hr></span><span>❯</span><span class=hr></span><span class=dim>  rewind to before a prompt · enter edits it · esc closes</span><span>    1  Restore the 5 ms default in src/config.rs</span><span>    2  Does an explicit override still win?</span><span>    3  Add a test for the override</span><span class=st><i class=f>╭─ </i><i class=mo>gpt-6.3-astra</i><i class=f> · </i><i class=ok>auto</i>                                                                       <i class=dim>s-shot</i></span><span class=st><i class=f>╰─ </i><i class=ac>» done</i><i class=dim> · esc esc rewind · ctrl+o output · ctrl+c clear, twice to exit · shift+tab mode</i></span></pre>
-        </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <dialog aria-label="Expanded view"></dialog>
+      <figcaption>The agent says it’s done. Writfold refuses until the unit tests pass, then lets the turn end. Captured from <code>writfold-agent --demo</code>.</figcaption>
+    </figure>
+    <ul class="points">
+      <li>Plans, gates and rules are plain files, committed with your code.</li>
+      <li>A refusal names the rule and the one command that fixes it.</li>
+      <li>A passing test is recorded for the exact files it covered, and goes stale when one changes.</li>
+    </ul>
+    <p class="links"><a href="/quickstart.html">Get started</a> <a href="/how-it-works.html">How it works</a> <a href="https://github.com/writfold-dev/writfold">GitHub</a></p>
     <p class="release">v0.6.0-dev.81 · 21 December 2026 · <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/changes.md">Release notes</a> · <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Docs</a></p>
   </main>
   <footer class="site-footer wrap">
