@@ -165,3 +165,5 @@ code { font-family: var(--mono); font-size: .9em; }
   .hero, .section { display: block; padding-block: 1.5rem; }
   .wrap { width: 100%; }
 }
+.install-hero { margin-top: 1.6rem; max-width: 46rem; }
+.install-hero .fine-print { margin-top: .7rem; }

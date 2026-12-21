@@ -1,5 +1,5 @@
-"""A real Core run in Harbor, distinct from the harness preview."""
-from build_pages import DRY_RUN, ONE_LINER, REL, VERSION, chapter, copy_line, guide, page
+"""Install, start the harness, then a real change in Core across two clones."""
+from build_pages import CORE_ONLY, ONE_LINER, DRY_RUN, REL, VERSION, chapter, copy_line, guide, page
 from diagrams import route
 
 EXAMPLES = 'https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/'
@@ -12,57 +12,66 @@ def command(text):
 
 quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
     <section class="hero" aria-labelledby="qs-title">
-      <p class="eyebrow">Core CLI · Quickstart · <a href="{REL}">{VERSION}</a></p>
-      <h1 id="qs-title">Two machines.<br><span>One run.</span></h1>
-      <p class="lede">Start a fix, run the tests and pick it up in another clone with Core and Git. You can use Core today, on its own or with Claude Code. The <a href="/concepts.html">harness preview</a> is built on that same Core, and Core never needs it.</p>
+      <p class="eyebrow">Get started · <a href="{REL}">{VERSION}</a></p>
+      <h1 id="qs-title">Install it.<br><span>Run it.</span></h1>
+      <p class="lede">One command installs Writfold and its terminal agent. Then start the agent, or use the CLI by itself in any Git repository.</p>
     </section>
-    {route(('install', 'Install', 'install'), ('recover', 'Find', 'read'), ('plan', 'Check', 'run'), ('handover', 'Share', 'share'), ('reflect', 'Reflect', 'note'))}
-{chapter('install', '01 / Install', 'Get Writfold Core.', f'''<p>Linux x86_64 or WSL2. The <a href="/install.sh">installer</a> verifies the download and puts <code>writfold</code> in <code>~/.local/bin</code>. No agent, model or server required.</p>
-        {copy_line(ONE_LINER, 'Install Writfold Core')}
-        <details class="manual"><summary>Preview the install first</summary>
+    {route(('install', 'Install', 'install'), ('harness', 'Agent', 'run'), ('core', 'CLI', 'read'), ('walkthrough', 'Walkthrough', 'share'))}
+{chapter('install', '01 / Install', 'One command.', f'''<p>Linux x86_64 or WSL2. The <a href="/install.sh">installer</a> checks every download against its checksum, then puts <code>writfold</code> and <code>writfold-agent</code> in <code>~/.local/bin</code>. No sudo.</p>
+        {copy_line(ONE_LINER, 'Install Writfold and its terminal agent')}
+        <details class="manual"><summary>Other ways to install</summary>
+          <p>Want to see the plan first?</p>
           {copy_line(DRY_RUN, 'Preview installation')}
-          <p>Nothing is installed. See the {guide('install', 'install guide')} for manual setup and options.</p>
-        </details>
-        <p>In your own Git repository, initialize the project knowledge base. This commits nothing.</p>
+          <p>Only the CLI, without the agent:</p>
+          {copy_line(CORE_ONLY, 'Install the CLI only')}
+          <p>Add <code>--crawl</code> for <code>writfold-crawl</code>, which saves web pages as snapshots your notes can cite. See the {guide('install', 'install guide')} for manual setup.</p>
+        </details>''')}
+{chapter('harness', '02 / The agent', 'Start it.', f'''<p>Run it and sign in from inside:</p>
+        {command('writfold')}
+        <p>Type <code>/login</code> and paste your OpenAI key. (Or set <code>OPENAI_API_KEY</code> before you start.) Your notes live in <code>~/kb</code>, created on first start; a project can keep them somewhere else, see the {guide('harness', 'harness guide')}.</p>
+        <p>No key yet? Play a scripted session. It reads nothing of yours and calls no model:</p>
+        {command('writfold-agent --demo')}
+        <p>Rules, plans and checks are the files you give Core, so the agent follows what your project already says. <a href="/how-it-works.html">How that works →</a></p>''')}
+{chapter('core', '03 / The CLI', 'Use it on its own.', f'''<p>In your own Git repository, set up the project’s notes. This commits nothing.</p>
         {command('writfold kb init')}
         <details id="claude" class="sample" open>
           <summary>Using Claude Code?</summary>
-          <p>The installer asks before adding the optional plugin. Its {guide('hooks', 'hooks')} bring the project brief, last checkpoint and unfinished checks into Claude Code when you start a session. When Claude shortens a long conversation, they restore your place in the plan. The hooks never call a model.</p>
+          <p>The installer asks before adding the plugin. Its {guide('hooks', 'hooks')} bring your project brief, last checkpoint and unfinished checks into each session, and restore your place when Claude shortens a long conversation. The hooks never call a model. They guard the calls Claude Code shows them; they are not a lock.</p>
         </details>''')}
-{chapter('recover', '02 / Find', 'Why 500 rows?', f'''<p>From here we’re in <strong>Harbor</strong>, a small Rust service. These commands are highlights from a <a href="{EXAMPLES}story-demo.sh">runnable demo</a>, not a sequence for an empty repository. The script creates both clones and their history using Core, Git, Python 3 and Cargo.</p>
-        <p>A reviewer wants to batch ledger writes. Find the decision and check its sources.</p>
+{chapter('walkthrough', '04 / Walkthrough', 'A real change, across two clones.', f'''<p>A small Rust service, <strong>Harbor</strong>. These commands are highlights from a <a href="{EXAMPLES}story-demo.sh">runnable demo</a>, not a script for an empty repository.</p>
+        <h3>Find the decision.</h3>
+        <p>A reviewer wants to batch ledger writes. Check the sources, then ask why.</p>
         {command('writfold kb stale')}
         {command('writfold kb why "batch writes"')}
-        <p>The decision sets a goal: replay in under a minute. The <a href="{OUTPUT}recover.site.txt">citation moved</a> when someone added a comment. The same lines now sit at 5–6 instead of 3–4.</p>''')}
-{chapter('plan', '03 / Check', 'Change one line.', f'''<p>Start a run to track this fix. Give it Harbor’s <a href="{EXAMPLES}story/harbor/.writfold/plans/change.toml">change plan</a>. Its first step requires a check named <code>unit</code>.</p>
+        <p>The decision sets a goal: replay in under a minute. The <a href="{OUTPUT}recover.site.txt">citation moved</a> when someone added a comment, so Writfold says so.</p>
+        <h3>Change one line, run the check.</h3>
+        <p>Start a run, give it Harbor’s <a href="{EXAMPLES}story/harbor/.writfold/plans/change.toml">change plan</a>, and change <code>BATCH</code> from 1 to 500 in <code>src/ledger.rs</code>.</p>
         {command('writfold kb checkpoint --new-run --project harbor --task "Batch ledger writes" --note "harbor-api writes the ledger itself, 500 rows a transaction."')}
         {command('writfold kb plan set change')}
-        <p>In <code>src/ledger.rs</code>, change <code>BATCH</code> from 1 to 500. Run the project’s <a href="{EXAMPLES}story/harbor/.writfold/gates/unit.toml">unit gate</a>, then advance.</p>
         {command('writfold kb gate run unit')}
         {command('writfold kb plan advance')}
-        <p>Core records a receipt for the covered files. The <a href="{OUTPUT}plan.site.txt">test passes</a>. But did it measure replay time?</p>''')}
-{chapter('handover', '04 / Share', 'Switch machines.', f'''<p>Leave a checkpoint. Commit and push the run files with the code.</p>
+        <p>Core records a receipt for the files the <a href="{OUTPUT}plan.site.txt">passing test</a> covered.</p>
+        <h3>Pick it up on another machine.</h3>
+        <p>Leave a checkpoint and push it with the code.</p>
         {command('writfold kb checkpoint --note "Batched at 500 and tested. Next: reflect, then close."')}
-        <p>In the new clone, find the run by its task.</p>
+        <p>In the second clone, find the run and read where you stopped. You don’t rerun the tests.</p>
         {command('writfold kb runs --open')}
-        <p>Use its ID in <code>writfold kb resume RUN_ID --here</code> to make that run current. Now you can read it again by default:</p>
         {command('writfold kb resume')}
         <details class="sample" open>
           <summary>Batch ledger writes · second clone</summary>
           <pre>unit        satisfied
 reflected   <b>open</b></pre>
-          <p>The <a href="{OUTPUT}handover.site.txt">second clone</a> shows the original test result, the last note and the one check left. You don’t have to rerun the tests to find out what happened.</p>
-        </details>''')}
-{chapter('reflect', '05 / Reflect', 'Name the missing test.', f'''<p>The unit test checks the number of transactions, not the clock. Propose a timing check for review.</p>
+          <p>The <a href="{OUTPUT}handover.site.txt">second clone</a> shows the test result, your last note and the one check left.</p>
+        </details>
+        <h3>Name the missing test.</h3>
+        <p>The unit test counts transactions, not time. Write that down and propose a timing check for review.</p>
         {command('writfold kb checkpoint --note "reflection: replay timing is not checked."')}
         {command('writfold kb propose ticket HBR-131 --title "Check replay time in CI" --summary "Batching was chosen to keep replay under a minute; nothing checks that."')}
-        <p>Harbor’s last gate checks for a reflection and a proposal or a reason to skip one. The proposal stays local until you accept it.</p>
         {command('writfold kb gate run reflected')}
-        {command('writfold kb plan advance')}
-        <p><a href="{OUTPUT}reflect.site.txt">Both steps are complete.</a> The one-minute goal is still untested.</p>''')}
-{chapter('next', 'Keep exploring', 'Follow the evidence.', f'''<p>Read the <a href="{OUTPUT.replace('/blob/', '/tree/')}">recorded demo</a> and the {guide('tour', 'Core tour')}, or browse the {guide('README', 'guides')}. See <a href="/assurance.html">how Core decides what passes →</a></p>''')}
+        <p><a href="{OUTPUT}reflect.site.txt">Both steps are done.</a> The one-minute goal is still untested, and now the project knows it.</p>
+        <p>More: the <a href="{OUTPUT.replace('/blob/', '/tree/')}">recorded demo</a>, the {guide('tour', 'tour')} and the {guide('README', 'guides')}.</p>''')}
   </main>
 '''
-page('quickstart.html', 'Writfold Core CLI — Install and quickstart',
-     'Install the standalone Core CLI and optional Claude Code hooks. Follow a recorded Rust change from project decision to unit test to a second clone.',
+page('quickstart.html', 'Get started — Writfold',
+     'Install Writfold and its terminal agent with one command, start the agent, or follow a real change from decision to passing test to a second clone.',
      '/quickstart.html', quickstart)

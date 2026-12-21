@@ -4,6 +4,7 @@
 #   curl -fsSL https://writfold.dev/install.sh | sh
 #   curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run
 #   curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent
+#   curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent --crawl
 #
 # It prints a plan naming every path it will touch, then:
 #   1. downloads one static binary and its .sha256 file from the GitHub
@@ -12,7 +13,8 @@
 #   2. verifies the SHA-256 of every download before anything is installed;
 #   3. writes the binary to ~/.local/bin/writfold (temporary file in that
 #      directory, then an atomic rename); with --agent, writfold-agent goes
-#      next to it the same way, and nothing is installed unless both verify;
+#      next to it the same way, and with --crawl so does the crawler,
+#      writfold-crawl; nothing is installed unless every binary verifies;
 #   4. optionally registers the Claude Code plugin by running the `claude`
 #      CLI, which writes into Claude Code's configuration directory
 #      ($CLAUDE_CONFIG_DIR, else ~/.claude). This step is never run unless
@@ -28,16 +30,19 @@
 set -eu
 
 # The release installed by default. The website's release step rewrites
-# these three lines together (see the release notes for the site).
+# these four lines together (see the release notes for the site).
 WRITFOLD_DEFAULT_VERSION="0.6.0-dev.81"
 WRITFOLD_DEFAULT_SHA256="eef9b7d4b230f81b8a4d84f72c03285011a45c869faad4837b6a29931720e816"
 WRITFOLD_DEFAULT_AGENT_SHA256="2c7a23d4961b491d1dba0b48f909ed95933086e741ebdf241a9fb5658c4e79ba"
+WRITFOLD_DEFAULT_CRAWL_SHA256="3c19d5857e13ffd4bf532122586cbbc45d9aeeadb517a7dac23545e084aba167"
 
 REPO="writfold-dev/writfold"
 ASSET="writfold-x86_64-linux-musl"
 BIN="writfold"
 AGENT_ASSET="writfold-agent-x86_64-linux-musl"
 AGENT_BIN="writfold-agent"
+CRAWL_ASSET="writfold-crawl-x86_64-linux-musl"
+CRAWL_BIN="writfold-crawl"
 MARKETPLACE_CMD="claude plugin marketplace add writfold-dev/writfold"
 PLUGIN_CMD="claude plugin install writfold@writfold"
 
@@ -90,7 +95,9 @@ Options:
                    Default: \$HOME/.local/bin
   --agent          Also install the native harness, $AGENT_BIN, into the same
                    directory, verified the same way. Nothing is installed
-                   unless both binaries verify.
+                   unless every binary verifies.
+  --crawl          Also install the crawler, $CRAWL_BIN, into the same
+                   directory, verified the same way.
   --plugin         Also register the Claude Code plugin, without asking.
   --no-plugin      Never run the plugin step and never ask about it.
   --yes            Do not prompt. Installs the binary (and $AGENT_BIN with
@@ -101,12 +108,14 @@ Environment:
   WRITFOLD_VERSION        Same as --version.
   WRITFOLD_INSTALL_DIR    Same as --prefix.
   WRITFOLD_AGENT=1        Same as --agent.
+  WRITFOLD_CRAWL=1        Same as --crawl.
   WRITFOLD_DOWNLOAD_BASE  Replace https://github.com/$REPO/releases/download
                           (a mirror, or a local server for testing).
 
 With no terminal to ask on (CI, a pipe with no tty), the binary is installed
 and the plugin step is skipped unless --plugin is given. $AGENT_BIN is
-installed only with --agent (or WRITFOLD_AGENT=1); it is never asked about. The plugin step makes
+installed only with --agent (or WRITFOLD_AGENT=1), and $CRAWL_BIN only with
+--crawl (or WRITFOLD_CRAWL=1); neither is ever asked about. The plugin step makes
 Claude Code write under its configuration directory ($CLAUDE_CONFIG_DIR, else
 ~/.claude); when CLAUDE_CONFIG_DIR is set, the step runs only with --plugin.
 EOF
@@ -270,6 +279,10 @@ main() {
     case "${WRITFOLD_AGENT:-}" in
         1|yes|true) agent=yes ;;
     esac
+    crawl=no
+    case "${WRITFOLD_CRAWL:-}" in
+        1|yes|true) crawl=yes ;;
+    esac
     assume_yes=no
     dry_run=no
 
@@ -278,6 +291,7 @@ main() {
             --dry-run) dry_run=yes ;;
             --yes|-y) assume_yes=yes ;;
             --agent) agent=yes ;;
+            --crawl) crawl=yes ;;
             --plugin) plugin=yes ;;
             --no-plugin) plugin=no ;;
             --version)
@@ -331,8 +345,10 @@ main() {
     if [ "$version" = "$WRITFOLD_DEFAULT_VERSION" ]; then
         pinned_sha="$WRITFOLD_DEFAULT_SHA256"
         pinned_agent_sha="$WRITFOLD_DEFAULT_AGENT_SHA256"
+        pinned_crawl_sha="$WRITFOLD_DEFAULT_CRAWL_SHA256"
     else
         pinned_agent_sha=""
+        pinned_crawl_sha=""
     fi
 
     if [ -z "$install_dir" ]; then
@@ -347,6 +363,7 @@ main() {
     [ -n "$install_dir" ] || die "refusing to install into /"
     dest="$install_dir/$BIN"
     agent_dest="$install_dir/$AGENT_BIN"
+    crawl_dest="$install_dir/$CRAWL_BIN"
 
     if have curl; then
         DOWNLOADER=curl
@@ -369,6 +386,9 @@ main() {
     if [ "$agent" = yes ] && [ -d "$agent_dest" ]; then
         die "$agent_dest is a directory; choose another --prefix"
     fi
+    if [ "$crawl" = yes ] && [ -d "$crawl_dest" ]; then
+        die "$crawl_dest is a directory; choose another --prefix"
+    fi
     if [ -e "$install_dir" ] && [ ! -d "$install_dir" ]; then
         die "$install_dir exists and is not a directory"
     fi
@@ -386,6 +406,12 @@ main() {
     if [ "$agent" = yes ] && [ -f "$agent_dest" ]; then
         old_agent_version="$(version_of "$agent_dest" || true)"
         [ -n "$old_agent_version" ] || old_agent_version="an existing file that does not report a version"
+    fi
+
+    old_crawl_version=""
+    if [ "$crawl" = yes ] && [ -f "$crawl_dest" ]; then
+        old_crawl_version="$(version_of "$crawl_dest" || true)"
+        [ -n "$old_crawl_version" ] || old_crawl_version="an existing file that does not report a version"
     fi
 
     if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
@@ -422,6 +448,12 @@ main() {
     url_sum="$url_bin.sha256"
     url_agent="$base/v$version/$AGENT_ASSET"
     url_agent_sum="$url_agent.sha256"
+    url_crawl="$base/v$version/$CRAWL_ASSET"
+    url_crawl_sum="$url_crawl.sha256"
+    several=no
+    if [ "$agent" = yes ] || [ "$crawl" = yes ]; then
+        several=yes
+    fi
 
     # ---- The plan --------------------------------------------------------
 
@@ -436,6 +468,10 @@ main() {
         row "" "$url_agent"
         row "" "$url_agent_sum"
     fi
+    if [ "$crawl" = yes ]; then
+        row "" "$url_crawl"
+        row "" "$url_crawl_sum"
+    fi
     row "" "with $DOWNLOADER, into a fresh temporary directory under ${TMPDIR:-/tmp}"
     row "" "(removed when the installer exits)"
     case "$base" in
@@ -443,15 +479,16 @@ main() {
         https://*) row "" "note: download base set by WRITFOLD_DOWNLOAD_BASE" ;;
         *) row "" "note: download base set by WRITFOLD_DOWNLOAD_BASE, and it is not HTTPS" ;;
     esac
-    if [ "$agent" = yes ]; then
-        row "verify" "SHA-256 of both binaries against the release's .sha256 files ($HASHER)"
+    if [ "$several" = yes ]; then
+        row "verify" "SHA-256 of every binary against the release's .sha256 files ($HASHER)"
     else
         row "verify" "SHA-256 of the binary against the release's .sha256 file ($HASHER)"
     fi
-    if [ -n "$pinned_sha" ] && [ "$agent" = yes ]; then
+    if [ -n "$pinned_sha" ] && [ "$several" = yes ]; then
         row "" "and against the checksums pinned in this installer:"
         row "" "$BIN  $pinned_sha"
-        row "" "$AGENT_BIN  $pinned_agent_sha"
+        [ "$agent" != yes ] || row "" "$AGENT_BIN  $pinned_agent_sha"
+        [ "$crawl" != yes ] || row "" "$CRAWL_BIN  $pinned_crawl_sha"
     elif [ -n "$pinned_sha" ]; then
         row "" "and against the checksum pinned in this installer:"
         row "" "$pinned_sha"
@@ -470,7 +507,17 @@ main() {
         else
             row "" "new file; nothing is there now"
         fi
-        row "" "both binaries are verified before either is installed"
+    fi
+    if [ "$crawl" = yes ]; then
+        row "" "$crawl_dest (mode 755)"
+        if [ -n "$old_crawl_version" ]; then
+            row "" "replaces: $old_crawl_version"
+        else
+            row "" "new file; nothing is there now"
+        fi
+    fi
+    if [ "$several" = yes ]; then
+        row "" "every binary is verified before any is installed"
     fi
     if [ ! -d "$install_dir" ]; then
         row "" "creates the directory $install_dir"
@@ -515,11 +562,14 @@ main() {
     if [ "$agent" = yes ]; then
         download_asset "$AGENT_ASSET"
     fi
+    if [ "$crawl" = yes ]; then
+        download_asset "$CRAWL_ASSET"
+    fi
 
     # ---- 2. Verify -------------------------------------------------------
 
-    if [ "$agent" = yes ]; then
-        say "[2/4] Verifying SHA-256 of both binaries before anything is installed"
+    if [ "$several" = yes ]; then
+        say "[2/4] Verifying SHA-256 of every binary before anything is installed"
         detail "$BIN:"
     else
         say "[2/4] Verifying SHA-256 before anything is installed"
@@ -531,12 +581,17 @@ main() {
         verify_asset "the $AGENT_BIN binary" "$AGENT_ASSET" "$pinned_agent_sha"
         agent_actual="$VERIFIED"
     fi
+    if [ "$crawl" = yes ]; then
+        detail "$CRAWL_BIN:"
+        verify_asset "the $CRAWL_BIN binary" "$CRAWL_ASSET" "$pinned_crawl_sha"
+        crawl_actual="$VERIFIED"
+    fi
 
     # ---- 3. Install ------------------------------------------------------
 
     # Everything is staged and run before anything is renamed into place.
-    if [ "$agent" = yes ]; then
-        say "[3/4] Installing $dest and $agent_dest"
+    if [ "$several" = yes ]; then
+        say "[3/4] Installing $dest and the extra binaries you asked for"
     else
         say "[3/4] Installing $dest"
     fi
@@ -548,11 +603,20 @@ main() {
         agent_staged="$STAGE_PATH"
         new_agent_version="$STAGE_VERSION"
     fi
+    if [ "$crawl" = yes ]; then
+        stage_asset "$CRAWL_BIN binary" "$CRAWL_ASSET" "$crawl_dest" "$crawl_actual"
+        crawl_staged="$STAGE_PATH"
+        new_crawl_version="$STAGE_VERSION"
+    fi
     place_asset "$bin_staged" "$dest"
     report_change "$old_version" "$new_version" "$dest"
     if [ "$agent" = yes ]; then
         place_asset "$agent_staged" "$agent_dest"
         report_change "$old_agent_version" "$new_agent_version" "$agent_dest"
+    fi
+    if [ "$crawl" = yes ]; then
+        place_asset "$crawl_staged" "$crawl_dest"
+        report_change "$old_crawl_version" "$new_crawl_version" "$crawl_dest"
     fi
 
     # ---- 4. Claude Code plugin -------------------------------------------
@@ -597,11 +661,12 @@ main() {
     # ---- Summary ---------------------------------------------------------
 
     say ""
+    say "Done. $new_version is at $dest"
     if [ "$agent" = yes ]; then
-        say "Done. $new_version is at $dest"
         say "      $new_agent_version is at $agent_dest"
-    else
-        say "Done. $new_version is at $dest"
+    fi
+    if [ "$crawl" = yes ]; then
+        say "      $new_crawl_version is at $crawl_dest"
     fi
     case ":${PATH:-}:" in
         *":$install_dir:"*)

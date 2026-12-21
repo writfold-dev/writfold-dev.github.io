@@ -2,13 +2,6 @@
   const demo = document.querySelector('#demo');
   const screen = demo.querySelector('#screen');
   const tabs = [...demo.querySelectorAll('[role=tab]')];
-  const caption = demo.querySelector('.caption');
-  const captions = {
-    session:
-      'Scripted mock output from the harness preview. It runs no model, no project and no real tools. Captured from a pull request, not a release. The colours are a proposal.',
-    refusals: 'Both refusals are in the session. The agent keeps going once it has the fix.',
-    receipts: 'The trailer is part of the tool result, so the model sees what each read covered.',
-  };
 
   function select(tab) {
     for (const item of tabs) {
@@ -17,7 +10,6 @@
     }
     for (const panel of screen.querySelectorAll('[data-scene]')) panel.hidden = panel.dataset.scene !== tab.id;
     screen.setAttribute('aria-labelledby', tab.id);
-    if (caption) caption.textContent = captions[tab.id];
   }
   // A link to #agents opens that screen.
   const linked = () => tabs.find((tab) => '#' + tab.id === location.hash);
