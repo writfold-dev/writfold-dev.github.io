@@ -49,10 +49,30 @@ mkrelease() { # mkrelease VERSION BODY [bad-checksum]
         printf '%s  %s\n' "$(sha256sum "$d/$ASSET" | cut -d' ' -f1)" "$ASSET" >"$d/$ASSET.sha256"
     fi
 }
+AGENT_ASSET=writfold-agent-x86_64-linux-musl
+mkagent() { # mkagent VERSION BODY [bad-checksum]
+    local d="$WORK/www/v$1"
+    mkdir -p "$d"
+    printf '#!/bin/sh\n%s\n' "$2" >"$d/$AGENT_ASSET"
+    if [ "${3:-}" = bad-checksum ]; then
+        printf '%064d  %s\n' 0 "$AGENT_ASSET" >"$d/$AGENT_ASSET.sha256"
+    else
+        printf '%s  %s\n' "$(sha256sum "$d/$AGENT_ASSET" | cut -d' ' -f1)" "$AGENT_ASSET" >"$d/$AGENT_ASSET.sha256"
+    fi
+}
 mkrelease 9.9.9 'echo "writfold 9.9.9"; echo "profile=test"'
 mkrelease 9.9.8 'echo "writfold 9.9.8"'
 mkrelease 6.6.6 'echo "writfold 6.6.6"' bad-checksum
 mkrelease 5.5.5 'exit 1'
+mkagent 9.9.9 'echo "writfold-agent 9.9.9"'
+mkagent 9.9.8 'echo "writfold-agent 9.9.8"'
+mkagent 6.6.6 'echo "writfold-agent 6.6.6"'
+mkagent 4.4.4 'echo "writfold-agent 4.4.4"' bad-checksum
+mkrelease 4.4.4 'echo "writfold 4.4.4"'
+mkrelease 3.3.3 'echo "writfold 3.3.3"'
+mkrelease 8.8.8 'echo "writfold 8.8.8"'   # a release with no agent asset
+mkagent 3.3.3 'exit 1'
+AGENT_SHA="$(cut -d' ' -f1 "$WORK/www/v9.9.9/$AGENT_ASSET.sha256")"
 NEW_SHA="$(cut -d' ' -f1 "$WORK/www/v9.9.9/$ASSET.sha256")"
 
 PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
@@ -66,17 +86,22 @@ BASE="http://127.0.0.1:$PORT"
 
 # ---- The installer under test: install.sh stamped the way a release does --
 
-stamp() { # stamp VERSION SHA256 <install.sh >stamped
+stamp() { # stamp VERSION SHA256 AGENT_SHA256 <install.sh >stamped
     sed -e "s/^WRITFOLD_DEFAULT_VERSION=.*/WRITFOLD_DEFAULT_VERSION=\"$1\"/" \
-        -e "s/^WRITFOLD_DEFAULT_SHA256=.*/WRITFOLD_DEFAULT_SHA256=\"$2\"/"
+        -e "s/^WRITFOLD_DEFAULT_SHA256=.*/WRITFOLD_DEFAULT_SHA256=\"$2\"/" \
+        -e "s/^WRITFOLD_DEFAULT_AGENT_SHA256=.*/WRITFOLD_DEFAULT_AGENT_SHA256=\"$3\"/"
 }
 INSTALLER="$WORK/install.sh"
-stamp 9.9.9 "$NEW_SHA" <"$SRC" >"$INSTALLER"
+stamp 9.9.9 "$NEW_SHA" "$AGENT_SHA" <"$SRC" >"$INSTALLER"
 BADPIN="$WORK/install-badpin.sh"
-stamp 9.9.9 "$(printf '%064d' 1)" <"$SRC" >"$BADPIN"
+stamp 9.9.9 "$(printf '%064d' 1)" "$AGENT_SHA" <"$SRC" >"$BADPIN"
+BADAGENTPIN="$WORK/install-badagentpin.sh"
+stamp 9.9.9 "$NEW_SHA" "$(printf '%064d' 1)" <"$SRC" >"$BADAGENTPIN"
 SH_NAME=setup; OUT=/nonexistent
-check "stamping changes exactly the two pin lines" \
-    [ "$(diff "$SRC" "$INSTALLER" | grep -c '^>')" = 2 ]
+check "stamping changes exactly the three pin lines" \
+    [ "$(diff "$SRC" "$INSTALLER" | grep -c '^>')" = 3 ]
+check "the agent pin in the source is the v0.6.0-dev.81 agent's" \
+    grep -q '^WRITFOLD_DEFAULT_AGENT_SHA256="[0-9a-f]\{64\}"$' "$SRC"
 
 # ---- Emptied environment: PATH holds only symlinks to the tools needed ----
 
@@ -136,7 +161,7 @@ run_tty() {
     RC=$?
 }
 nothing_written() { [ ! -e "$HOME_T/.local" ] && [ -z "$(ls -A "$TMP_T")" ] && [ ! -e "$HOME_T/.claude" ]; }
-tmp_clean() { [ -z "$(ls -A "$TMP_T")" ] && [ -z "$(ls -A "$PREFIX" | grep -v '^writfold$')" ]; }
+tmp_clean() { [ -z "$(ls -A "$TMP_T")" ] && [ -z "$(ls -A "$PREFIX" | grep -v -e '^writfold$' -e '^writfold-agent$')" ]; }
 
 suite() {
     # Happy path, default (stamped) version, script piped on stdin.
@@ -267,6 +292,71 @@ plugin install writfold@writfold" ]
     check "tty yes: exit 0" [ "$RC" = 0 ]
     check "tty yes: claude called twice" [ "$(claude_calls)" = 2 ]
 
+    # --agent: both binaries, or neither.
+    fresh; run --agent --no-plugin
+    check "--agent: exit 0" [ "$RC" = 0 ]
+    check "--agent: writfold installed" [ -x "$PREFIX/writfold" ]
+    check "--agent: writfold-agent installed" [ -x "$PREFIX/writfold-agent" ]
+    check "--agent: agent mode 755" [ "$(stat -c %a "$PREFIX/writfold-agent" 2>/dev/null)" = 755 ]
+    check "--agent: agent bytes are the release's" [ "$(sha256sum "$PREFIX/writfold-agent" | cut -d' ' -f1)" = "$AGENT_SHA" ]
+    check "--agent: plan names the agent URL" out_has "$BASE/v9.9.9/$AGENT_ASSET"
+    check "--agent: plan names the agent checksum URL" out_has "$BASE/v9.9.9/$AGENT_ASSET.sha256"
+    check "--agent: plan names the agent destination" out_has "$PREFIX/writfold-agent (mode 755)"
+    check "--agent: agent pin shown" out_has "installer's pin  $AGENT_SHA"
+    check "--agent: agent version reported" out_has "installed: writfold-agent 9.9.9"
+    check "--agent: how to start it" out_has "writfold-agent --help"
+    check "--agent: /login hint" out_has "/login signs in to OpenAI (or set OPENAI_API_KEY"
+    check "--agent: no leftovers" tmp_clean
+    fresh; EXTRA_ENV=(WRITFOLD_AGENT=1); run --no-plugin
+    check "WRITFOLD_AGENT=1: agent installed" [ -x "$PREFIX/writfold-agent" ]
+    fresh; run_tty '' --yes --agent --no-plugin
+    check "--yes --agent: both installed" [ -x "$PREFIX/writfold" ] && [ -x "$PREFIX/writfold-agent" ]
+    check "--yes --agent: no prompts" out_lacks "[Y/n]"
+    fresh; run --agent --no-plugin --version 9.9.8   # no pin for a non-default version
+    check "--agent non-default: both installed" [ -x "$PREFIX/writfold" ] && [ -x "$PREFIX/writfold-agent" ]
+    check "--agent non-default: no pin shown" out_lacks "installer's pin"
+    # A bad agent checksum installs neither.
+    fresh; run --agent --no-plugin --version 4.4.4
+    check "agent bad checksum: non-zero exit" [ "$RC" != 0 ]
+    check "agent bad checksum: says so" out_has "checksum mismatch"
+    check "agent bad checksum: writfold not installed" [ ! -e "$PREFIX/writfold" ]
+    check "agent bad checksum: agent not installed" [ ! -e "$PREFIX/writfold-agent" ]
+    check "agent bad checksum: nothing in the prefix" [ ! -e "$PREFIX" ]
+    check "agent bad checksum: temp dir removed" [ -z "$(ls -A "$TMP_T")" ]
+    # The installer's own agent pin disagrees.
+    fresh; SCRIPT="$BADAGENTPIN"; run --agent --no-plugin
+    check "agent pin mismatch: non-zero exit" [ "$RC" != 0 ]
+    check "agent pin mismatch: says so" out_has "not the one this installer pins"
+    check "agent pin mismatch: neither installed" [ ! -e "$PREFIX" ]
+    fresh; SCRIPT="$BADAGENTPIN"; run --no-plugin
+    check "agent pin unused without --agent: installs writfold" [ -x "$PREFIX/writfold" ]
+    # The agent release file is missing: nothing installed.
+    fresh; run --agent --no-plugin --version 8.8.8
+    check "agent missing: non-zero exit" [ "$RC" != 0 ]
+    check "agent missing: neither installed" [ ! -e "$PREFIX" ]
+    # The agent verifies but does not run: the old pair stays.
+    fresh; run --agent --no-plugin --version 9.9.8; run --agent --no-plugin --version 3.3.3
+    check "agent broken: non-zero exit" [ "$RC" != 0 ]
+    check "agent broken: old writfold kept" [ "$("$PREFIX/writfold" --version)" = "writfold 9.9.8" ]
+    check "agent broken: old agent kept" [ "$("$PREFIX/writfold-agent" --version)" = "writfold-agent 9.9.8" ]
+    check "agent broken: no leftovers" tmp_clean
+    # --dry-run --agent: names both, writes nothing, fetches nothing.
+    fresh; before="$(requests)"; run --dry-run --agent
+    check "dry-run --agent: exit 0" [ "$RC" = 0 ]
+    check "dry-run --agent: names writfold" out_has "$BASE/v9.9.9/$ASSET"
+    check "dry-run --agent: names the agent" out_has "$BASE/v9.9.9/$AGENT_ASSET"
+    check "dry-run --agent: names both destinations" out_has "$PREFIX/writfold-agent (mode 755)"
+    check "dry-run --agent: nothing written" nothing_written
+    check "dry-run --agent: no requests" [ "$(requests)" = "$before" ]
+    # Default (no flag, no tty, no env): writfold only.
+    fresh; run
+    check "default: exit 0" [ "$RC" = 0 ]
+    check "default: writfold installed" [ -x "$PREFIX/writfold" ]
+    check "default: agent not installed" [ ! -e "$PREFIX/writfold-agent" ]
+    check "default: agent not downloaded" out_lacks "$AGENT_ASSET"
+    check "default: hint names --agent" out_has "re-run with --agent"
+    fresh; run --dry-run
+    check "default dry-run: plan does not name the agent" out_lacks "$AGENT_ASSET"
     # Upgrade in place, then an identical re-run.
     fresh; run --version v9.9.8 --no-plugin
     check "upgrade: first install" out_has "installed: writfold 9.9.8"

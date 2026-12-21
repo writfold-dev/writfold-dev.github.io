@@ -3,13 +3,16 @@
 #
 #   curl -fsSL https://writfold.dev/install.sh | sh
 #   curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run
+#   curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent
 #
 # It prints a plan naming every path it will touch, then:
 #   1. downloads one static binary and its .sha256 file from the GitHub
-#      release into a fresh temporary directory;
-#   2. verifies the SHA-256 before anything is installed;
+#      release into a fresh temporary directory (with --agent, also the
+#      native harness, writfold-agent, and its .sha256 file);
+#   2. verifies the SHA-256 of every download before anything is installed;
 #   3. writes the binary to ~/.local/bin/writfold (temporary file in that
-#      directory, then an atomic rename);
+#      directory, then an atomic rename); with --agent, writfold-agent goes
+#      next to it the same way, and nothing is installed unless both verify;
 #   4. optionally registers the Claude Code plugin by running the `claude`
 #      CLI, which writes into Claude Code's configuration directory
 #      ($CLAUDE_CONFIG_DIR, else ~/.claude). This step is never run unless
@@ -25,18 +28,20 @@
 set -eu
 
 # The release installed by default. The website's release step rewrites
-# these two lines together (see the release notes for the site).
+# these three lines together (see the release notes for the site).
 WRITFOLD_DEFAULT_VERSION="0.6.0-dev.81"
 WRITFOLD_DEFAULT_SHA256="eef9b7d4b230f81b8a4d84f72c03285011a45c869faad4837b6a29931720e816"
+WRITFOLD_DEFAULT_AGENT_SHA256="2c7a23d4961b491d1dba0b48f909ed95933086e741ebdf241a9fb5658c4e79ba"
 
 REPO="writfold-dev/writfold"
 ASSET="writfold-x86_64-linux-musl"
 BIN="writfold"
+AGENT_ASSET="writfold-agent-x86_64-linux-musl"
+AGENT_BIN="writfold-agent"
 MARKETPLACE_CMD="claude plugin marketplace add writfold-dev/writfold"
 PLUGIN_CMD="claude plugin install writfold@writfold"
 
 TMP_DIR=""
-STAGED=""
 
 say() {
     printf '%s\n' "$*"
@@ -60,7 +65,12 @@ die() {
 }
 
 cleanup() {
-    [ -z "$STAGED" ] || rm -f "$STAGED"
+    # Staged files are listed in $TMP_DIR/staged, one path per line.
+    if [ -n "$TMP_DIR" ] && [ -f "$TMP_DIR/staged" ]; then
+        while IFS= read -r staged_file; do
+            [ -z "$staged_file" ] || rm -f "$staged_file"
+        done <"$TMP_DIR/staged"
+    fi
     [ -z "$TMP_DIR" ] || rm -rf "$TMP_DIR"
 }
 
@@ -78,20 +88,25 @@ Options:
   --version V      Install release V instead of the default ($WRITFOLD_DEFAULT_VERSION).
   --prefix DIR     Directory to put the binary in; the file is DIR/$BIN.
                    Default: \$HOME/.local/bin
+  --agent          Also install the native harness, $AGENT_BIN, into the same
+                   directory, verified the same way. Nothing is installed
+                   unless both binaries verify.
   --plugin         Also register the Claude Code plugin, without asking.
   --no-plugin      Never run the plugin step and never ask about it.
-  --yes            Do not prompt. Installs the binary; the plugin step runs
-                   only if --plugin is also given.
+  --yes            Do not prompt. Installs the binary (and $AGENT_BIN with
+                   --agent); the plugin step runs only if --plugin is also given.
   --help           Show this help.
 
 Environment:
   WRITFOLD_VERSION        Same as --version.
   WRITFOLD_INSTALL_DIR    Same as --prefix.
+  WRITFOLD_AGENT=1        Same as --agent.
   WRITFOLD_DOWNLOAD_BASE  Replace https://github.com/$REPO/releases/download
                           (a mirror, or a local server for testing).
 
 With no terminal to ask on (CI, a pipe with no tty), the binary is installed
-and the plugin step is skipped unless --plugin is given. The plugin step makes
+and the plugin step is skipped unless --plugin is given. $AGENT_BIN is
+installed only with --agent (or WRITFOLD_AGENT=1); it is never asked about. The plugin step makes
 Claude Code write under its configuration directory ($CLAUDE_CONFIG_DIR, else
 ~/.claude); when CLAUDE_CONFIG_DIR is set, the step runs only with --plugin.
 EOF
@@ -155,6 +170,92 @@ version_of() {
     "$1" --version </dev/null 2>/dev/null | sed -n '1p'
 }
 
+# download_asset ASSET: fetch ASSET and ASSET.sha256 into $TMP_DIR.
+download_asset() {
+    da_url="$base/v$version/$1"
+    detail "$da_url.sha256"
+    fetch "$da_url.sha256" "$TMP_DIR/$1.sha256" \
+        || die "could not download $da_url.sha256 (is $version a published release?). Nothing was installed."
+    detail "$da_url"
+    fetch "$da_url" "$TMP_DIR/$1" \
+        || die "could not download $da_url. Nothing was installed."
+    [ -s "$TMP_DIR/$1" ] || die "the downloaded file $1 is empty. Nothing was installed."
+    detail "received $(wc -c <"$TMP_DIR/$1" | tr -d ' ') bytes"
+}
+
+# verify_asset NAME ASSET PIN: check the download against its release
+# .sha256 file and, when PIN is not empty, against the pinned checksum.
+# Sets VERIFIED to the SHA-256 on success; dies otherwise.
+verify_asset() {
+    va_expected="$(awk 'NR == 1 { print $1 }' "$TMP_DIR/$2.sha256" | tr 'A-F' 'a-f')"
+    is_sha256 "$va_expected" \
+        || die "the $2.sha256 file does not start with a SHA-256 checksum. Nothing was installed."
+    va_actual="$(sha256_of "$TMP_DIR/$2")"
+    is_sha256 "$va_actual" || die "could not compute the SHA-256 of the download. Nothing was installed."
+    detail "release .sha256  $va_expected"
+    detail "downloaded file  $va_actual"
+    [ "$va_actual" = "$va_expected" ] \
+        || die "checksum mismatch: $1 is not the one the release's .sha256 file describes. Nothing was installed."
+    if [ -n "$3" ]; then
+        detail "installer's pin  $3"
+        [ "$va_actual" = "$3" ] \
+            || die "checksum mismatch: $1 is not the one this installer pins for $version. Nothing was installed."
+    fi
+    detail "match"
+    VERIFIED="$va_actual"
+}
+
+# stage_asset NAME ASSET DEST SHA: write the verified download next to DEST,
+# check the copy and run it with --version. Sets STAGE_PATH (empty when DEST
+# already holds identical bytes) and STAGE_VERSION. Does not rename.
+stage_asset() {
+    STAGE_PATH=""
+    if [ -f "$3" ] && [ "$(sha256_of "$3")" = "$4" ]; then
+        detail "the file already there ($3) is identical (same SHA-256); left as it is"
+        STAGE_VERSION="$(version_of "$3" || true)"
+        return 0
+    fi
+    if [ ! -d "$install_dir" ]; then
+        detail "creating $install_dir"
+        mkdir -p "$install_dir" || die "could not create $install_dir. Nothing was installed."
+    fi
+    sa_staged="$(mktemp "$install_dir/.writfold-install.XXXXXX")" \
+        || die "could not write in $install_dir. Nothing was installed."
+    printf '%s\n' "$sa_staged" >>"$TMP_DIR/staged"
+    detail "writing $sa_staged"
+    cat "$TMP_DIR/$2" >"$sa_staged" || die "could not write $sa_staged. Nothing was installed."
+    chmod 755 "$sa_staged"
+    [ "$(sha256_of "$sa_staged")" = "$4" ] \
+        || die "the copy in $install_dir does not match the verified download. Nothing was installed."
+    STAGE_VERSION="$(version_of "$sa_staged" || true)"
+    [ -n "$STAGE_VERSION" ] \
+        || die "the verified $1 does not run here ($sa_staged --version failed). $3 was left as it was."
+    detail "it runs and reports: $STAGE_VERSION"
+    STAGE_PATH="$sa_staged"
+}
+
+# place_asset STAGED DEST: the atomic rename (nothing to do when STAGED is empty).
+place_asset() {
+    [ -n "$1" ] || return 0
+    detail "renaming it to $2"
+    mv -f "$1" "$2" || die "could not rename into $2; it was left as it was."
+}
+
+# report_change OLD NEW DEST
+report_change() {
+    if [ -z "$1" ]; then
+        detail "installed: $2"
+    elif [ "$1" = "$2" ]; then
+        detail "installed: $2 (same version as before)"
+    else
+        detail "installed: $1 -> $2"
+    fi
+    case "$2" in
+        *"$version"*) ;;
+        *) warn "asked for $version, but $3 --version reports '$2'" ;;
+    esac
+}
+
 print_plugin_commands() {
     detail "$MARKETPLACE_CMD"
     detail "$PLUGIN_CMD"
@@ -165,6 +266,10 @@ main() {
     install_dir="${WRITFOLD_INSTALL_DIR:-}"
     base="${WRITFOLD_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}"
     plugin=ask
+    agent=no
+    case "${WRITFOLD_AGENT:-}" in
+        1|yes|true) agent=yes ;;
+    esac
     assume_yes=no
     dry_run=no
 
@@ -172,6 +277,7 @@ main() {
         case "$1" in
             --dry-run) dry_run=yes ;;
             --yes|-y) assume_yes=yes ;;
+            --agent) agent=yes ;;
             --plugin) plugin=yes ;;
             --no-plugin) plugin=no ;;
             --version)
@@ -224,6 +330,9 @@ main() {
     pinned_sha=""
     if [ "$version" = "$WRITFOLD_DEFAULT_VERSION" ]; then
         pinned_sha="$WRITFOLD_DEFAULT_SHA256"
+        pinned_agent_sha="$WRITFOLD_DEFAULT_AGENT_SHA256"
+    else
+        pinned_agent_sha=""
     fi
 
     if [ -z "$install_dir" ]; then
@@ -237,6 +346,7 @@ main() {
     install_dir="${install_dir%/}"
     [ -n "$install_dir" ] || die "refusing to install into /"
     dest="$install_dir/$BIN"
+    agent_dest="$install_dir/$AGENT_BIN"
 
     if have curl; then
         DOWNLOADER=curl
@@ -256,6 +366,9 @@ main() {
     if [ -d "$dest" ]; then
         die "$dest is a directory; choose another --prefix"
     fi
+    if [ "$agent" = yes ] && [ -d "$agent_dest" ]; then
+        die "$agent_dest is a directory; choose another --prefix"
+    fi
     if [ -e "$install_dir" ] && [ ! -d "$install_dir" ]; then
         die "$install_dir exists and is not a directory"
     fi
@@ -267,6 +380,12 @@ main() {
     if [ -f "$dest" ]; then
         old_version="$(version_of "$dest" || true)"
         [ -n "$old_version" ] || old_version="an existing file that does not report a version"
+    fi
+
+    old_agent_version=""
+    if [ "$agent" = yes ] && [ -f "$agent_dest" ]; then
+        old_agent_version="$(version_of "$agent_dest" || true)"
+        [ -n "$old_agent_version" ] || old_agent_version="an existing file that does not report a version"
     fi
 
     if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
@@ -301,6 +420,8 @@ main() {
 
     url_bin="$base/v$version/$ASSET"
     url_sum="$url_bin.sha256"
+    url_agent="$base/v$version/$AGENT_ASSET"
+    url_agent_sum="$url_agent.sha256"
 
     # ---- The plan --------------------------------------------------------
 
@@ -311,6 +432,10 @@ main() {
     row "platform" "$platform"
     row "download" "$url_bin"
     row "" "$url_sum"
+    if [ "$agent" = yes ]; then
+        row "" "$url_agent"
+        row "" "$url_agent_sum"
+    fi
     row "" "with $DOWNLOADER, into a fresh temporary directory under ${TMPDIR:-/tmp}"
     row "" "(removed when the installer exits)"
     case "$base" in
@@ -318,8 +443,16 @@ main() {
         https://*) row "" "note: download base set by WRITFOLD_DOWNLOAD_BASE" ;;
         *) row "" "note: download base set by WRITFOLD_DOWNLOAD_BASE, and it is not HTTPS" ;;
     esac
-    row "verify" "SHA-256 of the binary against the release's .sha256 file ($HASHER)"
-    if [ -n "$pinned_sha" ]; then
+    if [ "$agent" = yes ]; then
+        row "verify" "SHA-256 of both binaries against the release's .sha256 files ($HASHER)"
+    else
+        row "verify" "SHA-256 of the binary against the release's .sha256 file ($HASHER)"
+    fi
+    if [ -n "$pinned_sha" ] && [ "$agent" = yes ]; then
+        row "" "and against the checksums pinned in this installer:"
+        row "" "$BIN  $pinned_sha"
+        row "" "$AGENT_BIN  $pinned_agent_sha"
+    elif [ -n "$pinned_sha" ]; then
         row "" "and against the checksum pinned in this installer:"
         row "" "$pinned_sha"
     fi
@@ -329,6 +462,15 @@ main() {
         row "" "replaces: $old_version"
     else
         row "" "new file; nothing is there now"
+    fi
+    if [ "$agent" = yes ]; then
+        row "" "$agent_dest (mode 755)"
+        if [ -n "$old_agent_version" ]; then
+            row "" "replaces: $old_agent_version"
+        else
+            row "" "new file; nothing is there now"
+        fi
+        row "" "both binaries are verified before either is installed"
     fi
     if [ ! -d "$install_dir" ]; then
         row "" "creates the directory $install_dir"
@@ -369,71 +511,49 @@ main() {
         || die "could not create a temporary directory"
 
     say "[1/4] Downloading into $TMP_DIR"
-    detail "$url_sum"
-    fetch "$url_sum" "$TMP_DIR/$ASSET.sha256" \
-        || die "could not download $url_sum (is $version a published release?). Nothing was installed."
-    detail "$url_bin"
-    fetch "$url_bin" "$TMP_DIR/$ASSET" \
-        || die "could not download $url_bin. Nothing was installed."
-    [ -s "$TMP_DIR/$ASSET" ] || die "the downloaded binary is empty. Nothing was installed."
-    detail "received $(wc -c <"$TMP_DIR/$ASSET" | tr -d ' ') bytes"
+    download_asset "$ASSET"
+    if [ "$agent" = yes ]; then
+        download_asset "$AGENT_ASSET"
+    fi
 
     # ---- 2. Verify -------------------------------------------------------
 
-    say "[2/4] Verifying SHA-256 before anything is installed"
-    expected="$(awk 'NR == 1 { print $1 }' "$TMP_DIR/$ASSET.sha256" | tr 'A-F' 'a-f')"
-    is_sha256 "$expected" \
-        || die "the .sha256 file does not start with a SHA-256 checksum. Nothing was installed."
-    actual="$(sha256_of "$TMP_DIR/$ASSET")"
-    is_sha256 "$actual" || die "could not compute the SHA-256 of the download. Nothing was installed."
-    detail "release .sha256  $expected"
-    detail "downloaded file  $actual"
-    [ "$actual" = "$expected" ] \
-        || die "checksum mismatch: the binary is not the one the release's .sha256 file describes. Nothing was installed."
-    if [ -n "$pinned_sha" ]; then
-        detail "installer's pin  $pinned_sha"
-        [ "$actual" = "$pinned_sha" ] \
-            || die "checksum mismatch: the binary is not the one this installer pins for $version. Nothing was installed."
+    if [ "$agent" = yes ]; then
+        say "[2/4] Verifying SHA-256 of both binaries before anything is installed"
+        detail "$BIN:"
+    else
+        say "[2/4] Verifying SHA-256 before anything is installed"
     fi
-    detail "match"
+    verify_asset "the binary" "$ASSET" "$pinned_sha"
+    actual="$VERIFIED"
+    if [ "$agent" = yes ]; then
+        detail "$AGENT_BIN:"
+        verify_asset "the $AGENT_BIN binary" "$AGENT_ASSET" "$pinned_agent_sha"
+        agent_actual="$VERIFIED"
+    fi
 
     # ---- 3. Install ------------------------------------------------------
 
-    say "[3/4] Installing $dest"
-    if [ -f "$dest" ] && [ "$(sha256_of "$dest")" = "$actual" ]; then
-        detail "the file already there is identical (same SHA-256); left as it is"
-        new_version="$(version_of "$dest" || true)"
+    # Everything is staged and run before anything is renamed into place.
+    if [ "$agent" = yes ]; then
+        say "[3/4] Installing $dest and $agent_dest"
     else
-        if [ ! -d "$install_dir" ]; then
-            detail "creating $install_dir"
-            mkdir -p "$install_dir" || die "could not create $install_dir. Nothing was installed."
-        fi
-        STAGED="$(mktemp "$install_dir/.writfold-install.XXXXXX")" \
-            || die "could not write in $install_dir. Nothing was installed."
-        detail "writing $STAGED"
-        cat "$TMP_DIR/$ASSET" >"$STAGED" || die "could not write $STAGED. Nothing was installed."
-        chmod 755 "$STAGED"
-        [ "$(sha256_of "$STAGED")" = "$actual" ] \
-            || die "the copy in $install_dir does not match the verified download. Nothing was installed."
-        new_version="$(version_of "$STAGED" || true)"
-        [ -n "$new_version" ] \
-            || die "the verified binary does not run here ($STAGED --version failed). $dest was left as it was."
-        detail "it runs and reports: $new_version"
-        detail "renaming it to $dest"
-        mv -f "$STAGED" "$dest" || die "could not rename into $dest; it was left as it was."
-        STAGED=""
+        say "[3/4] Installing $dest"
     fi
-    if [ -z "$old_version" ]; then
-        detail "installed: $new_version"
-    elif [ "$old_version" = "$new_version" ]; then
-        detail "installed: $new_version (same version as before)"
-    else
-        detail "installed: $old_version -> $new_version"
+    stage_asset "binary" "$ASSET" "$dest" "$actual"
+    bin_staged="$STAGE_PATH"
+    new_version="$STAGE_VERSION"
+    if [ "$agent" = yes ]; then
+        stage_asset "$AGENT_BIN binary" "$AGENT_ASSET" "$agent_dest" "$agent_actual"
+        agent_staged="$STAGE_PATH"
+        new_agent_version="$STAGE_VERSION"
     fi
-    case "$new_version" in
-        *"$version"*) ;;
-        *) warn "asked for $version, but $dest --version reports '$new_version'" ;;
-    esac
+    place_asset "$bin_staged" "$dest"
+    report_change "$old_version" "$new_version" "$dest"
+    if [ "$agent" = yes ]; then
+        place_asset "$agent_staged" "$agent_dest"
+        report_change "$old_agent_version" "$new_agent_version" "$agent_dest"
+    fi
 
     # ---- 4. Claude Code plugin -------------------------------------------
 
@@ -477,7 +597,12 @@ main() {
     # ---- Summary ---------------------------------------------------------
 
     say ""
-    say "Done. $new_version is at $dest"
+    if [ "$agent" = yes ]; then
+        say "Done. $new_version is at $dest"
+        say "      $new_agent_version is at $agent_dest"
+    else
+        say "Done. $new_version is at $dest"
+    fi
     case ":${PATH:-}:" in
         *":$install_dir:"*)
             on_path="$(command -v "$BIN" 2>/dev/null || true)"
@@ -493,6 +618,15 @@ main() {
             say "(fish: fish_add_path $install_dir)."
             ;;
     esac
+    if [ "$agent" = yes ]; then
+        say ""
+        say "To start the harness, run: $AGENT_BIN --help"
+        say "Inside it, /login signs in to OpenAI (or set OPENAI_API_KEY before starting it)."
+    else
+        say ""
+        say "To also install the $AGENT_BIN harness, re-run with --agent:"
+        say "    curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent"
+    fi
     if [ "$plugin_failed" = yes ]; then
         exit 1
     fi
