@@ -28,8 +28,9 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
         </details>''')}
 {chapter('harness', '02 / The agent', 'Start it.', f'''<p>Run it and sign in from inside:</p>
         {command('writfold')}
-        <p>Type <code>/login</code> and paste your OpenAI key. (Or set <code>OPENAI_API_KEY</code> before you start.) Your notes live in <code>~/kb</code>, created on first start; a project can keep them somewhere else, see the {guide('harness', 'harness guide')}.</p>
-        <p>No key yet? Play a scripted session. It reads nothing of yours and calls no model:</p>
+        <p>Type <code>/login</code> and choose ChatGPT. Your browser opens, you approve, and the agent uses your ChatGPT plan. Have an API key instead? Choose that in <code>/login</code>, or set <code>OPENAI_API_KEY</code> before you start.</p>
+        <p>Your notes live in <code>~/kb</code>, created on first start; a project can keep them somewhere else, see the {guide('harness', 'harness guide')}.</p>
+        <p>Not ready to sign in? Play a scripted session. It reads nothing of yours and calls no model:</p>
         {command('writfold-agent --demo')}
         <p>Rules, plans and checks are the files you give Core, so the agent follows what your project already says. <a href="/how-it-works.html">How that works →</a></p>''')}
 {chapter('core', '03 / The CLI', 'Use it on its own.', f'''<p>In your own Git repository, set up the project’s notes. This commits nothing.</p>
