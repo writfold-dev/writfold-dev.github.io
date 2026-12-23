@@ -37,6 +37,9 @@ def run(cols, out, send, after, command):
                 break
             seen += chunk
         if send is not None and not sent and after in seen:
+            # A person types after the question is read; typed in the instant
+            # between the prompt and dash's `read`, Ctrl+C can leave it waiting.
+            time.sleep(0.2)
             os.write(fd, send)
             sent = True
     else:
