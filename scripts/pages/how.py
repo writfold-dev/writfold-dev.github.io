@@ -8,7 +8,6 @@ LAWS = MAIN + 'docs/writfold/laws.md'
 
 how = f'''  <main id="main" class="wrap" tabindex="-1">
     <section class="hero" aria-labelledby="how-title">
-      <p class="eyebrow">How it works</p>
       <h1 id="how-title">“Tests passed.”<br><span>On which patch?</span></h1>
       <p class="lede">You changed one line after the tests passed. Does the old result still count? Writfold keeps the answer in Git, where you and your agent can both check it.</p>
     </section>
