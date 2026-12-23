@@ -1,0 +1,15 @@
+◆ Writfold 1.2.3 · install
+  ⎿ into ~/.local/bin, for you alone, without sudo · Linux x86_64
+  ⎿ v1.2.3 from github.com/writfold-dev/writfold · checked against its own
+    .sha256 files only · nothing is installed until every SHA-256 matches
+  ⎿ not touched: shell startup files, Claude Code, any other path ·
+    --dry-run lists every path
+
+  writfold         the command you type; `writfold kb` is the project memory
+  writfold-agent   the coding agent that `writfold` starts
+
+● writfold         not downloaded
+  ⎿ ✗ not installed: there is no release v1.2.3
+    https://github.com/writfold-dev/writfold/releases/download/v1.2.3/writfold-x86_64-linux-musl.sha256
+    nothing was installed: ~/.local/bin is as it was
+    next: see the versions at github.com/writfold-dev/writfold/releases

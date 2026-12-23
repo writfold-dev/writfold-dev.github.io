@@ -6,7 +6,7 @@ The introduction to Writfold at **writfold.dev**. Static HTML, CSS and local scr
 
 Three pages and the installer. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them instead of restating them.
 
-- `index.html` (Home): what Writfold is, the install command with `--agent`, one real screenshot of the agent and three short facts. Source: `scripts/pages/home.py` and `scripts/pages/shot.ansi`.
+- `index.html` (Home): what Writfold is, the install command, one real screenshot of the agent and three short facts. Source: `scripts/pages/home.py` and `scripts/pages/shot.ansi`.
 - `quickstart.html` (Get started): install, start the agent (`writfold`, then `/login`; `writfold-agent --demo` to try it without a key), the CLI on its own, and a real change to Harbor across two clones. The command boxes are highlights, not a script for an empty repository.
 - `how-it-works.html`: rules in files, a refusal that says what to do, receipts that go stale, and what is proved, model-checked and tested.
 - `install.sh`: the installer, served as `https://writfold.dev/install.sh` (see "Releasing the installer").
@@ -85,7 +85,7 @@ Per file it gives raw and gzip bytes (`gzip -9`, no timestamp) and, for each sub
 
 ## Releasing the installer
 
-`install.sh` installs one release by default, named by three lines at its top: `WRITFOLD_DEFAULT_VERSION`, `WRITFOLD_DEFAULT_SHA256`, `WRITFOLD_DEFAULT_AGENT_SHA256` (the `writfold-agent` binary that `--agent` also installs) and `WRITFOLD_DEFAULT_CRAWL_SHA256` (`writfold-crawl`, installed with `--crawl`). For that version each downloaded binary must match both the release's `.sha256` file and the checksum pinned in the script, so a swapped release asset is refused. Stamp all four lines at each release (`scripts/release site` in the product repository does it), after the release assets exist and their re-downloaded copies have passed `sha256sum -c` (a script published ahead of its release refuses to install):
+`install.sh` installs one release by default, named by four lines at its top: `WRITFOLD_DEFAULT_VERSION`, `WRITFOLD_DEFAULT_SHA256`, `WRITFOLD_DEFAULT_AGENT_SHA256` (`writfold-agent`, part of every install unless `--core`) and `WRITFOLD_DEFAULT_CRAWL_SHA256` (`writfold-crawl`, installed with `--crawl`). For that version each downloaded binary must match both the release's `.sha256` file and the checksum pinned in the script, so a swapped release asset is refused. Stamp all four lines at each release (`scripts/release site` in the product repository does it), after the release assets exist and their re-downloaded copies have passed `sha256sum -c` (a script published ahead of its release refuses to install):
 
 ```sh
 v=0.5.0-dev.10                      # the new release, without the leading v
@@ -102,9 +102,10 @@ git diff --stat install.sh          # expect exactly 4 lines changed
 Then:
 
 1. Set `VERSION` in `scripts/build_pages.py` to the same release and run it. It stops if `install.sh` pins a different version, so the manual steps on the page and the installer cannot disagree.
-2. Run `bash scripts/test_install.sh` (offline: a fake release on a local server, an emptied environment, a fake `claude`, `--agent` and `--crawl` installing every binary or none).
+2. Run `bash scripts/test_install.sh` (offline: a fake release on a loopback server, an emptied environment, a fake `claude`; the screens are compared with `scripts/install_tests/expected/`, and `UPDATE_EXPECTED=1` rewrites them after a change that is meant).
 3. Check `sh install.sh --dry-run` shows the new version, and `sh install.sh --no-plugin --prefix "$(mktemp -d)"` installs it and reports the new `writfold --version`.
-4. Package and publish as below, then confirm `curl -s https://writfold.dev/install.sh | sha256sum` equals the digest of `_site/install.sh`.
+4. Once the release is published, `bash scripts/rehearse_install.sh` runs `install.sh` against it in throwaway homes: fresh, already current, updates from the release before, `--core` and `--agent` (about a minute; it needs the network, unlike `test_install.sh`).
+5. Package and publish as below, then confirm `curl -s https://writfold.dev/install.sh | sha256sum` equals the digest of `_site/install.sh`.
 
 ## Social card
 

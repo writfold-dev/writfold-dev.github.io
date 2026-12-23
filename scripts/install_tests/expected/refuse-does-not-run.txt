@@ -1,0 +1,11 @@
+◆ Writfold 9.9.8 → 3.3.3 · update
+  ⎿ updates the two Writfold files in ~/.local/bin · adds nothing · asks nothing
+  ⎿ v3.3.3 from github.com/writfold-dev/writfold · checked against its own
+    .sha256 files only · nothing is installed until every SHA-256 matches
+● writfold         verified · sha256 0959…7364
+● writfold-agent   verified · sha256 2752…c9dc
+  ⎿ ✗ not installed: writfold-agent does not run here
+    its checksum matched, and `writfold-agent --version` still failed
+    nothing was installed: ~/.local/bin is as it was
+    next: report it at github.com/writfold-dev/writfold/issues, with your
+    distribution's name

@@ -15,9 +15,9 @@ NAV = [("/quickstart.html", "Get started"), ("/how-it-works.html", "How it works
 GUIDE = "https://github.com/writfold-dev/writfold/blob/main/docs/guide/"
 DOCS = GUIDE + "README.md"
 NEWS = "https://github.com/writfold-dev/writfold/blob/main/docs/news/README.md"
-ONE_LINER = "curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent"
-CORE_ONLY = "curl -fsSL https://writfold.dev/install.sh | sh"
-DRY_RUN = ONE_LINER + " --dry-run"
+ONE_LINER = "curl -fsSL https://writfold.dev/install.sh | sh"
+DRY_RUN = ONE_LINER + " -s -- --dry-run"
+CORE_ONLY = ONE_LINER + " -s -- --core"
 _pin = re.search(r'^WRITFOLD_DEFAULT_VERSION="([^"]+)"$', (SITE / "install.sh").read_text(encoding="utf-8"), re.M)
 if not _pin or "v" + _pin.group(1) != VERSION:
     raise SystemExit(f"install.sh pins {_pin.group(1) if _pin else 'nothing'}; the pages describe {VERSION}")
