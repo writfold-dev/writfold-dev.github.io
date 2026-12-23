@@ -5,8 +5,9 @@
   ⎿ not touched: shell startup files, Claude Code, any other path ·
     --dry-run lists every path
 
-  writfold         the command you type; `writfold kb` is the project memory
-  writfold-agent   the coding agent that `writfold` starts
+  writfold         1.1 MiB  the command you type; `writfold kb` is the project
+                            memory
+  writfold-agent   1.6 MiB  the coding agent that `writfold` starts
 
   ⎿ stopped by you · nothing was installed · the downloads are deleted ·
     ~/.local/bin is as it was

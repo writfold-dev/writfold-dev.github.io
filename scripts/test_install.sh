@@ -82,11 +82,23 @@ screen() {
 
 NAMES="writfold writfold-agent writfold-crawl"
 asset() { printf '%s-x86_64-linux-musl' "$1"; }
+# Each file is padded with a comment to a length near a tenth of the real one,
+# so a size column has something to say.
+length_of() {
+    case "$1" in
+        writfold) echo 1187000 ;;
+        writfold-agent) echo 1709000 ;;
+        *) echo 304000 ;;
+    esac
+}
 publish() { # publish VERSION NAME BODY
-    local d="$WORK/www/v$1" a
+    local d="$WORK/www/v$1" a at
     a="$(asset "$2")"
     mkdir -p "$d"
-    printf '#!/bin/sh\n%s\n' "$3" >"$d/$a"
+    printf '#!/bin/sh\n%s\n#' "$3" >"$d/$a"
+    at="$(wc -c <"$d/$a")"
+    head -c "$(($(length_of "$2") - at - 1))" /dev/zero | tr '\0' '#' >>"$d/$a"
+    echo >>"$d/$a"
     printf '%s  %s\n' "$(sum_of "$d/$a")" "$a" >"$d/$a.sha256"
 }
 wrong_sum() { printf '%064d  %s\n' 0 "$(asset "$2")" >"$WORK/www/v$1/$(asset "$2").sha256"; }
@@ -122,7 +134,10 @@ PORT="$(cat "$WORK/port")"
 # ---- The installer under test: install.sh stamped the way a release does --
 
 stamp() { # stamp VERSION SHA256 AGENT_SHA256 CRAWL_SHA256 <install.sh >stamped
-    sed -e "s/^WRITFOLD_DEFAULT_VERSION=.*/WRITFOLD_DEFAULT_VERSION=\"$1\"/" \
+    sed -e "s/^WRITFOLD_DEFAULT_SIZE=.*/WRITFOLD_DEFAULT_SIZE=\"$(length_of writfold)\"/" \
+        -e "s/^WRITFOLD_DEFAULT_AGENT_SIZE=.*/WRITFOLD_DEFAULT_AGENT_SIZE=\"$(length_of writfold-agent)\"/" \
+        -e "s/^WRITFOLD_DEFAULT_CRAWL_SIZE=.*/WRITFOLD_DEFAULT_CRAWL_SIZE=\"$(length_of writfold-crawl)\"/" \
+        -e "s/^WRITFOLD_DEFAULT_VERSION=.*/WRITFOLD_DEFAULT_VERSION=\"$1\"/" \
         -e "s/^WRITFOLD_DEFAULT_SHA256=.*/WRITFOLD_DEFAULT_SHA256=\"$2\"/" \
         -e "s/^WRITFOLD_DEFAULT_AGENT_SHA256=.*/WRITFOLD_DEFAULT_AGENT_SHA256=\"$3\"/" \
         -e "s/^WRITFOLD_DEFAULT_CRAWL_SHA256=.*/WRITFOLD_DEFAULT_CRAWL_SHA256=\"$4\"/"
@@ -149,7 +164,7 @@ tool() { # tool DIR NAME BODY: a stand-in of one tool, put first on PATH
     printf '#!/bin/sh\n%s\n' "$3" >"$1/$2"
     chmod 755 "$1/$2"
 }
-COMMON="sh cat awk sed tr tail chmod mv mkdir rmdir mktemp rm uname id grep env stty"
+COMMON="sh cat awk sed tr tail chmod mv mkdir rmdir mktemp rm uname id grep env stty wc df"
 # shellcheck disable=SC2086
 {
     mkbin "$WORK/bin-all" $COMMON curl wget sha256sum
@@ -443,6 +458,49 @@ t_current() {
     check "one missing: put back" [ -x "$PREFIX/writfold-agent" ]
 }
 
+# The sizes are the release's: shown, checked against each download, and the
+# space for them is looked at before the first request.
+t_sizes() {
+    fresh
+    sed -e 's/^WRITFOLD_DEFAULT_SIZE=.*/WRITFOLD_DEFAULT_SIZE="11869040"/' \
+        -e 's/^WRITFOLD_DEFAULT_AGENT_SIZE=.*/WRITFOLD_DEFAULT_AGENT_SIZE="104857600"/' "$INSTALLER" >"$ROOM/sized.sh"
+    SCRIPT="$ROOM/sized.sh"; run --dry-run
+    check "11869040 bytes reads 11.3 MiB, right-aligned" out_has "writfold          11.3 MiB  "
+    check "under a wider one" out_has "writfold-agent   100.0 MiB  "
+    fresh; run --dry-run --version 9.9.8
+    check "another version: no size column" out_lacks " MiB"
+    check "another version: says why" out_has "carries the checksums of 9.9.9"
+
+    # One byte short of the stamp: refused by length, not hashed.
+    fresh; sed 's/^WRITFOLD_DEFAULT_AGENT_SIZE=.*/WRITFOLD_DEFAULT_AGENT_SIZE="1709001"/' "$INSTALLER" >"$ROOM/long.sh"
+    tool "$ROOM/bin" sha256sum "echo \"\$1\" >>\"\$HOME/hashed.log\"; exec $(command -v sha256sum) \"\$@\""
+    PATH_T="$ROOM/bin:$PATH_T"; SCRIPT="$ROOM/long.sh"; run
+    is "wrong length: exit" "$RC" 1
+    check "wrong length: says both" out_has "expected 1709001 bytes, received 1709000"
+    check "wrong length: nothing installed" [ ! -e "$HOME_T/.local" ]
+    check "wrong length: not hashed" bash -c '! grep -q "/writfold-agent\$" "$1"' _ "$HOME_T/hashed.log"
+    one_next "wrong length"
+    screen refuse-length
+
+    fresh; tool "$ROOM/bin" df 'echo "Filesystem 1024-blocks Used Available Capacity Mounted on"; echo "/dev/sda1 1000000 998976 1024 100% /"'
+    PATH_T="$ROOM/bin:$PATH_T"; run
+    is "no space: exit" "$RC" 1
+    check "no space: no request" [ -z "$(my_requests)" ]
+    check "no space: nothing written" nothing_written
+    one_next "no space"
+    screen refuse-no-space
+
+    # The temporary folder has room and the install folder's disk has none.
+    fresh; tool "$ROOM/bin" df 'echo header; case "$2" in "$TMPDIR") echo "tmpfs 9000000 0 9000000 0% /t" ;; *) echo "/dev/sdb1 1000 0 1000 0% /h" ;; esac'
+    PATH_T="$ROOM/bin:$PATH_T"; run
+    check "no space there: names the folder" out_has "not enough space in ~/.local/bin"
+    check "no space there: names --prefix" out_has "--prefix DIR"
+    check "no space there: no request" [ -z "$(my_requests)" ]
+
+    fresh; tool "$ROOM/bin" df 'exit 1'; PATH_T="$ROOM/bin:$PATH_T"; run
+    is "df cannot say: installs" "$RC" 0
+}
+
 t_crawl() {
     fresh; run --crawl
     is "exit" "$RC" 0
@@ -702,6 +760,7 @@ steps_are_in_main() {
 }
 
 t_static() {
+    local key
     OUT=/nonexistent
     check "dash -n" dash -n "$SRC"
     check "bash -n" bash -n "$SRC"
@@ -709,8 +768,10 @@ t_static() {
     check "no terminal mode: stty is only asked the size" bash -c '! grep -v "^ *#" "$1" | grep -E "stty" | grep -v "stty size </dev/tty"' _ "$SRC"
     check "last line is the guarded call" [ "$(tail -n 1 "$SRC")" = '{ main "$@"; }' ]
     check "the header's steps are in main" steps_are_in_main
-    check "stamping changes exactly the four pin lines" [ "$(diff "$SRC" "$INSTALLER" | grep -c '^>')" = 4 ]
-    local key
+    check "stamping changes exactly the seven release lines" [ "$(diff "$SRC" "$INSTALLER" | grep -c '^>')" = 7 ]
+    for key in SIZE AGENT_SIZE CRAWL_SIZE; do
+        check "the $key in the source" grep -q "^WRITFOLD_DEFAULT_$key=\"[1-9][0-9]*\"\$" "$SRC"
+    done
     for key in SHA256 AGENT_SHA256 CRAWL_SHA256; do
         check "the $key pin in the source" grep -q "^WRITFOLD_DEFAULT_$key=\"[0-9a-f]\{64\}\"\$" "$SRC"
     done

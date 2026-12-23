@@ -5,10 +5,11 @@
   ⎿ not touched: shell startup files, Claude Code, any other path ·
     --dry-run lists every path
 
-  writfold         project memory (`writfold kb`) and the hooks for Claude Code
+  writfold         1.1 MiB  project memory (`writfold kb`) and the hooks for
+                            Claude Code
 
-● writfold         verified · sha256 3ed9…39f7
-  ⎿ installed · 1 file · it runs from ~/.local/bin
+● writfold         verified · sha256 334b…7d25
+  ⎿ installed · 1 file · 1.1 MiB · it runs from ~/.local/bin
   ⎿ not asked, there is no terminal: the Claude Code plugin (--plugin) · the
     crawler (--crawl)
 

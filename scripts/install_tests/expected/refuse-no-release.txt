@@ -1,7 +1,8 @@
 ◆ Writfold 1.2.3 · install
   ⎿ into ~/.local/bin, for you alone, without sudo · Linux x86_64
   ⎿ v1.2.3 from github.com/writfold-dev/writfold · checked against its own
-    .sha256 files only · nothing is installed until every SHA-256 matches
+    .sha256 files only (this installer carries the checksums of 9.9.9) · nothing
+    is installed until every SHA-256 matches
   ⎿ not touched: shell startup files, Claude Code, any other path ·
     --dry-run lists every path
 

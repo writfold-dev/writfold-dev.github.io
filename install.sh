@@ -14,12 +14,14 @@
 #   3. check_system   Linux x86_64, a downloader, a SHA-256 tool
 #   4. choose_files   the folder, and which files this run installs
 #   5. show_plan      what will be installed, before the first request
-#   6. fetch_files    download into a new temporary folder; the SHA-256 of
-#                     each file must match before anything is installed
-#   7. stage_files    write each beside its place and run it with --version
-#   8. place_files    rename them into place (signals are held meanwhile)
-#   9. optional_step  the Claude Code plugin, only if you say yes
-#  10. show_done      where it is, and the one next step
+#   6. check_space    room on the disks, before the first request
+#   7. fetch_files    download into a new temporary folder; the length and
+#                     the SHA-256 of each file must match before anything is
+#                     installed
+#   8. stage_files    write each beside its place and run it with --version
+#   9. place_files    rename them into place (signals are held meanwhile)
+#  10. optional_step  the Claude Code plugin, only if you say yes
+#  11. show_done      where it is, and the one next step
 #
 # It never uses sudo, never edits shell startup files, sets no terminal
 # mode, and writes nothing under Claude Code's folder itself: the plugin step
@@ -31,12 +33,16 @@
 
 set -eu
 
-# The release installed by default. The website's release step rewrites
-# these four lines together (see the release notes for the site).
+# The release installed by default, with the SHA-256 and the length in bytes
+# of each file. The website's release step rewrites these seven lines together
+# (see the release notes for the site).
 WRITFOLD_DEFAULT_VERSION="0.6.0-dev.89"
 WRITFOLD_DEFAULT_SHA256="3cfee42c764a971abc1a9634afadcdd75fbe5a51721094eddc0743aba691a89c"
 WRITFOLD_DEFAULT_AGENT_SHA256="cafaf422eb52070cd98619026a3bba2721dc35165196036fb6977c95563a3514"
 WRITFOLD_DEFAULT_CRAWL_SHA256="7051161b79a1a6e675f7dbc64a15d97e3467c2782c26af8c536697b6be5dfacf"
+WRITFOLD_DEFAULT_SIZE="11869040"
+WRITFOLD_DEFAULT_AGENT_SIZE="17042512"
+WRITFOLD_DEFAULT_CRAWL_SIZE="3068656"
 
 REPO="writfold-dev/writfold"
 PLATFORM_SUFFIX="x86_64-linux-musl"
@@ -524,6 +530,29 @@ pin_of() {
     esac
 }
 
+# The stamped length of NAME in bytes; nothing for another version.
+size_of() {
+    [ "$pinned" = yes ] || return 0
+    case "$1" in
+        writfold) printf '%s' "$WRITFOLD_DEFAULT_SIZE" ;;
+        writfold-agent) printf '%s' "$WRITFOLD_DEFAULT_AGENT_SIZE" ;;
+        writfold-crawl) printf '%s' "$WRITFOLD_DEFAULT_CRAWL_SIZE" ;;
+    esac
+}
+
+# BYTES in MiB, to one decimal.
+mib() {
+    LC_ALL=C awk -v bytes="$1" 'BEGIN { printf "%.1f MiB", bytes / 1048576 }' </dev/null
+}
+
+# Sets total_bytes: the lengths of this run's files together.
+sum_sizes() {
+    total_bytes=0
+    for name in $files; do
+        total_bytes=$((total_bytes + $(size_of "$name")))
+    done
+}
+
 sha256_of() {
     if [ "$HASHER" = sha256sum ]; then
         sha256sum "$1"
@@ -557,20 +586,29 @@ says_of() {
     esac
 }
 
-# Each file beside what it is; when one does not fit, each above it.
+# Each file, its size and what it is, in columns; a description that is long
+# wraps in its column. Under 44 cells for that column, each goes under its
+# name. Another version has no sizes.
 plan_files() {
-    beside=yes
+    column=0
     for name in $files; do
-        says="$(says_of "$name")"
-        [ $((2 + 17 + ${#says})) -le "$width" ] || beside=no
+        [ "$pinned" = yes ] || break
+        size="$(mib "$(size_of "$name")")"
+        [ "${#size}" -le "$column" ] || column=${#size}
     done
+    indent=19
+    [ "$column" = 0 ] || indent=$((indent + column + 2))
+    beside=yes
+    [ $((width - indent)) -ge 44 ] || beside=no
     for name in $files; do
         pad="$(printf '%-17s' "$name")"
         says="$(says_of "$name")"
+        size=""
+        [ "$column" = 0 ] || size="$(printf "%${column}s" "$(mib "$(size_of "$name")")")"
         if [ "$beside" = yes ]; then
-            row "  $pad" "  $C_BOLD$name$C_OFF${pad#"$name"}" 19 "$C_DIM" "$says"
+            row "  $pad${size:+$size  }" "  $C_BOLD$name$C_OFF${pad#"$name"}${size:+$size  }" "$indent" "$C_DIM" "$says"
         else
-            printf '  %s\n' "$C_BOLD$name$C_OFF"
+            printf '  %s\n' "$C_BOLD$name$C_OFF${size:+${pad#"$name"}$size}"
             more "$C_DIM" "$says"
         fi
     done
@@ -585,7 +623,8 @@ release_row() {
     from="${base#https://}"
     from="${from%/releases/download}"
     checked=""
-    [ "$pinned" = yes ] || checked=" $SEP checked against its own .sha256 files only"
+    [ "$pinned" = yes ] \
+        || checked=" $SEP checked against its own .sha256 files only (this installer carries the checksums of $WRITFOLD_DEFAULT_VERSION)"
     sub "$C_DIM" "v$version from $from$checked $SEP nothing is installed until every SHA-256 matches"
     case "$base" in
         "https://github.com/$REPO/releases/download") ;;
@@ -697,6 +736,46 @@ show_dry_run() {
     sub "$C_GOOD" "dry run $SEP nothing was downloaded and nothing was written"
 }
 
+# ---- Room for the files --------------------------------------------------
+
+# "DISK FREE_KIB" for the file system FOLDER is on, or will be made on;
+# nothing when df cannot say.
+disk_of() {
+    at="$1"
+    while [ ! -e "$at" ] && [ -n "${at%/*}" ]; do
+        at="${at%/*}"
+    done
+    LC_ALL=C df -Pk "$at" 2>/dev/null | awk 'NR == 2 && $4 ~ /^[0-9]+$/ { print $1 ":" $2, $4 }'
+}
+
+# room_for DISK NEEDED_KIB FOLDER NEXT: or refuse.
+room_for() {
+    [ -n "$1" ] || return 0
+    [ "${1##* }" -lt "$2" ] || return 0
+    refuse "not enough space in $(short "$3")" "$4" \
+        "needed $(mib $(($2 * 1024))), free $(mib $((${1##* } * 1024)))" \
+        "nothing was downloaded and nothing was written"
+}
+
+# The downloads and the files written from them are there at once, so one
+# file system for both needs room for them twice.
+check_space() {
+    [ "$pinned" = yes ] || return 0
+    sum_sizes
+    tmp_root="${TMPDIR:-/tmp}"
+    needed=$(((total_bytes + 1023) / 1024))
+    tmp_disk="$(disk_of "$tmp_root")"
+    dir_disk="$(disk_of "$install_dir")"
+    tmp_needed=$needed
+    if [ -n "$tmp_disk" ] && [ "${tmp_disk% *}" = "${dir_disk% *}" ]; then
+        tmp_needed=$((needed * 2))
+    fi
+    room_for "$tmp_disk" "$tmp_needed" "${tmp_root%/}" \
+        "set TMPDIR to a folder with room, then run the same command again"
+    room_for "$dir_disk" "$needed" "$install_dir" \
+        "free some space there, or add -s -- --prefix DIR for another disk"
+}
+
 # ---- Download and check --------------------------------------------------
 
 fetch() {
@@ -739,6 +818,19 @@ download() {
     esac
     refuse "the download failed ($reason)" "check the network, then run the same command again" \
         "$2" "$(as_it_was)"
+}
+
+# check_length NAME: the download is as long as the file this installer
+# carries; a cut one is refused before it is hashed.
+check_length() {
+    wanted="$(size_of "$1")"
+    [ -n "$wanted" ] || return 0
+    got="$(wc -c <"$TMP_DIR/$1" | tr -d ' ')"
+    [ "$got" != "$wanted" ] || return 0
+    file_row "$C_BAD" "$1" "$C_BAD" "wrong length"
+    refuse "$1 is not as long as release v$version's" "run it again; if it fails again, report it at $(nb "github.com/$REPO/issues")" \
+        "expected $wanted bytes, received $got" \
+        "nothing was installed, and the downloads are deleted. Do not install this file by hand."
 }
 
 # check_file NAME: the download against its release .sha256 file and, for the
@@ -788,6 +880,7 @@ fetch_files() {
         arriving_row "$name" downloading
         download "$name" "$url.sha256" "$TMP_DIR/$name.sha256"
         download "$name" "$url" "$TMP_DIR/$name"
+        check_length "$name"
         check_file "$name"
     done
 }
@@ -877,7 +970,12 @@ receipt() {
             2) runs="both run" ;;
             *) runs="all run" ;;
         esac
-        sub "$C_GOOD" "installed $SEP $(files_word "$total") $SEP $runs from $where"
+        size=""
+        if [ "$pinned" = yes ]; then
+            sum_sizes
+            size=" $SEP $(mib "$total_bytes")"
+        fi
+        sub "$C_GOOD" "installed $SEP $(files_word "$total")$size $SEP $runs from $where"
     fi
     for name in $files; do
         said="$(clean "$(version_of "$install_dir/$name")")"
@@ -1118,6 +1216,7 @@ main() {
         show_dry_run
         exit 0
     fi
+    check_space
     fetch_files
     stage_files
     place_files
