@@ -7,19 +7,12 @@
   writfold-agent   1.6 MiB  the coding agent that `writfold` starts
 
 ● writfold         verified · sha256 334b…7d25
-● writfold-agent   verified · sha256 2986…9648
+● writfold-agent   verified · sha256 c2bd…c84a
   ⎿ installed · 2 files · 2.8 MiB · both run from ~/.local/bin
-
-  ⎿ claude plugin marketplace add writfold-dev/writfold
-  ⎿ claude plugin install writfold@writfold
-  ⎿ Claude Code writes its own records under ~/.claude
-  Run these two commands to add the plugin? [y/N] y
-● Claude Code plugin
-  ⎿ claude plugin marketplace add writfold-dev/writfold
-  ⎿ claude plugin install writfold@writfold
-  ⎿ added · Claude Code wrote under ~/.claude · you said yes
+● writfold-crawl   verified · sha256 b25e…f9f5
+  ⎿ installed · 1 file · 0.3 MiB · it runs from ~/.local/bin · ticked by you
 
 ◆ Writfold 9.9.9 is installed
-  ⎿ ~/.local/bin/writfold · ~/.local/bin/writfold-agent · the Claude Code plugin
+  ⎿ ~/.local/bin/writfold · ~/.local/bin/writfold-agent · ~/.local/bin/writfold-crawl
   ⎿ ~/.local/bin is not on your PATH, and no startup file was edited
     next: export PATH="$HOME/.local/bin:$PATH"   then go to a project and type writfold, then /login

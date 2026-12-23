@@ -105,6 +105,21 @@ wrong_sum() { printf '%064d  %s\n' 0 "$(asset "$2")" >"$WORK/www/v$1/$(asset "$2
 for name in $NAMES; do
     for v in 9.9.9 9.9.8 6.6.1 6.6.2 6.6.3 3.3.3 8.8.8; do publish "$v" "$name" "echo \"$name $v\""; done
 done
+# The agent's `choose` here draws nothing: it logs its arguments, one a line,
+# and answers and exits as the test says.
+for v in 9.9.9 9.9.8 7.7.7; do
+    publish "$v" writfold-agent "if [ \"\${1:-}\" = choose ]; then
+    printf '%s\\n' \"\$@\" >>\"\$HOME/choose.log\"
+    [ ! -f \"\$HOME/choose.answer\" ] || cat \"\$HOME/choose.answer\"
+    code=0; [ ! -f \"\$HOME/choose.exit\" ] || code=\"\$(cat \"\$HOME/choose.exit\")\"
+    exit \"\$code\"
+fi
+echo \"writfold-agent $v\""
+done
+# A release whose crawler is not the file its .sha256 names.
+publish 7.7.7 writfold 'echo "writfold 7.7.7"'
+publish 7.7.7 writfold-crawl 'echo "writfold-crawl 7.7.7"'
+wrong_sum 7.7.7 writfold-crawl
 wrong_sum 6.6.1 writfold; wrong_sum 6.6.2 writfold-agent; wrong_sum 6.6.3 writfold-crawl
 publish 3.3.3 writfold-agent 'exit 1'
 rm "$WORK/www/v8.8.8/$(asset writfold-agent)" "$WORK/www/v8.8.8/$(asset writfold-agent).sha256"
@@ -226,16 +241,20 @@ run_piped() {
     setsid -w "${ENVIRONMENT[@]}" "$SH_PATH" -s -- "$@" <"$SCRIPT" >"$OUT" 2>&1
     RC=$?
 }
-# run_tty COLS ARGS...: `curl | sh` with a controlling terminal. When SEND is
-# set it is typed once AFTER has been printed.
+# run_tty COLS ARGS...: `curl | sh` with a controlling terminal.
 run_tty() {
-    local cols="$1" typed=(); shift
+    local cols="$1"; shift
     environment
-    [ -z "${SEND:-}" ] || typed=(--send "$SEND" --after "${AFTER:-[y/N]}")
-    python3 -I "$TERMINAL" run "$cols" "$OUT" "${typed[@]}" -- \
+    python3 -I "$TERMINAL" run "$cols" "$OUT" -- \
         "${ENVIRONMENT[@]}" sh -c 'trap : INT; cat "$1" | { shift; "$@"; }' - "$SCRIPT" "$SH_PATH" -s -- "$@"
     RC=$?
 }
+# What the fake `choose` answers, and whether it was run.
+tick() { printf '%s\n' "$@" >"$HOME_T/choose.answer"; }
+choose_exit() { echo "$1" >"$HOME_T/choose.exit"; }
+asked() { [ -e "$HOME_T/choose.log" ]; }
+not_asked() { [ ! -e "$HOME_T/choose.log" ]; }
+given() { grep -qxF -- "$1" "$HOME_T/choose.log" 2>/dev/null; }
 version_at() { "$PREFIX/$1" --version 2>/dev/null; }
 # old_install VERSION NAME...: files as an earlier run left them.
 old_install() {
@@ -285,29 +304,100 @@ t_fresh_on_path() {
 }
 
 t_terminal() {
-    fresh; SEND='n\n'; run_tty 100; SEND=
+    fresh; run_tty 100
     is "exit" "$RC" 0
     check "both installed" [ -x "$PREFIX/writfold" -a -x "$PREFIX/writfold-agent" ]
-    check "no Proceed question" out_lacks "Proceed"
-    check "the plugin question, default no" out_has "Run these two commands to add the plugin? [y/N]"
+    check "no question of the script's own" out_lacks "[y/N]"
+    check "the list is asked for" asked
     is "claude not called" "$(claude_calls)" 0
+    check "nothing ticked: says so" out_has "nothing optional was added"
+    check "nothing ticked: no crawler" [ ! -e "$PREFIX/writfold-crawl" ]
     check "colour: 16" out_has "$ESC[22;32m"
     check "the arriving row is rewritten" out_has "downloading"
     screen fresh-tty
-    fresh; SEND='\n'; run_tty 100; SEND=
-    is "enter alone: claude not called" "$(claude_calls)" 0
-    fresh; SEND='y\n'; run_tty 100; SEND=
-    is "yes: exit" "$RC" 0
-    is "yes: exactly the two commands" "$(cat "$HOME_T/claude.log" 2>/dev/null)" "plugin marketplace add writfold-dev/writfold
+}
+
+t_list_arguments() {
+    fresh; run_tty 100
+    check "choose is the first word" [ "$(head -n 1 "$HOME_T/choose.log")" = choose ]
+    check "title" given "Optional"
+    check "the plugin row" given "plugin"
+    check "the crawler row" given "crawl"
+    check "the first command, exactly" given '$ claude plugin marketplace add writfold-dev/writfold'
+    check "the second command, exactly" given '$ claude plugin install writfold@writfold'
+    check "Claude Code's folder" given "Claude Code's own records under ~/.claude; this installer writes nothing there"
+    check "the crawler's path" grep -qF "~/.local/bin/writfold-crawl" "$HOME_T/choose.log"
+    check "the crawler's address" grep -qF "/v9.9.9/writfold-crawl-x86_64-linux-musl and its .sha256" "$HOME_T/choose.log"
+    fresh; EXTRA_ENV=(CLAUDE_CONFIG_DIR="$HOME_T/cc"); run_tty 100
+    check "CLAUDE_CONFIG_DIR: offered, and named" given "Claude Code's own records under ~/cc; this installer writes nothing there"
+}
+
+t_ticked() {
+    fresh; tick plugin; run_tty 100
+    is "plugin: exit" "$RC" 0
+    is "plugin: exactly the two commands" "$(cat "$HOME_T/claude.log" 2>/dev/null)" "plugin marketplace add writfold-dev/writfold
 plugin install writfold@writfold"
-    check "yes: the receipt" out_has "you said yes"
-    screen yes-tty
+    check "plugin: the receipt" out_has "ticked by you"
+    check "plugin: no crawler" [ ! -e "$PREFIX/writfold-crawl" ]
+    check "plugin: nothing said of adding nothing" out_lacks "nothing optional"
+    screen ticked-plugin
+    fresh; tick crawl; run_tty 100
+    is "crawl: exit" "$RC" 0
+    check "crawl: installed" [ -x "$PREFIX/writfold-crawl" ]
+    is "crawl: claude not called" "$(claude_calls)" 0
+    check "crawl: no leftovers" no_leftovers
+    screen ticked-crawl
+    # The rows' order, not the answer's.
+    fresh; tick crawl plugin; run_tty 100
+    is "both: exit" "$RC" 0
+    check "both: the crawler" [ -x "$PREFIX/writfold-crawl" ]
+    is "both: two commands" "$(claude_calls)" 2
+    check "both: the plugin first" bash -c 'grep -n "Claude Code plugin\|writfold-crawl " "$1" | head -n 1 | grep -q plugin' _ "$OUT"
+    screen ticked-both
+}
+
+t_ticked_fails() {
+    fresh; PATH_T="$WORK/claude-fail:$WORK/net-curl:$WORK/bin-all"; tick plugin crawl; run_tty 100
+    check "claude fails: non-zero" [ "$RC" != 0 ]
+    check "claude fails: Writfold stays" [ -x "$PREFIX/writfold" ]
+    check "claude fails: says why" out_has "Error: no such marketplace"
+    check "claude fails: the crawler all the same" [ -x "$PREFIX/writfold-crawl" ]
+    fresh; tick crawl; run_tty 100 --version 7.7.7
+    is "crawler mismatch: exit" "$RC" 1
+    check "crawler mismatch: not installed" [ ! -e "$PREFIX/writfold-crawl" ]
+    check "crawler mismatch: the two files stay" [ -x "$PREFIX/writfold" -a -x "$PREFIX/writfold-agent" ]
+    check "crawler mismatch: says both" out_has "Writfold is installed, and the crawler was not added"
+    check "crawler mismatch: never says nothing was installed" out_lacks "nothing was installed"
+    check "crawler mismatch: no leftovers" no_leftovers
+    screen ticked-crawl-mismatch
+}
+
+t_answer_not_offered() {
+    fresh; PATH_T="$WORK/net-curl:$WORK/bin-all"; tick plugin path crawl; run_tty 100
+    is "exit" "$RC" 0
+    check "says it is ignored" out_has "the list answered 'plugin', which was not offered; ignored"
+    check "what was offered is done" [ -x "$PREFIX/writfold-crawl" ]
+}
+
+t_list_not_drawn() {
+    fresh; choose_exit 2; tick plugin; run_tty 100
+    is "exit 2: exit" "$RC" 0
+    is "exit 2: nothing done" "$(claude_calls)" 0
+    check "exit 2: names both" out_has "the Claude Code plugin (--plugin)"
+    check "exit 2: and the crawler" out_has "the crawler (--crawl)"
+    screen list-not-drawn
+    fresh; choose_exit 130; tick plugin; run_tty 100
+    is "exit 130: exit" "$RC" 130
+    check "exit 130: says so" out_has "stopped by you · Writfold is installed · nothing optional was added"
+    check "exit 130: Writfold stays" [ -x "$PREFIX/writfold" -a -x "$PREFIX/writfold-agent" ]
+    is "exit 130: claude not called" "$(claude_calls)" 0
+    screen list-stopped
 }
 
 t_same_rows() {
-    fresh; PATH_T="$WORK/net-curl:$WORK/bin-all"; run
+    fresh; PATH_T="$WORK/net-curl:$WORK/bin-all"; run --yes
     python3 -I "$TERMINAL" show "$OUT" | sed "s|$ROOM|R|g" >"$WORK/plain.$SH_ID"
-    fresh; PATH_T="$WORK/net-curl:$WORK/bin-all"; run_tty 80
+    fresh; PATH_T="$WORK/net-curl:$WORK/bin-all"; run_tty 80 --yes
     is "tty exit" "$RC" 0
     check "a terminal shows the rows a pipe gets" cmp -s "$WORK/plain.$SH_ID" <(python3 -I "$TERMINAL" show "$OUT" | sed "s|$ROOM|R|g")
 }
@@ -320,7 +410,7 @@ t_colour() {
     is "dumb: exit" "$RC" 0
     check "dumb: no escape" no_escape
     check "dumb: no rewritten row" out_lacks "downloading"
-    check "dumb: no question" out_lacks "[y/N]"
+    check "dumb: no list" not_asked
     check "dumb: says why" out_has "not asked, TERM is dumb"
     fresh; EXTRA_ENV=(COLORTERM=truecolor); run_tty 100 --no-plugin
     check "24-bit green" out_has "$ESC[22;38;2;93;187;116m"
@@ -333,7 +423,7 @@ t_colour() {
 }
 
 t_narrow() {
-    fresh; HOME_T="$ROOM/home"; SEND='n\n'; run_tty 60; SEND=
+    fresh; HOME_T="$ROOM/home"; run_tty 60
     is "exit" "$RC" 0
     check "no row over 60 cells" [ "$(python3 -I "$TERMINAL" widest "$OUT")" -le 60 ]
     screen fresh-60
@@ -347,23 +437,30 @@ t_narrow() {
 t_no_question() {
     fresh; run_tty 100 --yes
     is "--yes: exit" "$RC" 0
-    check "--yes: no question" out_lacks "[y/N]"
+    check "--yes: no list" not_asked
+    check "--yes: says why" out_has "not asked, --yes was given"
     is "--yes: claude not called" "$(claude_calls)" 0
-    fresh; EXTRA_ENV=(CLAUDE_CONFIG_DIR="$HOME_T/cc"); run_tty 100
-    check "CLAUDE_CONFIG_DIR: not offered" out_lacks "[y/N]"
-    check "CLAUDE_CONFIG_DIR: says so" out_has "not offered while CLAUDE_CONFIG_DIR is set"
-    is "CLAUDE_CONFIG_DIR: claude not called" "$(claude_calls)" 0
+    fresh; run_tty 100 --core
+    check "--core: no list" not_asked
+    check "--core: says why" out_has "not asked, Core alone"
+    fresh; run_piped
+    check "no terminal: no list" not_asked
+    fresh; run_tty 100 --no-plugin --crawl
+    check "nothing to offer: no list" not_asked
+    check "nothing to offer: no row about it" out_lacks "not asked"
     fresh; run_tty 100 --no-plugin
-    check "--no-plugin: no question" out_lacks "[y/N]"
-    check "--no-plugin: not mentioned as missing" out_lacks "Claude Code plugin ("
+    check "--no-plugin: the list has no plugin row" bash -c '! grep -qxF plugin "$1"' _ "$HOME_T/choose.log"
+    check "--no-plugin: and has the crawler" given crawl
     # Output sent to a file, with a terminal present.
     fresh; environment
     python3 -I "$TERMINAL" run 100 "$ROOM/tty" -- "${ENVIRONMENT[@]}" sh -c 'exec "$@" >"$0"' "$OUT" "$SH_PATH" "$SCRIPT"
     is "output to a file: exit" "$?" 0
-    check "output to a file: nothing asked" [ -z "$(cat "$ROOM/tty")" ]
+    check "output to a file: no list" not_asked
     check "output to a file: no escape" no_escape
     fresh; PATH_T="$WORK/net-curl:$WORK/bin-all"; run_tty 100
-    check "no claude: no question" out_lacks "[y/N]"
+    check "no claude: no plugin row" bash -c '! grep -qxF plugin "$1"' _ "$HOME_T/choose.log"
+    fresh; old_install 9.9.8 writfold writfold-agent; run_tty 100
+    check "update: no list" not_asked
 }
 
 t_plugin_flag() {
@@ -651,7 +748,9 @@ t_dry_run() {
     is "nothing else in home but the fake claude's log" "$(cd "$HOME_T" && find . -type f | sort | tr '\n' ' ')" \
         "./.local/bin/writfold ./.local/bin/writfold-agent ./.local/bin/writfold-crawl ./claude.log "
     fresh; before="$(state_of)"; run_tty 100 --dry-run
-    check "on a terminal: names the offer" out_has "only if you answer y"
+    check "on a terminal: names the offer" out_has "each only if you tick it"
+    check "on a terminal: names the crawler's file" out_has "writfold-crawl-x86_64-linux-musl"
+    check "on a terminal: no list" not_asked
 }
 
 # The fake tool presses Ctrl+C (the whole process group gets it) at its step.
@@ -684,11 +783,6 @@ t_interrupt() {
     check "rename: the receipt, then the stop" out_has "stopped by you · Writfold is installed"
     check "rename: no leftovers" no_leftovers
     screen stopped-renaming
-    fresh; SEND='\x03'; run_tty 100; SEND=
-    is "question: exit" "$RC" 130
-    check "question: installed" [ -x "$PREFIX/writfold" -a -x "$PREFIX/writfold-agent" ]
-    check "question: says so" out_has "Writfold is installed · nothing optional was added"
-    is "question: claude not called" "$(claude_calls)" 0
     fresh; tool "$ROOM/bin" claude 'kill -INT 0; sleep 1'; PATH_T="$ROOM/bin:$PATH_T"; run --plugin
     is "plugin: exit" "$RC" 130
     check "plugin: installed" [ -x "$PREFIX/writfold" ]
@@ -765,6 +859,7 @@ t_static() {
     check "dash -n" dash -n "$SRC"
     check "bash -n" bash -n "$SRC"
     check "no sudo invocation in the script" bash -c '! grep -nE "(^|[;&|[:space:]])sudo[[:space:]]+[a-z-]" "$1" | grep -v "^[0-9]*:#" | grep -v "without sudo\|uses sudo"' _ "$SRC"
+    check "reads no key: nothing is read from the terminal" bash -c '! grep -v "^ *#" "$1" | grep -E "read [^|]*</dev/tty"' _ "$SRC"
     check "no terminal mode: stty is only asked the size" bash -c '! grep -v "^ *#" "$1" | grep -E "stty" | grep -v "stty size </dev/tty"' _ "$SRC"
     check "last line is the guarded call" [ "$(tail -n 1 "$SRC")" = '{ main "$@"; }' ]
     check "the header's steps are in main" steps_are_in_main
@@ -794,7 +889,7 @@ JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
 mkdir -p "$WORK/r" "$WORK/logs"
 
 one() { # one SHELL_ID SHELL_NAME SHELL_PATH TEST
-    SH_ID="$1" SH_NAME="$2" SH_PATH="$3" NAME="$4" SEND=""
+    SH_ID="$1" SH_NAME="$2" SH_PATH="$3" NAME="$4"
     LOG="$WORK/logs/$SH_ID.$NAME"
     : >"$LOG"
     "$NAME"

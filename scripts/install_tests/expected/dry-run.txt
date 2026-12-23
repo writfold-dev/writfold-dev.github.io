@@ -18,7 +18,7 @@
   expects  writfold
            334b7bdc4d4c8d060173b4cbad7f302601916c9dffc7ceddd9e7790dbe517d25
            writfold-agent
-           29860f1d6046e00180060b099a2ebe7eba7e2c08d772a9d85a1eb67d76389648
+           c2bdae2f9355761dc965cb800a0853bd881f93d174dbedb1f2e2cc78d9e5c84a
            writfold-crawl
            b25eebf77bcedf8223c051705866a5023dd28d516c4258785f3565880761f9f5
   creates  ~/.local/bin

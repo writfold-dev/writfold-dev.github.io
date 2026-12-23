@@ -10,8 +10,8 @@
 
 ● writfold         verified · sha256 334b…7d25
   ⎿ installed · 1 file · 1.1 MiB · it runs from ~/.local/bin
-  ⎿ not asked, there is no terminal: the Claude Code plugin (--plugin) · the
-    crawler (--crawl)
+  ⎿ not asked, Core alone: the Claude Code plugin (--plugin) ·
+    the crawler (--crawl)
 
 ◆ Writfold Core 9.9.9 is installed
   ⎿ ~/.local/bin/writfold

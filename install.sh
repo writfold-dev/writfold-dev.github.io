@@ -20,12 +20,15 @@
 #                     installed
 #   8. stage_files    write each beside its place and run it with --version
 #   9. place_files    rename them into place (signals are held meanwhile)
-#  10. optional_step  the Claude Code plugin, only if you say yes
+#  10. optional_step  on a fresh install on a terminal, one list of optional
+#                     things, drawn by `writfold-agent choose`; nothing in it
+#                     is done unless you tick it
 #  11. show_done      where it is, and the one next step
 #
-# It never uses sudo, never edits shell startup files, sets no terminal
-# mode, and writes nothing under Claude Code's folder itself: the plugin step
-# runs the `claude` command, and only if you answer "y" or pass --plugin.
+# It never uses sudo, never edits shell startup files, reads no key, sets no
+# terminal mode, and writes nothing under Claude Code's folder itself: the
+# plugin step runs the `claude` command, and only if you tick its row or pass
+# --plugin.
 # --dry-run lists every address and path without touching any of them.
 #
 # Everything runs from main(), called on the last line, so a download that
@@ -262,8 +265,22 @@ refuse_early() {
     refuse "$1" "$2" "${3:-}" "nothing was downloaded and nothing was written"
 }
 
+# What a refusal leaves; only the crawler is fetched once Writfold is there.
 as_it_was() {
-    printf 'nothing was installed: %s is as it was' "$(short "$install_dir")"
+    if [ "$placed" = yes ]; then
+        printf 'Writfold is installed, and the crawler was not added'
+    else
+        printf 'nothing was installed: %s is as it was' "$(short "$install_dir")"
+    fi
+}
+
+# The same, where the download itself is wrong.
+keep_out() {
+    if [ "$placed" = yes ]; then
+        printf '%s; the download is deleted. Do not install this file by hand.' "$(as_it_was)"
+    else
+        printf 'nothing was installed, and the downloads are deleted. Do not install this file by hand.'
+    fi
 }
 
 on_signal() {
@@ -275,6 +292,7 @@ on_signal() {
     case "$stage" in
         start) sub "$C_AMBER" "$who $SEP nothing was installed $SEP nothing was written" ;;
         install) sub "$C_AMBER" "$who $SEP nothing was installed $SEP the downloads are deleted $SEP $(short "$install_dir") is as it was" ;;
+        extra) sub "$C_AMBER" "$who $SEP Writfold is installed $SEP the crawler was not added $SEP the downloads are deleted" ;;
         plugin)
             sub "$C_AMBER" "$who $SEP Writfold is installed $SEP to add the plugin, run:"
             more "" "$(nb "$MARKETPLACE_CMD")"
@@ -328,9 +346,9 @@ Options (after: ... | sh -s --)
   --core           Only writfold: the project memory and the hooks for
                    Claude Code, without the coding agent.
   --crawl          Also writfold-crawl, the crawler.
-  --plugin         Also the Claude Code plugin, without asking.
-  --no-plugin      Never run the plugin step and never ask about it.
-  --yes            Ask nothing.
+  --plugin         Also the Claude Code plugin, without the list.
+  --no-plugin      Neither add the plugin nor offer it.
+  --yes            Show no list.
   --version V      Release V instead of $WRITFOLD_DEFAULT_VERSION.
   --prefix DIR     Put the files in DIR. Default: \$HOME/.local/bin
   --help           Show this help.
@@ -347,8 +365,9 @@ Environment:
   NO_COLOR, WRITFOLD_ASCII=1          No colour; plain ASCII.
 
 The plugin step makes Claude Code write under its own folder
-(\$CLAUDE_CONFIG_DIR, else ~/.claude). It is asked about only on a first
-install on a terminal, and not when CLAUDE_CONFIG_DIR is set.
+(\$CLAUDE_CONFIG_DIR, else ~/.claude). A first install on a terminal ends
+with a list of optional things, each unticked; without one, nothing is added
+unless its option is given.
 EOF
 }
 
@@ -690,6 +709,28 @@ listed() {
     row "  $pad" "  $C_DIM$pad$C_OFF" 11 "" "$2"
 }
 
+# What a run on a terminal would offer after the install.
+offered_in_dry_run() {
+    [ "$offer_plugin$offer_crawl" != nono ] || return 0
+    case "$left_why" in
+        ""|"there is no terminal") ;;
+        *) return 0 ;;
+    esac
+    listed offers "on a terminal, after the install, each only if you tick it:"
+    if [ "$offer_plugin" = yes ]; then
+        listed "" "Claude Code plugin:"
+        listed "" "$MARKETPLACE_CMD"
+        listed "" "$PLUGIN_CMD"
+        listed "" "claude writes under $(short "$claude_dir")"
+    fi
+    if [ "$offer_crawl" = yes ]; then
+        listed "" "the crawler:"
+        listed "" "writfold-crawl-$PLATFORM_SUFFIX"
+        listed "" "and its .sha256"
+        listed "" "$(short "$install_dir/writfold-crawl")$(size_after writfold-crawl)"
+    fi
+}
+
 show_dry_run() {
     [ "$mode" = fresh ] || blank
     listed fetches "$base/v$version/"
@@ -722,16 +763,12 @@ show_dry_run() {
         [ ! -e "$install_dir/$name" ] || is="replaces $(number_of "$install_dir/$name")"
         listed "" "$(short "$install_dir/$name")  $is $SEP mode 755"
     done
-    if [ "$plugin_plan" != no ]; then
-        if [ "$plugin_plan" = run ]; then
-            listed runs "$MARKETPLACE_CMD"
-        else
-            listed offers "on a terminal, after the install, only if you answer y:"
-            listed "" "$MARKETPLACE_CMD"
-        fi
+    if [ "$plugin_plan" = run ]; then
+        listed runs "$MARKETPLACE_CMD"
         listed "" "$PLUGIN_CMD"
         listed "" "claude writes under $(short "$claude_dir")"
     fi
+    offered_in_dry_run
     row "  " "  " 2 "$C_DIM" "nothing else is read or written"
     sub "$C_GOOD" "dry run $SEP nothing was downloaded and nothing was written"
 }
@@ -752,9 +789,10 @@ disk_of() {
 room_for() {
     [ -n "$1" ] || return 0
     [ "${1##* }" -lt "$2" ] || return 0
+    left="nothing was downloaded and nothing was written"
+    [ "$placed" = no ] || left="$(as_it_was)"
     refuse "not enough space in $(short "$3")" "$4" \
-        "needed $(mib $(($2 * 1024))), free $(mib $((${1##* } * 1024)))" \
-        "nothing was downloaded and nothing was written"
+        "needed $(mib $(($2 * 1024))), free $(mib $((${1##* } * 1024)))" "$left"
 }
 
 # The downloads and the files written from them are there at once, so one
@@ -814,6 +852,7 @@ download() {
             fi
             without="run it again with $(nb "-s -- --core --version $version") for Core alone"
             [ "$1" = writfold-agent ] || without="run it again without --crawl"
+            [ "$placed" = no ] || without="run the same command again later, and leave the crawler unticked"
             refuse "release v$version has no $1" "$without" "$2" "$(as_it_was)" ;;
     esac
     refuse "the download failed ($reason)" "check the network, then run the same command again" \
@@ -830,7 +869,7 @@ check_length() {
     file_row "$C_BAD" "$1" "$C_BAD" "wrong length"
     refuse "$1 is not as long as release v$version's" "run it again; if it fails again, report it at $(nb "github.com/$REPO/issues")" \
         "expected $wanted bytes, received $got" \
-        "nothing was installed, and the downloads are deleted. Do not install this file by hand."
+        "$(keep_out)"
 }
 
 # check_file NAME: the download against its release .sha256 file and, for the
@@ -844,7 +883,6 @@ check_file() {
     actual="$(sha256_of "$asset")"
     pin="$(pin_of "$1")"
     report="run it again; if it fails again, report it at $(nb "github.com/$REPO/issues")"
-    keep_out="nothing was installed, and the downloads are deleted. Do not install this file by hand."
     if [ "${#expected}" != 64 ]; then
         file_row "$C_BAD" "$1" "$C_BAD" "does not match"
         refuse "the .sha256 file of $1 does not start with a SHA-256" "$report" "$(as_it_was)"
@@ -866,14 +904,14 @@ check_file() {
             why="$carries; the release's .sha256 file says $expected"
         fi
         refuse "$1 is not the file release v$version describes" "$report" \
-            "expected  $wanted" "received  $actual" "$why" "$keep_out"
+            "expected  $wanted" "received  $actual" "$why" "$(keep_out)"
     fi
     printf '%s\n' "$actual" >"$asset.ok"
     file_row "$C_GOOD" "$1" "$C_DIM" "verified $SEP sha256 $(ends "$actual")"
 }
 
 fetch_files() {
-    stage=install
+    [ "$stage" = extra ] || stage=install
     make_tmp
     for name in $files; do
         url="$base/v$version/$name-$PLATFORM_SUFFIX"
@@ -975,7 +1013,9 @@ receipt() {
             sum_sizes
             size=" $SEP $(mib "$total_bytes")"
         fi
-        sub "$C_GOOD" "installed $SEP $(files_word "$total")$size $SEP $runs from $where"
+        by=""
+        [ "$stage" != installed ] || [ "${ticked_crawl:-no}" = no ] || by=" $SEP ticked by you"
+        sub "$C_GOOD" "installed $SEP $(files_word "$total")$size $SEP $runs from $where$by"
     fi
     for name in $files; do
         said="$(clean "$(version_of "$install_dir/$name")")"
@@ -988,7 +1028,8 @@ receipt() {
 
 # ---- The optional step ---------------------------------------------------
 
-# Sets plugin_plan (run, ask or no) and left_why (why it is not asked).
+# Sets plugin_plan (run or no), what the list would offer (offer_plugin,
+# offer_crawl) and left_why (why there is no list). An update offers nothing.
 plan_optional() {
     if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
         claude_dir="$CLAUDE_CONFIG_DIR"
@@ -997,38 +1038,61 @@ plan_optional() {
     fi
     claude_here=no
     ! have claude || claude_here=yes
-    plugin_plan=no; left_why=""
-    if [ "$plugin" = yes ]; then
-        plugin_plan=run
-    elif [ "$plugin" = no ] || [ "$mode" = update ] || [ "$claude_here" = no ]; then
-        :
-    elif [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
-        left_why=config
-    elif [ "$assume_yes" = yes ]; then
+    plugin_plan=no; offer_plugin=no; offer_crawl=no; left_why=""
+    [ "$plugin" != yes ] || plugin_plan=run
+    [ "$mode" = fresh ] || return 0
+    [ "$plugin" != ask ] || [ "$claude_here" = no ] || offer_plugin=yes
+    [ "$crawl" = yes ] || [ -e "$install_dir/writfold-crawl" ] || offer_crawl=yes
+    if [ "$assume_yes" = yes ]; then
         left_why="--yes was given"
+    elif [ "$core" = yes ]; then
+        left_why="Core alone"
     elif [ "${TERM:-}" = dumb ]; then
         left_why="TERM is dumb"
-    elif [ "$out_tty" = yes ] && (: </dev/tty) 2>/dev/null; then
-        plugin_plan=ask
-    else
+    elif [ "$out_tty" != yes ] || ! (: </dev/tty) 2>/dev/null; then
         left_why="there is no terminal"
     fi
 }
 
-# Under `curl | sh` standard input is the script itself, so the one question
-# is asked and answered on /dev/tty. Default: no.
-ask_plugin() {
-    blank
-    sub "$C_DIM" "$(nb "$MARKETPLACE_CMD")"
-    sub "$C_DIM" "$(nb "$PLUGIN_CMD")"
-    sub "$C_DIM" "Claude Code writes its own records under $(short "$claude_dir")"
-    printf '  %s ' "Run these two commands to add the plugin? [y/N]" >/dev/tty
-    answer=""
-    read -r answer </dev/tty || answer=""
-    case "$answer" in
-        y|Y|yes|Yes|YES) return 0 ;;
-    esac
-    return 1
+# The list is drawn by the agent that was just checked and installed. Every
+# word of every row is here; the answer is the ticked ids, one a line, and
+# this script does the rest. The agent reads the keys from the terminal.
+ask_list() {
+    set -- --title Optional --lead "Writfold is installed. Add anything else?" \
+        --note "None of these is needed to start."
+    if [ "$offer_plugin" = yes ]; then
+        set -- "$@" --row plugin "Claude Code plugin" \
+            "hooks and skills, so Claude Code works under a project's rules" \
+            --does plugin runs "\$ $MARKETPLACE_CMD" \
+            --does plugin "" "\$ $PLUGIN_CMD" \
+            --does plugin writes "Claude Code's own records under $(short "$claude_dir"); this installer writes nothing there"
+    fi
+    if [ "$offer_crawl" = yes ]; then
+        set -- "$@" --row crawl "The crawler" \
+            "fetches web pages into a snapshot store a KB can cite" \
+            --does crawl fetches "$base/v$version/writfold-crawl-$PLATFORM_SUFFIX and its .sha256" \
+            --does crawl writes "$(short "$install_dir/writfold-crawl")$(size_after writfold-crawl)"
+    fi
+    make_tmp
+    code=0
+    "$install_dir/writfold-agent" choose "$@" </dev/null >"$TMP_DIR/picked" 2>"$TMP_DIR/choose" || code=$?
+}
+
+# size_after NAME: " · 2.9 MiB", or nothing when the size is not known.
+size_after() {
+    bytes="$(size_of "$1")"
+    [ -z "$bytes" ] || printf ' %s %s' "$SEP" "$(mib "$bytes")"
+}
+
+# The crawler, by the same steps as the files before it.
+add_crawler() {
+    kept="$files"
+    files="writfold-crawl"; total=1; stage=extra
+    check_space
+    fetch_files
+    stage_files
+    place_files
+    files="$kept writfold-crawl"
 }
 
 # plugin_head COLOUR: the block's head and the two commands it is about.
@@ -1070,45 +1134,59 @@ run_plugin() {
     stage=installed
 }
 
-# The row that names what was not added, and the flag for it.
-left_row() {
-    [ "$mode" = fresh ] || return 0
-    with_plugin=no; with_crawl=no
-    [ "$plugin" = no ] || [ "$claude_here" = no ] || [ "$left_why" = config ] \
-        || [ "${plugin_added:-no}" = yes ] || with_plugin=yes
-    [ -e "$install_dir/writfold-crawl" ] || with_crawl=yes
-    if [ -n "$left_why" ] && [ "$left_why" != config ] && [ "$with_plugin" = yes ]; then
-        list="the Claude Code plugin (--plugin)"
-        [ "$with_crawl" = no ] || list="$list $SEP the crawler (--crawl)"
-        sub "$C_DIM" "not asked, $left_why: $list"
-        return 0
-    fi
-    [ "$left_why" != config ] \
-        || sub "$C_DIM" "the Claude Code plugin is not offered while CLAUDE_CONFIG_DIR is set $SEP --plugin adds it"
-    if [ "$with_plugin$with_crawl" = yesyes ]; then
-        flags="$(nb "-s -- --plugin"), or --crawl"
-    elif [ "$with_plugin" = yes ]; then
-        flags="$(nb "-s -- --plugin")"
-    elif [ "$with_crawl" = yes ] && [ "${plugin_added:-no}" = no ]; then
-        flags="$(nb "-s -- --crawl")"
-    else
-        return 0
-    fi
+# not_asked_row WHY: what was not offered, and the flag for each.
+not_asked_row() {
+    list=""
+    [ "$offer_plugin" != yes ] || list="$(nb "the Claude Code plugin (--plugin)")"
+    [ "$offer_crawl" != yes ] || list="$list${list:+ $SEP }$(nb "the crawler (--crawl)")"
+    sub "$C_DIM" "not asked, $1: $list"
+}
+
+nothing_added_row() {
+    case "$offer_plugin$offer_crawl" in
+        yesyes) flags="$(nb "-s -- --plugin"), or --crawl" ;;
+        yesno) flags="$(nb "-s -- --plugin")" ;;
+        *) flags="$(nb "-s -- --crawl")" ;;
+    esac
     sub "$C_DIM" "nothing optional was added $SEP later: the same command with $flags"
+}
+
+# Do what was ticked, in the rows' order. An id that was not offered does
+# nothing.
+list_step() {
+    ask_list
+    case "$code" in
+        0) ;;
+        130)
+            # The list took Ctrl+C as a key and removed its rows.
+            sub "$C_AMBER" "stopped by you $SEP Writfold is installed $SEP nothing optional was added"
+            exit 130 ;;
+        *)
+            not_asked_row "the list could not be drawn"
+            return 0 ;;
+    esac
+    ticked_plugin=no; ticked_crawl=no
+    while IFS= read -r answer; do
+        case "$answer:$offer_plugin:$offer_crawl" in
+            plugin:yes:*) ticked_plugin=yes ;;
+            crawl:*:yes) ticked_crawl=yes ;;
+            *) sub "$C_WARN" "the list answered '$(clean "$answer")', which was not offered; ignored" ;;
+        esac
+    done <"$TMP_DIR/picked"
+    [ "$ticked_plugin$ticked_crawl" != nono ] || nothing_added_row
+    [ "$ticked_plugin" = no ] || run_plugin "ticked by you"
+    [ "$ticked_crawl" = no ] || add_crawler
 }
 
 optional_step() {
     plugin_added=no
-    case "$plugin_plan" in
-        run) run_plugin "asked for with --plugin" ;;
-        ask)
-            if ask_plugin; then
-                run_plugin "you said yes"
-            else
-                left_row
-            fi ;;
-        *) left_row ;;
-    esac
+    [ "$plugin_plan" != run ] || run_plugin "asked for with --plugin"
+    [ "$offer_plugin$offer_crawl" != nono ] || return 0
+    if [ -n "$left_why" ]; then
+        not_asked_row "$left_why"
+    else
+        list_step
+    fi
 }
 
 # ---- The last rows -------------------------------------------------------

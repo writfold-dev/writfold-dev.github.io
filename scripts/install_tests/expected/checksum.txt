@@ -15,7 +15,7 @@
 ● writfold-agent   does not match
   ⎿ ✗ not installed: writfold-agent is not the file release v9.9.9 describes
     expected  0000000000000000000000000000000000000000000000000000000000000001
-    received  29860f1d6046e00180060b099a2ebe7eba7e2c08d772a9d85a1eb67d76389648
+    received  c2bdae2f9355761dc965cb800a0853bd881f93d174dbedb1f2e2cc78d9e5c84a
     expected is what this installer carries for v9.9.9; the release's .sha256
     file says what was received
     nothing was installed, and the downloads are deleted. Do not install this
