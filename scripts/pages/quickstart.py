@@ -36,7 +36,7 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
         {command('writfold kb init')}
         <details id="claude" class="sample" open>
           <summary>Using Claude Code?</summary>
-          <p>The installer asks before adding the plugin. Its {guide('hooks', 'hooks')} bring your project brief, last checkpoint and unfinished checks into each session, and restore your place when Claude shortens a long conversation. The hooks never call a model. They guard the calls Claude Code shows them; they are not a lock.</p>
+          <p>The installer offers the plugin in a list, unticked. Its {guide('hooks', 'hooks')} bring your project brief, last checkpoint and unfinished checks into each session, and restore your place when Claude shortens a long conversation. The hooks never call a model. They guard the calls Claude Code shows them; they are not a lock.</p>
         </details>''')}
 {chapter('walkthrough', 'Walkthrough', 'A real change, across two clones.', f'''<p>A small Rust service, <strong>Harbor</strong>. These commands are highlights from a <a href="{EXAMPLES}story-demo.sh">runnable demo</a>, not a script for an empty repository.</p>
         <h3>Find the decision.</h3>

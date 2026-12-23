@@ -7,7 +7,7 @@
   writfold-agent   1.6 MiB  the coding agent that `writfold` starts
 
 ● writfold         verified · sha256 334b…7d25
-● writfold-agent   verified · sha256 2986…9648
+● writfold-agent   verified · sha256 c2bd…c84a
   ⎿ installed · 2 files · 2.8 MiB · both run from ~/.local/bin
   ⎿ nothing optional was added · later: the same command with -s -- --crawl
 

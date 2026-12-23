@@ -2,7 +2,7 @@
   ⎿ updates the three Writfold files in ~/.local/bin · adds nothing · asks
     nothing
 ● writfold         verified · sha256 334b…7d25
-● writfold-agent   verified · sha256 2986…9648
+● writfold-agent   verified · sha256 c2bd…c84a
 ● writfold-crawl   verified · sha256 b25e…f9f5
   ⎿ updated · 3 files · 9.9.8 → 9.9.9
   ⎿ ~/.local/bin is not on your PATH, and no startup file was edited
