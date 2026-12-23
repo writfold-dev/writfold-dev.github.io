@@ -1,0 +1,5 @@
+◆ Writfold 9.9.9 · install
+  ⎿ ✗ not installed: ~/ro is not a folder you can write
+    this installer never uses sudo
+    nothing was downloaded and nothing was written
+    next: add -s -- --prefix DIR for a folder you own

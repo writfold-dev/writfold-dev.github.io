@@ -1,0 +1,5 @@
+◆ Writfold 9.9.9 · install
+  ⎿ ✗ not installed: this is macOS on arm64
+    Writfold ships one build, for Linux on x86_64, which includes WSL2
+    nothing was downloaded and nothing was written
+    next: run the same command in a Linux x86_64 machine or container

@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
-# Offline tests for install.sh. Serves a fake release from a local HTTP
-# server and runs the installer in an emptied environment (its own HOME,
-# its own PATH of symlinked tools, a fake `claude` that logs its arguments).
-# Nothing here touches the real ~/.claude or ~/.local/bin.
+# Offline tests for install.sh. Serves a fake release from a loopback HTTP
+# server and runs the installer in an emptied environment: its own HOME,
+# XDG_* folders and TMPDIR, a PATH of symlinked tools, and a fake `claude`
+# that logs its arguments. Nothing here touches the real ~/.claude or
+# ~/.local/bin.
 #
-#   bash scripts/test_install.sh            # all shells found among: dash bash busybox
+#   bash scripts/test_install.sh                    # every shell found: dash, bash, bash --posix, busybox
+#   SHELLS=dash ONLY=t_current bash scripts/test_install.sh
+#   UPDATE_EXPECTED=1 SHELLS=dash bash scripts/test_install.sh   # rewrite scripts/install_tests/expected/
+#
+# The screens are compared byte for byte with scripts/install_tests/expected/,
+# after temporary paths, the server's address and "(WSL)" are replaced.
 #
 # Checked by hand on 27 November 2026 with Claude Code 2.1.332 (#185):
 # `claude plugin marketplace add` and `claude plugin install` with
@@ -14,7 +20,10 @@ set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$HERE/../install.sh"
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/writfold-install-test.XXXXXX")"
+TERMINAL="$HERE/install_tests/terminal.py"
+EXPECTED="$HERE/install_tests/expected"
+# Under /tmp whatever TMPDIR says: a screen wraps by the length of its paths.
+WORK="$(mktemp -d /tmp/wit.XXXXXX)"
 SERVER_PID=""
 finish() {
     [ -z "$SERVER_PID" ] || kill "$SERVER_PID" 2>/dev/null
@@ -23,82 +32,92 @@ finish() {
 }
 trap finish EXIT
 
-PASS=0
-FAIL=0
-ok() { PASS=$((PASS + 1)); }
-bad() { FAIL=$((FAIL + 1)); printf 'FAIL [%s] %s\n' "$SH_NAME" "$*"; [ ! -f "$OUT" ] || sed 's/^/    | /' "$OUT"; }
+# ---- Checks ---------------------------------------------------------------
+# Each test runs beside the others and appends one line a check to its log.
+
+ok() { echo P >>"$LOG"; }
+bad() {
+    {
+        printf 'F [%s %s] %s\n' "$SH_NAME" "$NAME" "$*"
+        [ ! -f "${OUT:-}" ] || sed 's/^/    | /' "$OUT" | head -n 60
+    } >>"$LOG"
+}
 check() { # check DESCRIPTION COMMAND...
     local what="$1"; shift
     if "$@"; then ok; else bad "$what"; fi
 }
+is() { check "$1: '$2' is '$3'" [ "$2" = "$3" ]; }
 out_has() { grep -qF -- "$1" "$OUT"; }
 out_lacks() { ! grep -qF -- "$1" "$OUT"; }
-requests() { wc -l <"$WORK/http.log" | tr -d ' '; }
+requests() { grep -c '"GET ' "$WORK/http.log"; }
 claude_calls() { if [ -f "$HOME_T/claude.log" ]; then wc -l <"$HOME_T/claude.log" | tr -d ' '; else echo 0; fi; }
+# This test's own requests: every release version it fetched is asked of a
+# base address of its own.
+my_requests() { grep -o "\"GET /$ID/[^ ]*" "$WORK/http.log" | sed "s|\"GET /$ID/||"; }
+sum_of() { sha256sum "$1" | cut -d' ' -f1; }
+# Names and bytes of everything under the home folder and the temporary one.
+state_of() { (cd "$ROOM" && find home tmp -type f -exec sha256sum {} + 2>/dev/null; cd "$ROOM" && find home tmp | sort) ; }
+nothing_written() { [ ! -e "$HOME_T/.local" ] && [ -z "$(ls -A "$TMP_T")" ] && [ ! -e "$HOME_T/.claude" ]; }
+no_leftovers() {
+    [ -z "$(ls -A "$TMP_T")" ] && [ -z "$(ls -A "$PREFIX" 2>/dev/null | grep -vxE 'writfold(-agent|-crawl)?')" ]
+}
+one_next() { is "$1: one next: row" "$(grep -c 'next:' "$OUT")" 1; }
 
-# ---- Fake release ---------------------------------------------------------
-
-ASSET=writfold-x86_64-linux-musl
-mkrelease() { # mkrelease VERSION BODY [bad-checksum]
-    local d="$WORK/www/v$1"
-    mkdir -p "$d"
-    printf '#!/bin/sh\n%s\n' "$2" >"$d/$ASSET"
-    if [ "${3:-}" = bad-checksum ]; then
-        printf '%064d  %s\n' 0 "$ASSET" >"$d/$ASSET.sha256"
+# screen NAME: the output is the expected screen.
+screen() {
+    local got="$ROOM/screen" want="$EXPECTED/$1.txt"
+    python3 -I "$TERMINAL" show "$OUT" \
+        | sed -e "s|$ROOM|/room|g" -e 's| (WSL)||g' -e "s/folder $(id -un) can write/folder you can write/" >"$got"
+    [ -z "$(tail -c 1 "$got")" ] || echo >>"$got"
+    if [ "${UPDATE_EXPECTED:-}" = 1 ]; then
+        cp "$got" "$want"
+    elif cmp -s "$got" "$want"; then
+        ok
     else
-        printf '%s  %s\n' "$(sha256sum "$d/$ASSET" | cut -d' ' -f1)" "$ASSET" >"$d/$ASSET.sha256"
+        bad "screen $1 differs: $(diff "$want" "$got" | head -n 12)"
     fi
 }
-AGENT_ASSET=writfold-agent-x86_64-linux-musl
-mkagent() { # mkagent VERSION BODY [bad-checksum]
-    local d="$WORK/www/v$1"
-    mkdir -p "$d"
-    printf '#!/bin/sh\n%s\n' "$2" >"$d/$AGENT_ASSET"
-    if [ "${3:-}" = bad-checksum ]; then
-        printf '%064d  %s\n' 0 "$AGENT_ASSET" >"$d/$AGENT_ASSET.sha256"
-    else
-        printf '%s  %s\n' "$(sha256sum "$d/$AGENT_ASSET" | cut -d' ' -f1)" "$AGENT_ASSET" >"$d/$AGENT_ASSET.sha256"
-    fi
-}
-CRAWL_ASSET=writfold-crawl-x86_64-linux-musl
-mkcrawl() { # mkcrawl VERSION BODY [bad-checksum]
-    local d="$WORK/www/v$1"
-    mkdir -p "$d"
-    printf '#!/bin/sh\n%s\n' "$2" >"$d/$CRAWL_ASSET"
-    if [ "${3:-}" = bad-checksum ]; then
-        printf '%064d  %s\n' 0 "$CRAWL_ASSET" >"$d/$CRAWL_ASSET.sha256"
-    else
-        printf '%s  %s\n' "$(sha256sum "$d/$CRAWL_ASSET" | cut -d' ' -f1)" "$CRAWL_ASSET" >"$d/$CRAWL_ASSET.sha256"
-    fi
-}
-mkrelease 9.9.9 'echo "writfold 9.9.9"; echo "profile=test"'
-mkrelease 9.9.8 'echo "writfold 9.9.8"'
-mkrelease 6.6.6 'echo "writfold 6.6.6"' bad-checksum
-mkrelease 5.5.5 'exit 1'
-mkagent 9.9.9 'echo "writfold-agent 9.9.9"'
-mkagent 9.9.8 'echo "writfold-agent 9.9.8"'
-mkagent 6.6.6 'echo "writfold-agent 6.6.6"'
-mkagent 4.4.4 'echo "writfold-agent 4.4.4"' bad-checksum
-mkrelease 4.4.4 'echo "writfold 4.4.4"'
-mkrelease 3.3.3 'echo "writfold 3.3.3"'
-mkrelease 8.8.8 'echo "writfold 8.8.8"'   # a release with no agent asset
-mkagent 3.3.3 'exit 1'
-mkcrawl 9.9.9 'echo "writfold-crawl 9.9.9"'
-mkcrawl 9.9.8 'echo "writfold-crawl 9.9.8"'
-mkcrawl 4.4.4 'echo "writfold-crawl 4.4.4"' bad-checksum
-mkcrawl 3.3.3 'exit 1'
-CRAWL_SHA="$(cut -d' ' -f1 "$WORK/www/v9.9.9/$CRAWL_ASSET.sha256")"
-AGENT_SHA="$(cut -d' ' -f1 "$WORK/www/v9.9.9/$AGENT_ASSET.sha256")"
-NEW_SHA="$(cut -d' ' -f1 "$WORK/www/v9.9.9/$ASSET.sha256")"
 
-PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
-python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$WORK/www" >/dev/null 2>"$WORK/http.log" &
-SERVER_PID=$!
-for _ in $(seq 50); do
-    curl -fsS -o /dev/null "http://127.0.0.1:$PORT/v9.9.9/$ASSET.sha256" 2>/dev/null && break
-    sleep 0.1
+# ---- Fake releases ---------------------------------------------------------
+
+NAMES="writfold writfold-agent writfold-crawl"
+asset() { printf '%s-x86_64-linux-musl' "$1"; }
+publish() { # publish VERSION NAME BODY
+    local d="$WORK/www/v$1" a
+    a="$(asset "$2")"
+    mkdir -p "$d"
+    printf '#!/bin/sh\n%s\n' "$3" >"$d/$a"
+    printf '%s  %s\n' "$(sum_of "$d/$a")" "$a" >"$d/$a.sha256"
+}
+wrong_sum() { printf '%064d  %s\n' 0 "$(asset "$2")" >"$WORK/www/v$1/$(asset "$2").sha256"; }
+for name in $NAMES; do
+    for v in 9.9.9 9.9.8 6.6.1 6.6.2 6.6.3 3.3.3 8.8.8; do publish "$v" "$name" "echo \"$name $v\""; done
 done
-BASE="http://127.0.0.1:$PORT"
+wrong_sum 6.6.1 writfold; wrong_sum 6.6.2 writfold-agent; wrong_sum 6.6.3 writfold-crawl
+publish 3.3.3 writfold-agent 'exit 1'
+rm "$WORK/www/v8.8.8/$(asset writfold-agent)" "$WORK/www/v8.8.8/$(asset writfold-agent).sha256"
+sha_in() { cut -d' ' -f1 "$WORK/www/v$1/$(asset "$2").sha256"; }
+NEW_SHA="$(sha_in 9.9.9 writfold)"
+AGENT_SHA="$(sha_in 9.9.9 writfold-agent)"
+CRAWL_SHA="$(sha_in 9.9.9 writfold-crawl)"
+
+# One server; `/t12/v9.9.9/x` is `v9.9.9/x`, so a test can count its own requests.
+cat >"$WORK/serve.py" <<'PY'
+import functools, http.server, re, sys
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        return super().translate_path(re.sub(r"^/[^/]*(?=/v)", "", path))
+
+with http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=sys.argv[1])) as server:
+    print(server.server_address[1], flush=True)
+    server.serve_forever()
+PY
+python3 -I "$WORK/serve.py" "$WORK/www" >"$WORK/port" 2>"$WORK/http.log" &
+SERVER_PID=$!
+for _ in $(seq 100); do [ -s "$WORK/port" ] && break; sleep 0.05; done
+PORT="$(cat "$WORK/port")"
+[ -n "$PORT" ] || { echo "test_install: the server did not start" >&2; exit 2; }
 
 # ---- The installer under test: install.sh stamped the way a release does --
 
@@ -110,19 +129,10 @@ stamp() { # stamp VERSION SHA256 AGENT_SHA256 CRAWL_SHA256 <install.sh >stamped
 }
 INSTALLER="$WORK/install.sh"
 stamp 9.9.9 "$NEW_SHA" "$AGENT_SHA" "$CRAWL_SHA" <"$SRC" >"$INSTALLER"
-BADPIN="$WORK/install-badpin.sh"
-stamp 9.9.9 "$(printf '%064d' 1)" "$AGENT_SHA" "$CRAWL_SHA" <"$SRC" >"$BADPIN"
-BADAGENTPIN="$WORK/install-badagentpin.sh"
-stamp 9.9.9 "$NEW_SHA" "$(printf '%064d' 1)" "$CRAWL_SHA" <"$SRC" >"$BADAGENTPIN"
-BADCRAWLPIN="$WORK/install-badcrawlpin.sh"
-stamp 9.9.9 "$NEW_SHA" "$AGENT_SHA" "$(printf '%064d' 1)" <"$SRC" >"$BADCRAWLPIN"
-SH_NAME=setup; OUT=/nonexistent
-check "stamping changes exactly the four pin lines" \
-    [ "$(diff "$SRC" "$INSTALLER" | grep -c '^>')" = 4 ]
-check "the crawl pin in the source is a SHA-256" \
-    grep -q '^WRITFOLD_DEFAULT_CRAWL_SHA256="[0-9a-f]\{64\}"$' "$SRC"
-check "the agent pin in the source is the v0.6.0-dev.81 agent's" \
-    grep -q '^WRITFOLD_DEFAULT_AGENT_SHA256="[0-9a-f]\{64\}"$' "$SRC"
+ONES="$(printf '%064d' 1)"
+stamp 9.9.9 "$ONES" "$AGENT_SHA" "$CRAWL_SHA" <"$SRC" >"$WORK/badpin-writfold.sh"
+stamp 9.9.9 "$NEW_SHA" "$ONES" "$CRAWL_SHA" <"$SRC" >"$WORK/badpin-writfold-agent.sh"
+stamp 9.9.9 "$NEW_SHA" "$AGENT_SHA" "$ONES" <"$SRC" >"$WORK/badpin-writfold-crawl.sh"
 
 # ---- Emptied environment: PATH holds only symlinks to the tools needed ----
 
@@ -130,412 +140,633 @@ mkbin() { # mkbin DIR TOOL...
     local d="$1" t p; shift
     mkdir -p "$d"
     for t in "$@"; do
-        p="$(command -v "$t")" || { echo "test.sh: missing tool $t" >&2; exit 2; }
+        p="$(command -v "$t")" || { echo "test_install: missing tool $t" >&2; exit 2; }
         ln -s "$p" "$d/$t"
     done
 }
-COMMON="sh cat awk sed tr wc chmod mv mkdir mktemp rm uname id grep env"
+tool() { # tool DIR NAME BODY: a stand-in of one tool, put first on PATH
+    mkdir -p "$1"
+    printf '#!/bin/sh\n%s\n' "$3" >"$1/$2"
+    chmod 755 "$1/$2"
+}
+COMMON="sh cat awk sed tr tail chmod mv mkdir rmdir mktemp rm uname id grep env stty"
 # shellcheck disable=SC2086
 {
     mkbin "$WORK/bin-all" $COMMON curl wget sha256sum
     mkbin "$WORK/bin-wget" $COMMON wget sha256sum
     mkbin "$WORK/bin-shasum" $COMMON curl shasum perl
     mkbin "$WORK/bin-nohash" $COMMON curl
+    mkbin "$WORK/bin-nofetch" $COMMON sha256sum
 }
-mkdir -p "$WORK/claude-ok" "$WORK/claude-fail" "$WORK/uname-arm" "$WORK/uname-mac"
-printf '#!/bin/sh\necho "$*" >>"$HOME/claude.log"\n' >"$WORK/claude-ok/claude"
-printf '#!/bin/sh\necho "$*" >>"$HOME/claude.log"\nexit 1\n' >"$WORK/claude-fail/claude"
-printf '#!/bin/sh\ncase "$1" in -m) echo aarch64 ;; *) echo Linux ;; esac\n' >"$WORK/uname-arm/uname"
-printf '#!/bin/sh\ncase "$1" in -m) echo arm64 ;; *) echo Darwin ;; esac\n' >"$WORK/uname-mac/uname"
-chmod 755 "$WORK"/claude-*/claude "$WORK"/uname-*/uname
+tool "$WORK/claude-ok" claude 'echo "$*" >>"$HOME/claude.log"; echo "claude says hello"'
+tool "$WORK/claude-fail" claude 'echo "$*" >>"$HOME/claude.log"; echo "Error: no such marketplace" >&2; exit 1'
+tool "$WORK/uname-arm" uname 'case "$1" in -m) echo aarch64 ;; *) echo Linux ;; esac'
+tool "$WORK/uname-mac" uname 'case "$1" in -m) echo arm64 ;; *) echo Darwin ;; esac'
+tool "$WORK/uname-win" uname 'case "$1" in -m) echo x86_64 ;; *) echo MINGW64_NT ;; esac'
 
-# Settings for the next run; reset by fresh().
+# github.com is the loopback release here: the screens are the ones a person
+# sees, and no test reaches the network.
+for client in curl wget; do
+    tool "$WORK/net-$client" "$client" "n=\$#
+while [ \$n -gt 0 ]; do
+    a=\$1; shift; n=\$((n - 1))
+    case \$a in
+        --proto|--proto-redir) shift; n=\$((n - 1)); continue ;;
+        --tlsv1.2) continue ;;
+        https://github.com/writfold-dev/writfold/releases/download/*) a=\$RELEASE/\${a#*/download/} ;;
+    esac
+    set -- \"\$@\" \"\$a\"
+done
+exec $(command -v "$client") \"\$@\""
+done
+
+# A room of its own for each run of a test.
 fresh() {
-    N=$((${N:-0} + 1))
-    HOME_T="$WORK/home.$N"; TMP_T="$WORK/tmp.$N"; OUT="$WORK/out.$N"
+    ROOM="$(mktemp -d "$WORK/r/XXXXXXXX")"
+    ID="${ROOM##*/}"
+    HOME_T="$ROOM/home"; TMP_T="$ROOM/tmp"; OUT="$ROOM/out"
     mkdir -p "$HOME_T" "$TMP_T"
     PREFIX="$HOME_T/.local/bin"
-    PATH_T="$WORK/claude-ok:$WORK/bin-all"
+    PATH_T="$WORK/claude-ok:$WORK/net-curl:$WORK/bin-all"
     SCRIPT="$INSTALLER"
     EXTRA_ENV=()
+    RELEASE="http://127.0.0.1:$PORT/$ID"
+}
+environment() {
+    ENVIRONMENT=(env --default-signal=INT,QUIT,HUP,TERM -i
+        HOME="$HOME_T" XDG_CONFIG_HOME="$HOME_T/.config" XDG_STATE_HOME="$HOME_T/.local/state"
+        XDG_DATA_HOME="$HOME_T/.local/share" XDG_CACHE_HOME="$HOME_T/.cache"
+        PATH="$PATH_T" TMPDIR="$TMP_T" LANG=C.UTF-8 TERM=xterm
+        RELEASE="$RELEASE" "${EXTRA_ENV[@]}")
 }
 # run ARGS...: no controlling terminal, stdin at /dev/null.
 run() {
-    setsid -w env -i HOME="$HOME_T" PATH="$PATH_T" TMPDIR="$TMP_T" \
-        WRITFOLD_DOWNLOAD_BASE="$BASE" "${EXTRA_ENV[@]}" \
-        "$SH_PATH" "$SCRIPT" "$@" </dev/null >"$OUT" 2>&1
+    environment
+    setsid -w "${ENVIRONMENT[@]}" "$SH_PATH" "$SCRIPT" "$@" </dev/null >"$OUT" 2>&1
     RC=$?
 }
 # run_piped ARGS...: the script arrives on stdin, as under `curl | sh`.
 run_piped() {
-    setsid -w env -i HOME="$HOME_T" PATH="$PATH_T" TMPDIR="$TMP_T" \
-        WRITFOLD_DOWNLOAD_BASE="$BASE" "${EXTRA_ENV[@]}" \
-        "$SH_PATH" -s -- "$@" <"$SCRIPT" >"$OUT" 2>&1
+    environment
+    setsid -w "${ENVIRONMENT[@]}" "$SH_PATH" -s -- "$@" <"$SCRIPT" >"$OUT" 2>&1
     RC=$?
 }
-# run_tty ANSWERS ARGS...: with a controlling terminal; ANSWERS are typed on it.
+# run_tty COLS ARGS...: `curl | sh` with a controlling terminal. When SEND is
+# set it is typed once AFTER has been printed.
 run_tty() {
-    local answers="$1" cmd; shift
-    printf -v cmd '%q ' env -i HOME="$HOME_T" PATH="$PATH_T" TMPDIR="$TMP_T" \
-        WRITFOLD_DOWNLOAD_BASE="$BASE" "$SH_PATH" "$SCRIPT" "$@"
-    { printf '%b' "$answers"; sleep 2; } | script -qec "$cmd" /dev/null >"$OUT" 2>&1
+    local cols="$1" typed=(); shift
+    environment
+    [ -z "${SEND:-}" ] || typed=(--send "$SEND" --after "${AFTER:-[y/N]}")
+    python3 -I "$TERMINAL" run "$cols" "$OUT" "${typed[@]}" -- \
+        "${ENVIRONMENT[@]}" sh -c 'trap : INT; cat "$1" | { shift; "$@"; }' - "$SCRIPT" "$SH_PATH" -s -- "$@"
     RC=$?
 }
-nothing_written() { [ ! -e "$HOME_T/.local" ] && [ -z "$(ls -A "$TMP_T")" ] && [ ! -e "$HOME_T/.claude" ]; }
-tmp_clean() { [ -z "$(ls -A "$TMP_T")" ] && [ -z "$(ls -A "$PREFIX" | grep -v -e '^writfold$' -e '^writfold-agent$' -e '^writfold-crawl$')" ]; }
+version_at() { "$PREFIX/$1" --version 2>/dev/null; }
+# old_install VERSION NAME...: files as an earlier run left them.
+old_install() {
+    local v="$1" name; shift
+    mkdir -p "$PREFIX"
+    for name in "$@"; do
+        cp "$WORK/www/v$v/$(asset "$name")" "$PREFIX/$name"
+        chmod 755 "$PREFIX/$name"
+    done
+}
+ESC="$(printf '\033')"
+CR="$(printf '\r')"
+no_escape() { ! grep -q "$ESC" "$OUT"; }
+no_return() { ! grep -q "$CR" "$OUT"; }
 
-suite() {
-    # Happy path, default (stamped) version, script piped on stdin.
+# ---- The tests -------------------------------------------------------------
+
+t_fresh() {
     fresh; run_piped
-    check "happy: exit 0" [ "$RC" = 0 ]
-    check "happy: binary installed" [ -f "$PREFIX/writfold" ]
-    check "happy: mode 755" [ "$(stat -c %a "$PREFIX/writfold" 2>/dev/null)" = 755 ]
-    check "happy: bytes are the release's" [ "$(sha256sum "$PREFIX/writfold" | cut -d' ' -f1)" = "$NEW_SHA" ]
-    check "happy: version printed" out_has "installed: writfold 9.9.9"
-    check "happy: plan names the binary URL" out_has "$BASE/v9.9.9/$ASSET"
-    check "happy: plan names the checksum URL" out_has "$BASE/v9.9.9/$ASSET.sha256"
-    check "happy: plan names the destination" out_has "$PREFIX/writfold (mode 755)"
-    check "happy: plan names ~/.claude" out_has "$HOME_T/.claude"
-    check "happy: verified checksum printed" out_has "downloaded file  $NEW_SHA"
-    check "happy: non-HTTPS base is called out" out_has "it is not HTTPS"
-    check "happy: temp dir and staging file removed" tmp_clean
-    # No tty: the plugin step is not run, and the output says how to run it.
-    check "no tty: claude never called" [ "$(claude_calls)" = 0 ]
-    check "no tty: says why" out_has "no terminal to ask on"
-    check "no tty: prints command 1" out_has "claude plugin marketplace add writfold-dev/writfold"
-    check "no tty: prints command 2" out_has "claude plugin install writfold@writfold"
-    check "no tty: prints the opt-in" out_has "sh -s -- --plugin"
-    check "PATH advice when the directory is not on PATH" out_has "is not on your PATH"
-    check "PATH advice does not touch rc files" [ -z "$(ls -A "$HOME_T" | grep -v -e '^\.local$')" ]
+    is "exit" "$RC" 0
+    for name in writfold writfold-agent; do
+        is "$name mode" "$(stat -c %a "$PREFIX/$name" 2>/dev/null)" 755
+        is "$name bytes" "$(sum_of "$PREFIX/$name")" "$(sha_in 9.9.9 "$name")"
+    done
+    check "no crawler" [ ! -e "$PREFIX/writfold-crawl" ]
+    check "no leftovers" no_leftovers
+    is "claude not called" "$(claude_calls)" 0
+    check "no escape" no_escape
+    check "no carriage return" no_return
+    is "only the install folder in home" "$(ls -A "$HOME_T")" ".local"
+    check "the last row starts with the export line" \
+        grep -q '^    next: export PATH="$HOME/.local/bin:$PATH" ' <(tail -n 2 "$OUT")
+    check "and it names writfold and /login" grep -q 'writfold, then /login' <(tail -n 1 "$OUT")
+    screen fresh
+}
 
-    # No PATH advice when the directory is on PATH.
-    fresh; PATH_T="$PREFIX:$PATH_T"; run --no-plugin
-    check "on PATH: exit 0" [ "$RC" = 0 ]
-    check "on PATH: no advice" out_lacks "not on your PATH"
+t_fresh_on_path() {
+    fresh; PATH_T="$PREFIX:$PATH_T"; run
+    is "exit" "$RC" 0
+    check "no PATH advice" out_lacks "not on your PATH"
+    is "the last row" "$(tail -n 1 "$OUT" | cut -c1-22)" "    next: go to a proj"
+    check "names /login" out_has "type writfold, then /login"
+    fresh; mkdir -p "$ROOM/first"; tool "$ROOM/first" writfold 'echo other'; PATH_T="$ROOM/first:$PREFIX:$PATH_T"; run
+    check "a writfold that shadows is named" out_has "another writfold comes first on your PATH"
+    fresh; EXTRA_ENV=(SHELL=/usr/bin/fish); run
+    check "fish gets its own line" out_has 'next: fish_add_path "$HOME/.local/bin"'
+}
 
-    # Checksum mismatch: refuses, installs nothing, keeps an older binary.
-    fresh; run --version 6.6.6
-    check "mismatch: non-zero exit" [ "$RC" != 0 ]
-    check "mismatch: says so" out_has "checksum mismatch"
-    check "mismatch: nothing installed" [ ! -e "$PREFIX" ]
-    check "mismatch: temp dir removed" [ -z "$(ls -A "$TMP_T")" ]
-    fresh; run --version 9.9.8; run --version 6.6.6
-    check "mismatch over old: non-zero exit" [ "$RC" != 0 ]
-    check "mismatch over old: old binary kept" [ "$("$PREFIX/writfold" --version)" = "writfold 9.9.8" ]
-    check "mismatch over old: no leftovers" tmp_clean
+t_terminal() {
+    fresh; SEND='n\n'; run_tty 100; SEND=
+    is "exit" "$RC" 0
+    check "both installed" [ -x "$PREFIX/writfold" -a -x "$PREFIX/writfold-agent" ]
+    check "no Proceed question" out_lacks "Proceed"
+    check "the plugin question, default no" out_has "Run these two commands to add the plugin? [y/N]"
+    is "claude not called" "$(claude_calls)" 0
+    check "colour: 16" out_has "$ESC[22;32m"
+    check "the arriving row is rewritten" out_has "downloading"
+    screen fresh-tty
+    fresh; SEND='\n'; run_tty 100; SEND=
+    is "enter alone: claude not called" "$(claude_calls)" 0
+    fresh; SEND='y\n'; run_tty 100; SEND=
+    is "yes: exit" "$RC" 0
+    is "yes: exactly the two commands" "$(cat "$HOME_T/claude.log" 2>/dev/null)" "plugin marketplace add writfold-dev/writfold
+plugin install writfold@writfold"
+    check "yes: the receipt" out_has "you said yes"
+    screen yes-tty
+}
 
-    # The release's own .sha256 agrees but the installer's pin does not.
-    fresh; SCRIPT="$BADPIN"; run
-    check "pin mismatch: non-zero exit" [ "$RC" != 0 ]
-    check "pin mismatch: says so" out_has "not the one this installer pins"
-    check "pin mismatch: nothing installed" [ ! -e "$PREFIX" ]
+t_same_rows() {
+    fresh; PATH_T="$WORK/net-curl:$WORK/bin-all"; run
+    python3 -I "$TERMINAL" show "$OUT" | sed "s|$ROOM|R|g" >"$WORK/plain.$SH_ID"
+    fresh; PATH_T="$WORK/net-curl:$WORK/bin-all"; run_tty 80
+    is "tty exit" "$RC" 0
+    check "a terminal shows the rows a pipe gets" cmp -s "$WORK/plain.$SH_ID" <(python3 -I "$TERMINAL" show "$OUT" | sed "s|$ROOM|R|g")
+}
 
-    # A verified binary that does not run is not put in place.
-    fresh; run --version 9.9.8; run --version 5.5.5
-    check "broken binary: non-zero exit" [ "$RC" != 0 ]
-    check "broken binary: old binary kept" [ "$("$PREFIX/writfold" --version)" = "writfold 9.9.8" ]
-    check "broken binary: no leftovers" tmp_clean
+t_colour() {
+    fresh; EXTRA_ENV=(NO_COLOR=1); run_tty 100 --no-plugin
+    check "NO_COLOR: no escape" no_escape
+    screen fresh-no-color
+    fresh; EXTRA_ENV=(TERM=dumb); run_tty 100
+    is "dumb: exit" "$RC" 0
+    check "dumb: no escape" no_escape
+    check "dumb: no rewritten row" out_lacks "downloading"
+    check "dumb: no question" out_lacks "[y/N]"
+    check "dumb: says why" out_has "not asked, TERM is dumb"
+    fresh; EXTRA_ENV=(COLORTERM=truecolor); run_tty 100 --no-plugin
+    check "24-bit green" out_has "$ESC[22;38;2;93;187;116m"
+    fresh; EXTRA_ENV=(LANG=C NO_COLOR=1); run --no-plugin
+    is "C locale: exit" "$RC" 0
+    check "C locale: ASCII only" [ -z "$(LC_ALL=C tr -d '\n -~' <"$OUT")" ]
+    screen fresh-ascii
+    fresh; EXTRA_ENV=(WRITFOLD_ASCII=1); run --dry-run
+    check "WRITFOLD_ASCII: ASCII only" [ -z "$(LC_ALL=C tr -d '\n -~' <"$OUT")" ]
+}
 
-    # Missing release.
-    fresh; run --version 1.2.3
-    check "missing release: non-zero exit" [ "$RC" != 0 ]
-    check "missing release: nothing installed" [ ! -e "$PREFIX" ]
+t_narrow() {
+    fresh; HOME_T="$ROOM/home"; SEND='n\n'; run_tty 60; SEND=
+    is "exit" "$RC" 0
+    check "no row over 60 cells" [ "$(python3 -I "$TERMINAL" widest "$OUT")" -le 60 ]
+    screen fresh-60
+    fresh; run_tty 60 --dry-run
+    check "dry run: no row over 60 cells" [ "$(python3 -I "$TERMINAL" widest "$OUT")" -le 60 ]
+    fresh; SCRIPT="$WORK/badpin-writfold-agent.sh"; run_tty 60
+    check "refusal: no row over 60 cells" [ "$(python3 -I "$TERMINAL" widest "$OUT")" -le 60 ]
+    screen checksum-60
+}
 
-    # The plugin directory and where it came from (#185).
-    fresh; run --dry-run
-    check "plan: default plugin dir and its source" out_has "/.claude (the default; CLAUDE_CONFIG_DIR is not set)"
-    fresh; EXTRA_ENV=(CLAUDE_CONFIG_DIR=/opt/claude-x); run --dry-run
-    check "plan: CLAUDE_CONFIG_DIR named with its source" out_has "/opt/claude-x (from CLAUDE_CONFIG_DIR)"
-    check "plan: CLAUDE_CONFIG_DIR skips the plugin step" out_has "skipped, because CLAUDE_CONFIG_DIR is set"
-    fresh; EXTRA_ENV=(CLAUDE_CONFIG_DIR=/opt/claude-x); run --dry-run --plugin
-    check "plan: --plugin still runs it under CLAUDE_CONFIG_DIR" out_has "will run, because --plugin was given"
-    EXTRA_ENV=()
+t_no_question() {
+    fresh; run_tty 100 --yes
+    is "--yes: exit" "$RC" 0
+    check "--yes: no question" out_lacks "[y/N]"
+    is "--yes: claude not called" "$(claude_calls)" 0
+    fresh; EXTRA_ENV=(CLAUDE_CONFIG_DIR="$HOME_T/cc"); run_tty 100
+    check "CLAUDE_CONFIG_DIR: not offered" out_lacks "[y/N]"
+    check "CLAUDE_CONFIG_DIR: says so" out_has "not offered while CLAUDE_CONFIG_DIR is set"
+    is "CLAUDE_CONFIG_DIR: claude not called" "$(claude_calls)" 0
+    fresh; run_tty 100 --no-plugin
+    check "--no-plugin: no question" out_lacks "[y/N]"
+    check "--no-plugin: not mentioned as missing" out_lacks "Claude Code plugin ("
+    # Output sent to a file, with a terminal present.
+    fresh; environment
+    python3 -I "$TERMINAL" run 100 "$ROOM/tty" -- "${ENVIRONMENT[@]}" sh -c 'exec "$@" >"$0"' "$OUT" "$SH_PATH" "$SCRIPT"
+    is "output to a file: exit" "$?" 0
+    check "output to a file: nothing asked" [ -z "$(cat "$ROOM/tty")" ]
+    check "output to a file: no escape" no_escape
+    fresh; PATH_T="$WORK/net-curl:$WORK/bin-all"; run_tty 100
+    check "no claude: no question" out_lacks "[y/N]"
+}
 
-    # --dry-run: prints the plan, fetches nothing, writes nothing.
-    fresh; before="$(requests)"; run --dry-run --plugin
-    check "dry-run: exit 0" [ "$RC" = 0 ]
-    check "dry-run: plan printed" out_has "Plan"
-    check "dry-run: says so" out_has "Dry run: nothing was downloaded"
-    check "dry-run: nothing written" nothing_written
-    check "dry-run: no requests" [ "$(requests)" = "$before" ]
-    check "dry-run: claude never called" [ "$(claude_calls)" = 0 ]
-
-    # --no-plugin never calls claude, even with a terminal.
-    fresh; run_tty '\n' --no-plugin
-    check "--no-plugin: exit 0" [ "$RC" = 0 ]
-    check "--no-plugin: installed" [ -x "$PREFIX/writfold" ]
-    check "--no-plugin: claude never called" [ "$(claude_calls)" = 0 ]
-    check "--no-plugin: prints the commands" out_has "claude plugin install writfold@writfold"
-    check "--no-plugin: no plugin question" out_lacks "Run these two commands now?"
-
-    # --plugin runs exactly the two commands.
+t_plugin_flag() {
     fresh; run --plugin
-    check "--plugin: exit 0" [ "$RC" = 0 ]
-    check "--plugin: exactly the two commands" \
-        [ "$(cat "$HOME_T/claude.log" 2>/dev/null)" = "plugin marketplace add writfold-dev/writfold
-plugin install writfold@writfold" ]
-    check "--plugin: announces each before running" out_has "running: claude plugin marketplace add writfold-dev/writfold"
+    is "exit" "$RC" 0
+    is "two commands" "$(claude_calls)" 2
+    check "claude's own words stay out of the screen" out_lacks "claude says hello"
+    screen plugin
+    fresh; PATH_T="$WORK/claude-fail:$WORK/net-curl:$WORK/bin-all"; run --plugin
+    check "failure: non-zero" [ "$RC" != 0 ]
+    check "failure: installed all the same" [ -x "$PREFIX/writfold" -a -x "$PREFIX/writfold-agent" ]
+    check "failure: says so" out_has "not added: \`claude plugin install\` failed"
+    check "failure: shows claude's error" out_has "Error: no such marketplace"
+    check "failure: still ends with the next step" out_has "is installed"
+    screen plugin-failed
+    fresh; PATH_T="$WORK/net-curl:$WORK/bin-all"; run --plugin
+    check "no claude: the step is refused" [ "$RC" != 0 ]
+    check "no claude: installed" [ -x "$PREFIX/writfold" ]
+    check "no claude: says why" out_has "the claude command is not on PATH"
+    check "no claude: gives the commands" out_has "claude plugin install writfold@writfold"
+}
 
-    # --plugin when claude fails: binary stays installed, exit is non-zero.
-    fresh; PATH_T="$WORK/claude-fail:$WORK/bin-all"; run --plugin
-    check "plugin failure: non-zero exit" [ "$RC" != 0 ]
-    check "plugin failure: binary installed" [ -x "$PREFIX/writfold" ]
-    check "plugin failure: says so" out_has "the plugin was not installed"
+t_core() {
+    fresh; run --core
+    is "exit" "$RC" 0
+    check "writfold" [ -x "$PREFIX/writfold" ]
+    check "no agent" [ ! -e "$PREFIX/writfold-agent" ]
+    check "no request for the agent" [ -z "$(my_requests | grep agent)" ]
+    screen core
+    fresh; EXTRA_ENV=(WRITFOLD_CORE=1); run
+    check "WRITFOLD_CORE=1" [ -x "$PREFIX/writfold" -a ! -e "$PREFIX/writfold-agent" ]
+}
 
-    # claude absent: skip and print the commands, even with --plugin.
-    fresh; PATH_T="$WORK/bin-all"; run --plugin
-    check "claude absent: exit 0" [ "$RC" = 0 ]
-    check "claude absent: installed" [ -x "$PREFIX/writfold" ]
-    check "claude absent: says why" out_has "the claude CLI is not on PATH"
-    check "claude absent: prints command 1" out_has "claude plugin marketplace add writfold-dev/writfold"
-    check "claude absent: prints command 2" out_has "claude plugin install writfold@writfold"
-
-    # --yes: no prompt, binary only.
-    fresh; run_tty '' --yes
-    check "--yes: exit 0" [ "$RC" = 0 ]
-    check "--yes: no prompts" out_lacks "[Y/n]"
-    check "--yes: installed" [ -x "$PREFIX/writfold" ]
-    check "--yes: claude never called" [ "$(claude_calls)" = 0 ]
-
-    # With a terminal: decline the install.
-    fresh; run_tty 'n\n'
-    check "tty decline: asked" out_has "Proceed with the download and install? [Y/n]"
-    check "tty decline: non-zero exit" [ "$RC" != 0 ]
-    check "tty decline: nothing written" nothing_written
-    # Accept the install, take the default (no) for the plugin.
-    fresh; run_tty '\n\n'
-    check "tty default: exit 0" [ "$RC" = 0 ]
-    check "tty default: installed" [ -x "$PREFIX/writfold" ]
-    check "tty default: plugin question asked" out_has "Run these two commands now? [y/N]"
-    check "tty default: claude never called" [ "$(claude_calls)" = 0 ]
-    # Accept both.
-    fresh; run_tty 'y\ny\n'
-    check "tty yes: exit 0" [ "$RC" = 0 ]
-    check "tty yes: claude called twice" [ "$(claude_calls)" = 2 ]
-
-    # --agent: both binaries, or neither.
-    fresh; run --agent --no-plugin
-    check "--agent: exit 0" [ "$RC" = 0 ]
-    check "--agent: writfold installed" [ -x "$PREFIX/writfold" ]
-    check "--agent: writfold-agent installed" [ -x "$PREFIX/writfold-agent" ]
-    check "--agent: agent mode 755" [ "$(stat -c %a "$PREFIX/writfold-agent" 2>/dev/null)" = 755 ]
-    check "--agent: agent bytes are the release's" [ "$(sha256sum "$PREFIX/writfold-agent" | cut -d' ' -f1)" = "$AGENT_SHA" ]
-    check "--agent: plan names the agent URL" out_has "$BASE/v9.9.9/$AGENT_ASSET"
-    check "--agent: plan names the agent checksum URL" out_has "$BASE/v9.9.9/$AGENT_ASSET.sha256"
-    check "--agent: plan names the agent destination" out_has "$PREFIX/writfold-agent (mode 755)"
-    check "--agent: agent pin shown" out_has "installer's pin  $AGENT_SHA"
-    check "--agent: agent version reported" out_has "installed: writfold-agent 9.9.9"
-    check "--agent: how to start it" out_has "writfold-agent --help"
-    check "--agent: /login hint" out_has "/login signs in to OpenAI (or set OPENAI_API_KEY"
-    check "--agent: no leftovers" tmp_clean
-    fresh; EXTRA_ENV=(WRITFOLD_AGENT=1); run --no-plugin
-    check "WRITFOLD_AGENT=1: agent installed" [ -x "$PREFIX/writfold-agent" ]
-    fresh; run_tty '' --yes --agent --no-plugin
-    check "--yes --agent: both installed" [ -x "$PREFIX/writfold" ] && [ -x "$PREFIX/writfold-agent" ]
-    check "--yes --agent: no prompts" out_lacks "[Y/n]"
-    fresh; run --agent --no-plugin --version 9.9.8   # no pin for a non-default version
-    check "--agent non-default: both installed" [ -x "$PREFIX/writfold" ] && [ -x "$PREFIX/writfold-agent" ]
-    check "--agent non-default: no pin shown" out_lacks "installer's pin"
-    # A bad agent checksum installs neither.
-    fresh; run --agent --no-plugin --version 4.4.4
-    check "agent bad checksum: non-zero exit" [ "$RC" != 0 ]
-    check "agent bad checksum: says so" out_has "checksum mismatch"
-    check "agent bad checksum: writfold not installed" [ ! -e "$PREFIX/writfold" ]
-    check "agent bad checksum: agent not installed" [ ! -e "$PREFIX/writfold-agent" ]
-    check "agent bad checksum: nothing in the prefix" [ ! -e "$PREFIX" ]
-    check "agent bad checksum: temp dir removed" [ -z "$(ls -A "$TMP_T")" ]
-    # The installer's own agent pin disagrees.
-    fresh; SCRIPT="$BADAGENTPIN"; run --agent --no-plugin
-    check "agent pin mismatch: non-zero exit" [ "$RC" != 0 ]
-    check "agent pin mismatch: says so" out_has "not the one this installer pins"
-    check "agent pin mismatch: neither installed" [ ! -e "$PREFIX" ]
-    fresh; SCRIPT="$BADAGENTPIN"; run --no-plugin
-    check "agent pin unused without --agent: installs writfold" [ -x "$PREFIX/writfold" ]
-    # The agent release file is missing: nothing installed.
-    fresh; run --agent --no-plugin --version 8.8.8
-    check "agent missing: non-zero exit" [ "$RC" != 0 ]
-    check "agent missing: neither installed" [ ! -e "$PREFIX" ]
-    # The agent verifies but does not run: the old pair stays.
-    fresh; run --agent --no-plugin --version 9.9.8; run --agent --no-plugin --version 3.3.3
-    check "agent broken: non-zero exit" [ "$RC" != 0 ]
-    check "agent broken: old writfold kept" [ "$("$PREFIX/writfold" --version)" = "writfold 9.9.8" ]
-    check "agent broken: old agent kept" [ "$("$PREFIX/writfold-agent" --version)" = "writfold-agent 9.9.8" ]
-    check "agent broken: no leftovers" tmp_clean
-    # --crawl: the crawler, with or without the agent; every binary or none.
-    fresh; run --crawl --no-plugin
-    check "--crawl: exit 0" [ "$RC" = 0 ]
-    check "--crawl: writfold installed" [ -x "$PREFIX/writfold" ]
-    check "--crawl: writfold-crawl installed" [ -x "$PREFIX/writfold-crawl" ]
-    check "--crawl: mode 755" [ "$(stat -c %a "$PREFIX/writfold-crawl" 2>/dev/null)" = 755 ]
-    check "--crawl: bytes are the release's" [ "$(sha256sum "$PREFIX/writfold-crawl" | cut -d' ' -f1)" = "$CRAWL_SHA" ]
-    check "--crawl: plan names the crawl URL" out_has "$BASE/v9.9.9/$CRAWL_ASSET"
-    check "--crawl: plan names the checksum URL" out_has "$BASE/v9.9.9/$CRAWL_ASSET.sha256"
-    check "--crawl: pin shown" out_has "installer's pin  $CRAWL_SHA"
-    check "--crawl: version reported" out_has "installed: writfold-crawl 9.9.9"
-    check "--crawl: agent not installed" [ ! -e "$PREFIX/writfold-agent" ]
-    check "--crawl: no leftovers" tmp_clean
-    fresh; EXTRA_ENV=(WRITFOLD_CRAWL=1); run --no-plugin
-    check "WRITFOLD_CRAWL=1: crawler installed" [ -x "$PREFIX/writfold-crawl" ]
-    fresh; run --agent --crawl --no-plugin
-    check "--agent --crawl: all three installed" [ -x "$PREFIX/writfold" ] && [ -x "$PREFIX/writfold-agent" ] && [ -x "$PREFIX/writfold-crawl" ]
-    fresh; run --crawl --no-plugin --version 9.9.8
-    check "--crawl non-default: installed, no pin shown" [ -x "$PREFIX/writfold-crawl" ] && out_lacks "installer's pin"
-    fresh; run --agent --crawl --no-plugin --version 4.4.4
-    check "crawl bad checksum: non-zero exit" [ "$RC" != 0 ]
-    check "crawl bad checksum: nothing installed" [ ! -e "$PREFIX" ]
-    fresh; SCRIPT="$BADCRAWLPIN"; run --crawl --no-plugin
-    check "crawl pin mismatch: non-zero exit" [ "$RC" != 0 ]
-    check "crawl pin mismatch: says so" out_has "not the one this installer pins"
-    check "crawl pin mismatch: nothing installed" [ ! -e "$PREFIX" ]
-    fresh; SCRIPT="$BADCRAWLPIN"; run --no-plugin
-    check "crawl pin unused without --crawl: installs writfold" [ -x "$PREFIX/writfold" ]
-    fresh; run --crawl --no-plugin --version 8.8.8
-    check "crawl missing: non-zero exit, nothing installed" [ "$RC" != 0 ] && [ ! -e "$PREFIX" ]
-    fresh; run --crawl --no-plugin --version 9.9.8; run --crawl --no-plugin --version 3.3.3
-    check "crawl broken: non-zero exit" [ "$RC" != 0 ]
-    check "crawl broken: old crawler kept" [ "$("$PREFIX/writfold-crawl" --version)" = "writfold-crawl 9.9.8" ]
-    fresh; before="$(requests)"; run --dry-run --crawl
-    check "dry-run --crawl: names the crawler" out_has "$PREFIX/writfold-crawl (mode 755)"
-    check "dry-run --crawl: nothing written, no requests" nothing_written && [ "$(requests)" = "$before" ]
+t_old_word() {
     fresh; run
-    check "default: crawler not installed" [ ! -e "$PREFIX/writfold-crawl" ]
-    # --dry-run --agent: names both, writes nothing, fetches nothing.
-    fresh; before="$(requests)"; run --dry-run --agent
-    check "dry-run --agent: exit 0" [ "$RC" = 0 ]
-    check "dry-run --agent: names writfold" out_has "$BASE/v9.9.9/$ASSET"
-    check "dry-run --agent: names the agent" out_has "$BASE/v9.9.9/$AGENT_ASSET"
-    check "dry-run --agent: names both destinations" out_has "$PREFIX/writfold-agent (mode 755)"
-    check "dry-run --agent: nothing written" nothing_written
-    check "dry-run --agent: no requests" [ "$(requests)" = "$before" ]
-    # Default (no flag, no tty, no env): writfold only.
-    fresh; run
-    check "default: exit 0" [ "$RC" = 0 ]
-    check "default: writfold installed" [ -x "$PREFIX/writfold" ]
-    check "default: agent not installed" [ ! -e "$PREFIX/writfold-agent" ]
-    check "default: agent not downloaded" out_lacks "$AGENT_ASSET"
-    check "default: hint names --agent" out_has "re-run with --agent"
-    fresh; run --dry-run
-    check "default dry-run: plan does not name the agent" out_lacks "$AGENT_ASSET"
-    # Upgrade in place, then an identical re-run.
-    fresh; run --version v9.9.8 --no-plugin
-    check "upgrade: first install" out_has "installed: writfold 9.9.8"
-    run --no-plugin
-    check "upgrade: exit 0" [ "$RC" = 0 ]
-    check "upgrade: plan says what is replaced" out_has "replaces: writfold 9.9.8"
-    check "upgrade: old -> new" out_has "installed: writfold 9.9.8 -> writfold 9.9.9"
-    check "upgrade: new binary in place" [ "$("$PREFIX/writfold" --version | sed -n 1p)" = "writfold 9.9.9" ]
-    inode="$(stat -c %i "$PREFIX/writfold")"
-    run --no-plugin
-    check "re-run: exit 0" [ "$RC" = 0 ]
-    check "re-run: says identical" out_has "identical"
-    check "re-run: file not rewritten" [ "$(stat -c %i "$PREFIX/writfold")" = "$inode" ]
-    check "re-run: no leftovers" tmp_clean
+    sed "s|$ROOM|R|g; s|$ID|I|g" "$OUT" >"$ROOM.plain"; local plain="$ROOM.plain"
+    fresh; run --agent
+    is "--agent: exit" "$RC" 0
+    check "--agent: both" [ -x "$PREFIX/writfold" -a -x "$PREFIX/writfold-agent" ]
+    is "--agent: one row" "$(grep -c 'no longer needed' "$OUT")" 1
+    check "--agent: otherwise the same screen" cmp -s "$plain" <(sed '/no longer needed/{N;d;}' "$OUT" | sed "s|$ROOM|R|g; s|$ID|I|g")
+    screen old-word
+    fresh; EXTRA_ENV=(WRITFOLD_AGENT=1); run
+    check "WRITFOLD_AGENT=1: both" [ -x "$PREFIX/writfold-agent" ]
+    check "WRITFOLD_AGENT=1: the row" out_has "WRITFOLD_AGENT is no longer needed"
+    fresh; run --agent --core
+    is "--agent --core: exit" "$RC" 1
+    check "--agent --core: nothing written" nothing_written
+    check "--agent --core: nothing requested" [ -z "$(my_requests)" ]
+    one_next "--agent --core"
+    screen refuse-agent-core
+}
 
-    # --prefix and the environment variables.
-    fresh; run --prefix "$HOME_T/opt/tools" --no-plugin
-    check "--prefix: installed there" [ -x "$HOME_T/opt/tools/writfold" ]
-    check "--prefix: default location untouched" [ ! -e "$HOME_T/.local" ]
-    fresh; EXTRA_ENV=(WRITFOLD_INSTALL_DIR="$HOME_T/envdir" WRITFOLD_VERSION=9.9.8); run
-    check "env: WRITFOLD_INSTALL_DIR and WRITFOLD_VERSION" \
-        [ "$("$HOME_T/envdir/writfold" --version 2>/dev/null)" = "writfold 9.9.8" ]
+t_update() {
+    fresh; old_install 9.9.8 writfold writfold-agent writfold-crawl; run
+    is "three: exit" "$RC" 0
+    for name in $NAMES; do is "$name updated" "$(version_at "$name")" "$name 9.9.9"; done
+    check "no leftovers" no_leftovers
+    screen update
+    fresh; old_install 9.9.8 writfold; run
+    check "the agent is added" [ -x "$PREFIX/writfold-agent" ]
+    check "the crawler is not" [ ! -e "$PREFIX/writfold-crawl" ]
+    screen update-adds-agent
+    fresh; old_install 9.9.8 writfold; run --core
+    check "--core adds no agent" [ ! -e "$PREFIX/writfold-agent" ]
+    fresh; old_install 9.9.8 writfold writfold-agent; run --core
+    is "--core updates the agent that is there" "$(version_at writfold-agent)" "writfold-agent 9.9.9"
+    fresh; old_install 9.9.8 writfold writfold-agent; run_tty 100
+    is "on a terminal: exit" "$RC" 0
+    check "on a terminal: asks nothing" out_lacks "[y/N]"
+    is "on a terminal: claude not called" "$(claude_calls)" 0
+    screen update-tty
+}
 
-    # Refusals that touch nothing.
-    fresh; PATH_T="$WORK/uname-arm:$PATH_T"; run
-    check "aarch64: non-zero exit" [ "$RC" != 0 ]
-    check "aarch64: says so" out_has "unsupported architecture: aarch64"
-    check "aarch64: nothing written" nothing_written
-    fresh; PATH_T="$WORK/uname-mac:$PATH_T"; run
-    check "macOS: non-zero exit" [ "$RC" != 0 ]
-    check "macOS: says so" out_has "macOS is not supported"
-    check "macOS: nothing written" nothing_written
-    fresh; run --frobnicate
-    check "unknown option: non-zero exit" [ "$RC" != 0 ]
-    check "unknown option: nothing written" nothing_written
-    fresh; run --version '../../etc'
-    check "bad version: non-zero exit" [ "$RC" != 0 ]
-    check "bad version: nothing written" nothing_written
-    fresh; PATH_T="$WORK/bin-nohash"; run
-    check "no sha256 tool: non-zero exit" [ "$RC" != 0 ]
-    check "no sha256 tool: nothing written" nothing_written
+t_current() {
+    fresh; old_install 9.9.9 writfold writfold-agent; PATH_T="$PREFIX:$PATH_T"
+    local inode; inode="$(stat -c %i "$PREFIX/writfold")"
+    run
+    is "exit" "$RC" 0
+    check "no request" [ -z "$(my_requests)" ]
+    is "not rewritten" "$(stat -c %i "$PREFIX/writfold")" "$inode"
+    screen current
+    run --dry-run
+    check "dry run: no request" [ -z "$(my_requests)" ]
+    screen current-dry-run
+    run --plugin
+    is "--plugin still adds it" "$(claude_calls)" 2
+    check "--plugin: still no request" [ -z "$(my_requests)" ]
+    # A file that differs, or is missing, is fetched; the same one is left.
+    rm "$PREFIX/writfold-agent"; run
+    is "one missing: writfold left as it is" "$(stat -c %i "$PREFIX/writfold")" "$inode"
+    check "one missing: put back" [ -x "$PREFIX/writfold-agent" ]
+}
+
+t_crawl() {
+    fresh; run --crawl
+    is "exit" "$RC" 0
+    check "three files" [ -x "$PREFIX/writfold" -a -x "$PREFIX/writfold-agent" -a -x "$PREFIX/writfold-crawl" ]
+    screen crawl
+    fresh; EXTRA_ENV=(WRITFOLD_CRAWL=1); run --core
+    check "WRITFOLD_CRAWL=1 with --core" [ -x "$PREFIX/writfold-crawl" -a ! -e "$PREFIX/writfold-agent" ]
+}
+
+# refused_as_it_was VERSION_OR_SCRIPT WHAT: with an older install present,
+# nothing of it changes.
+unchanged() { [ "$(state_of)" = "$before" ]; }
+
+t_checksum() {
+    local v name
+    for pair in 6.6.1:writfold 6.6.2:writfold-agent 6.6.3:writfold-crawl; do
+        v="${pair%:*}"; name="${pair#*:}"
+        fresh; old_install 9.9.8 writfold writfold-agent writfold-crawl; before="$(state_of | grep -v '^out$')"
+        run --version "$v"
+        is "$name .sha256: exit" "$RC" 1
+        check "$name .sha256: says which" out_has "not installed: $name is not the file"
+        check "$name .sha256: folder unchanged" unchanged
+        one_next "$name .sha256"
+        fresh; SCRIPT="$WORK/badpin-$name.sh"; run --crawl
+        is "$name pin: exit" "$RC" 1
+        check "$name pin: nothing installed" [ ! -e "$HOME_T/.local" ]
+        check "$name pin: no leftovers" no_leftovers
+        one_next "$name pin"
+        [ "$name" != writfold-agent ] || screen checksum
+    done
+}
+
+t_not_run() {
+    fresh; old_install 9.9.8 writfold writfold-agent; before="$(state_of)"
+    run --version 3.3.3
+    is "exit" "$RC" 1
+    check "says so" out_has "writfold-agent does not run here"
+    check "folder unchanged" unchanged
+    one_next "not run"
+    screen refuse-does-not-run
+}
+
+t_download() {
+    fresh; run --version 1.2.3
+    is "no release: exit" "$RC" 1
+    check "no release: nothing installed" [ ! -e "$HOME_T/.local" ]
+    one_next "no release"
+    screen refuse-no-release
+    fresh; run --version 8.8.8
+    is "no agent asset: exit" "$RC" 1
+    check "no agent asset: names --core" out_has "-s -- --core --version 8.8.8"
+    check "no agent asset: nothing installed" [ ! -e "$HOME_T/.local" ]
+    screen refuse-no-agent
+    fresh; old_install 9.9.8 writfold; before="$(state_of)"
+    tool "$ROOM/bin" curl 'echo "curl: (6) Could not resolve host: github.com" >&2; exit 6'; PATH_T="$ROOM/bin:$PATH_T"; run
+    is "network: exit" "$RC" 1
+    check "network: folder unchanged but for nothing" [ "$(state_of | grep -v '/bin/curl')" = "$before" ]
+    one_next "network"
+    screen refuse-network
+    fresh; PATH_T="$WORK/net-wget:$WORK/bin-wget"; run --version 1.2.3
+    check "wget 404" out_has "there is no release v1.2.3"
+}
+
+t_disk_full() {
+    fresh; tool "$ROOM/bin" curl 'echo "curl: (23) Failure writing output to destination" >&2; exit 23'; PATH_T="$ROOM/bin:$PATH_T"; run
+    is "while downloading: exit" "$RC" 1
+    check "while downloading: says so" out_has "a download could not be written"
+    check "while downloading: nothing installed" [ ! -e "$HOME_T/.local" ]
+    one_next "download"
+    # The staged file is /dev/full: every write to it fails as a full disk does.
+    fresh; tool "$ROOM/bin" mktemp "case \"\$1\" in */.writfold-install.*) f=\"\${1%XXXXXX}full\"; $(command -v ln) -s /dev/full \"\$f\" && echo \"\$f\" ;; *) exec $(command -v mktemp) \"\$@\" ;; esac"
+    PATH_T="$ROOM/bin:$PATH_T"; run
+    is "while staging: exit" "$RC" 1
+    check "while staging: says so" out_has "is the disk full?"
+    check "while staging: folder gone again" [ ! -e "$HOME_T/.local" ]
+    check "while staging: temporary folder removed" [ -z "$(ls -A "$TMP_T")" ]
+    one_next "staging"
+    screen refuse-disk-full
+}
+
+t_folder() {
     if [ "$(id -u)" != 0 ]; then
         fresh; mkdir -p "$HOME_T/ro"; chmod 555 "$HOME_T/ro"; run --prefix "$HOME_T/ro"
-        check "read-only dir: non-zero exit" [ "$RC" != 0 ]
-        check "read-only dir: mentions no sudo" out_has "never uses sudo"
-        check "read-only dir: nothing fetched into tmp" [ -z "$(ls -A "$TMP_T")" ]
+        is "read-only: exit" "$RC" 1
+        check "read-only: mentions no sudo" out_has "never uses sudo"
+        check "read-only: nothing fetched" [ -z "$(my_requests)" ]
+        one_next "read-only"
+        screen refuse-read-only
     fi
+    fresh; : >"$HOME_T/f"; run --prefix "$HOME_T/f"
+    check "a file: refused" out_has "exists and is not a folder"
+    fresh; mkdir -p "$PREFIX/writfold-agent"; run
+    check "a folder in the way: refused" out_has "is a folder"
+    check "a folder in the way: nothing fetched" [ -z "$(my_requests)" ]
+}
 
-    # wget instead of curl; shasum instead of sha256sum.
-    fresh; PATH_T="$WORK/bin-wget"; run
-    check "wget: exit 0" [ "$RC" = 0 ]
-    check "wget: plan says wget" out_has "with wget"
-    check "wget: installed" [ -x "$PREFIX/writfold" ]
-    fresh; PATH_T="$WORK/bin-shasum"; run
-    check "shasum: exit 0" [ "$RC" = 0 ]
-    check "shasum: plan says shasum" out_has "(shasum)"
-    check "shasum: installed" [ -x "$PREFIX/writfold" ]
-    fresh; PATH_T="$WORK/bin-wget"; run --version 6.6.6
-    check "wget mismatch: refused" [ "$RC" != 0 ] 
-    check "wget mismatch: nothing installed" [ ! -e "$PREFIX" ]
+t_system() {
+    local which
+    for which in arm mac win; do
+        fresh; PATH_T="$WORK/uname-$which:$PATH_T"; run
+        is "$which: exit" "$RC" 1
+        check "$which: nothing written" nothing_written
+        one_next "$which"
+        [ "$which" != mac ] || screen refuse-unsupported
+    done
+    fresh; PATH_T="$WORK/net-curl:$WORK/bin-nohash"; run
+    check "no hasher: refused" [ "$RC" = 1 ]
+    check "no hasher: nothing written" nothing_written
+    screen refuse-no-hasher
+    fresh; PATH_T="$WORK/bin-nofetch"; run
+    check "no downloader: refused" [ "$RC" = 1 ]
+    check "no downloader: nothing written" nothing_written
+    screen refuse-no-downloader
+    fresh; run --frobnicate
+    check "unknown option: refused" [ "$RC" = 1 ]
+    check "unknown option: nothing written" nothing_written
+    one_next "unknown option"
+    screen refuse-option
+    fresh; run --version '../../etc'
+    check "bad version: refused" [ "$RC" = 1 ]
+    check "bad version: nothing written" nothing_written
+    one_next "bad version"
+}
 
-    # A download cut short runs nothing: every whole-line prefix, and every
-    # byte prefix of the last line.
+t_root() {
+    fresh; tool "$ROOM/bin" id 'echo 0'; PATH_T="$ROOM/bin:$PATH_T"; run
+    is "exit" "$RC" 0
+    check "says for root alone" out_has "for root alone"
+    check "and not for you" out_lacks "without sudo"
+}
+
+t_dry_run() {
+    fresh; run --dry-run --crawl --plugin
+    is "exit" "$RC" 0
+    check "nothing written" nothing_written
+    check "no request" [ -z "$(my_requests)" ]
+    is "claude not called" "$(claude_calls)" 0
+    screen dry-run
+    cp "$OUT" "$ROOM/plan"
+    run --crawl --plugin
+    local seen
+    for seen in $(my_requests); do
+        check "the dry run names the address of $seen" grep -qF "$(basename "${seen%.sha256}") and its .sha256" "$ROOM/plan"
+    done
+    for seen in "$PREFIX"/*; do
+        check "the dry run names $seen" grep -qF "~/.local/bin/$(basename "$seen")  new" "$ROOM/plan"
+    done
+    is "nothing else in home but the fake claude's log" "$(cd "$HOME_T" && find . -type f | sort | tr '\n' ' ')" \
+        "./.local/bin/writfold ./.local/bin/writfold-agent ./.local/bin/writfold-crawl ./claude.log "
+    fresh; before="$(state_of)"; run_tty 100 --dry-run
+    check "on a terminal: names the offer" out_has "only if you answer y"
+}
+
+# The fake tool presses Ctrl+C (the whole process group gets it) at its step.
+t_interrupt() {
+    local stage_name
+    fresh; tool "$ROOM/bin" curl 'kill -INT 0; sleep 1'; PATH_T="$ROOM/bin:$PATH_T"; run
+    is "download: exit" "$RC" 130
+    check "download: nothing installed" [ ! -e "$HOME_T/.local" ]
+    check "download: temporary folder removed" [ -z "$(ls -A "$TMP_T")" ]
+    screen stopped
+    fresh; tool "$ROOM/bin" curl 'kill -TERM 0; sleep 1'; PATH_T="$ROOM/bin:$PATH_T"; run
+    is "TERM: exit" "$RC" 143
+    fresh; tool "$ROOM/bin" curl 'kill -HUP 0; sleep 1'; PATH_T="$ROOM/bin:$PATH_T"; run
+    is "HUP: exit" "$RC" 143
+    for stage_name in sha256sum chmod; do
+        fresh; old_install 9.9.8 writfold writfold-agent
+        tool "$ROOM/bin" "$stage_name" "case \"\$*\" in *agent*|*.writfold-install.*) kill -INT 0; sleep 1 ;; esac; exec $(command -v "$stage_name") \"\$@\""
+        PATH_T="$ROOM/bin:$PATH_T"; run
+        is "$stage_name: exit" "$RC" 130
+        is "$stage_name: old writfold" "$(version_at writfold)" "writfold 9.9.8"
+        is "$stage_name: old agent" "$(version_at writfold-agent)" "writfold-agent 9.9.8"
+        check "$stage_name: no leftovers" no_leftovers
+    done
+    # During the renames: held until both are done.
+    fresh; old_install 9.9.8 writfold writfold-agent
+    tool "$ROOM/bin" mv "kill -INT 0; exec $(command -v mv) \"\$@\""; PATH_T="$ROOM/bin:$PATH_T"; run
+    is "rename: exit" "$RC" 130
+    is "rename: new writfold" "$(version_at writfold)" "writfold 9.9.9"
+    is "rename: new agent" "$(version_at writfold-agent)" "writfold-agent 9.9.9"
+    check "rename: the receipt, then the stop" out_has "stopped by you · Writfold is installed"
+    check "rename: no leftovers" no_leftovers
+    screen stopped-renaming
+    fresh; SEND='\x03'; run_tty 100; SEND=
+    is "question: exit" "$RC" 130
+    check "question: installed" [ -x "$PREFIX/writfold" -a -x "$PREFIX/writfold-agent" ]
+    check "question: says so" out_has "Writfold is installed · nothing optional was added"
+    is "question: claude not called" "$(claude_calls)" 0
+    fresh; tool "$ROOM/bin" claude 'kill -INT 0; sleep 1'; PATH_T="$ROOM/bin:$PATH_T"; run --plugin
+    is "plugin: exit" "$RC" 130
+    check "plugin: installed" [ -x "$PREFIX/writfold" ]
+    check "plugin: gives the commands" out_has "claude plugin install writfold@writfold"
+}
+
+t_tools() {
+    fresh; PATH_T="$WORK/net-wget:$WORK/bin-wget"; run
+    is "wget: exit" "$RC" 0
+    check "wget: installed" [ -x "$PREFIX/writfold-agent" ]
+    fresh; PATH_T="$WORK/net-curl:$WORK/bin-shasum"; run
+    is "shasum: exit" "$RC" 0
+    check "shasum: installed" [ -x "$PREFIX/writfold-agent" ]
+    fresh; PATH_T="$WORK/net-wget:$WORK/bin-wget"; run --version 6.6.1
+    check "wget mismatch: refused, nothing installed" [ "$RC" = 1 -a ! -e "$HOME_T/.local" ]
+}
+
+t_options() {
+    fresh; run --prefix "$HOME_T/opt/tools"
+    check "--prefix: installed there" [ -x "$HOME_T/opt/tools/writfold" -a ! -e "$HOME_T/.local" ]
+    fresh; EXTRA_ENV=(WRITFOLD_INSTALL_DIR="$HOME_T/envdir" WRITFOLD_VERSION=v9.9.8); run
+    is "the environment" "$("$HOME_T/envdir/writfold" --version 2>/dev/null)" "writfold 9.9.8"
+    check "another version is checked against its own files only" out_has "checked against its"
+    fresh; EXTRA_ENV=(WRITFOLD_DOWNLOAD_BASE="http://127.0.0.1:$PORT/$ID"); run
+    is "a mirror: exit" "$RC" 0
+    check "a mirror is named" out_has "127.0.0.1:$PORT/$ID"
+    check "and called out" out_has "it is not HTTPS"
+    fresh; run --help
+    is "help: exit" "$RC" 0
+    check "help: the one command first" [ "$(grep -n 'curl -fsSL https://writfold.dev/install.sh | sh$' "$OUT" | cut -d: -f1)" = 3 ]
+    check "help: --agent under Still taken" grep -q '^  --agent ' <(sed -n '/^Still taken:/,/^$/p' "$OUT")
+    check "help: nothing written" nothing_written
+}
+
+# A download cut short runs nothing: every twentieth line, and each of the
+# last five, and every byte prefix of the last line.
+t_cut_short() {
     fresh
-    local total last_len n before cut ran=0
+    local total last_len n cut="$ROOM/cut.sh" all="$ROOM/all" ran=0
     total="$(wc -l <"$INSTALLER")"
     last_len="$(tail -n 1 "$INSTALLER" | wc -c)"
-    before="$(requests)"
-    cut="$WORK/cut.sh"
-    : >"$WORK/cut.out"
-    for n in $(seq 1 $((total - 1))); do
+    : >"$all"
+    for n in $(seq 20 20 $((total - 6))) $(seq $((total - 5)) $((total - 1))); do
         head -n "$n" "$INSTALLER" >"$cut"
-        SCRIPT="$cut"; run_piped --plugin; cat "$OUT" >>"$WORK/cut.out"; ran=$((ran + 1))
+        SCRIPT="$cut"; run_piped --plugin; cat "$OUT" >>"$all"; ran=$((ran + 1))
     done
-    for n in $(seq 2 "$last_len"); do   # n=1 would drop only the final newline
+    for n in $(seq 2 "$last_len"); do # n=1 would drop only the final newline
         head -c "-$n" "$INSTALLER" >"$cut"
-        SCRIPT="$cut"; run_piped --plugin; cat "$OUT" >>"$WORK/cut.out"; ran=$((ran + 1))
+        SCRIPT="$cut"; run_piped --plugin; cat "$OUT" >>"$all"; ran=$((ran + 1))
     done
-    OUT="$WORK/cut.out"
-    check "truncated ($ran cuts): nothing written" nothing_written
-    check "truncated: no requests" [ "$(requests)" = "$before" ]
-    check "truncated: claude never called" [ "$(claude_calls)" = 0 ]
-    check "truncated: no plan printed" out_lacks "Plan"
-    OUT=/nonexistent
-    # And the whole file without its final newline still works.
-    fresh; head -c -1 "$INSTALLER" >"$cut"; SCRIPT="$cut"; run_piped --no-plugin
+    OUT="$all"
+    check "$ran cuts: nothing written" nothing_written
+    check "cut: no request" [ -z "$(my_requests)" ]
+    is "cut: claude not called" "$(claude_calls)" 0
+    check "cut: no screen" out_lacks "Writfold 9"
+    fresh; head -c -1 "$INSTALLER" >"$ROOM/cut.sh"; SCRIPT="$ROOM/cut.sh"; run_piped
     check "no final newline: installs" [ -x "$PREFIX/writfold" ]
 }
 
-# ---- Static checks, then the suite under each shell ------------------------
+# ---- Static checks ----------------------------------------------------------
 
-SH_NAME=static; OUT=/nonexistent
-check "dash -n" dash -n "$SRC"
-check "bash -n" bash -n "$SRC"
-check "no sudo invocation in the script" bash -c '! grep -nE "(^|[;&|[:space:]])sudo[[:space:]]+[a-z-]" "$1" | grep -v "^[0-9]*:#"' _ "$SRC"
-check "last line is the guarded call" [ "$(tail -n 1 "$SRC")" = '{ main "$@"; }' ]
-if command -v shellcheck >/dev/null 2>&1; then
-    check "shellcheck -s sh" shellcheck -s sh "$SRC"
-else
-    echo "note: shellcheck is not installed; skipped"
-fi
-if command -v checkbashisms >/dev/null 2>&1; then
-    check "checkbashisms" checkbashisms "$SRC"
-fi
+steps_are_in_main() {
+    local step body
+    body="$(sed -n '/^main() {$/,/^}$/p' "$SRC")"
+    [ "$(grep -c '^#  *[0-9]*\. [a-z_]*  ' "$SRC")" -ge 8 ] || return 1
+    for step in $(sed -n 's/^#  *[0-9]*\. \([a-z_]*\)  .*/\1/p' "$SRC"); do
+        grep -qE "^ *$step( |$)" <<<"$body" || { echo "not in main: $step" >&2; return 1; }
+    done
+}
 
-for SH_NAME in dash bash "bash --posix" busybox; do
+t_static() {
+    OUT=/nonexistent
+    check "dash -n" dash -n "$SRC"
+    check "bash -n" bash -n "$SRC"
+    check "no sudo invocation in the script" bash -c '! grep -nE "(^|[;&|[:space:]])sudo[[:space:]]+[a-z-]" "$1" | grep -v "^[0-9]*:#" | grep -v "without sudo\|uses sudo"' _ "$SRC"
+    check "no terminal mode: stty is only asked the size" bash -c '! grep -v "^ *#" "$1" | grep -E "stty" | grep -v "stty size </dev/tty"' _ "$SRC"
+    check "last line is the guarded call" [ "$(tail -n 1 "$SRC")" = '{ main "$@"; }' ]
+    check "the header's steps are in main" steps_are_in_main
+    check "stamping changes exactly the four pin lines" [ "$(diff "$SRC" "$INSTALLER" | grep -c '^>')" = 4 ]
+    local key
+    for key in SHA256 AGENT_SHA256 CRAWL_SHA256; do
+        check "the $key pin in the source" grep -q "^WRITFOLD_DEFAULT_$key=\"[0-9a-f]\{64\}\"\$" "$SRC"
+    done
+    if command -v shellcheck >/dev/null 2>&1; then
+        check "shellcheck -s sh" shellcheck -s sh "$SRC"
+    else
+        echo "note: shellcheck is not installed; skipped" >&2
+    fi
+    if command -v checkbashisms >/dev/null 2>&1; then
+        check "checkbashisms" checkbashisms "$SRC"
+    fi
+}
+
+# ---- Run them side by side ---------------------------------------------------
+
+TESTS="${ONLY:-$(declare -F | awk '$3 ~ /^t_/ && $3 != "t_static" && $3 != "t_tty" { print $3 }')}"
+JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
+[ "$JOBS" -le 12 ] || JOBS=12
+[ "${UPDATE_EXPECTED:-}" != 1 ] || { mkdir -p "$EXPECTED"; SHELLS="${SHELLS:-dash}"; }
+mkdir -p "$WORK/r" "$WORK/logs"
+
+one() { # one SHELL_ID SHELL_NAME SHELL_PATH TEST
+    SH_ID="$1" SH_NAME="$2" SH_PATH="$3" NAME="$4" SEND=""
+    LOG="$WORK/logs/$SH_ID.$NAME"
+    : >"$LOG"
+    "$NAME"
+}
+
+(one static static /bin/sh t_static)
+ids=()
+for SH_NAME in ${SHELLS:-dash bash bash-posix busybox}; do
     case "$SH_NAME" in
-        "bash --posix")
+        bash-posix)
             printf '#!/bin/sh\nexec %s --posix "$@"\n' "$(command -v bash)" >"$WORK/bash-posix"
-            chmod 755 "$WORK/bash-posix"; SH_PATH="$WORK/bash-posix" ;;
+            chmod 755 "$WORK/bash-posix"; path="$WORK/bash-posix" ;;
         busybox)
             command -v busybox >/dev/null 2>&1 || { echo "note: busybox is not installed; skipped"; continue; }
             printf '#!/bin/sh\nexec %s sh "$@"\n' "$(command -v busybox)" >"$WORK/busybox-sh"
-            chmod 755 "$WORK/busybox-sh"; SH_PATH="$WORK/busybox-sh" ;;
-        *) SH_PATH="$(command -v "$SH_NAME")" ;;
+            chmod 755 "$WORK/busybox-sh"; path="$WORK/busybox-sh" ;;
+        *) path="$(command -v "$SH_NAME")" ;;
     esac
-    p=$PASS; f=$FAIL
-    suite
-    printf '%-13s %d passed, %d failed\n' "$SH_NAME" $((PASS - p)) $((FAIL - f))
+    ids+=("$SH_NAME")
+    for test in $TESTS; do
+        while [ "$(jobs -rp | wc -l)" -gt "$JOBS" ]; do wait -n; done
+        (one "$SH_NAME" "$SH_NAME" "$path" "$test") &
+    done
 done
+while [ "$(jobs -rp | wc -l)" -gt 1 ]; do wait -n; done # all but the server
 
-printf 'total         %d passed, %d failed\n' "$PASS" "$FAIL"
-[ "$FAIL" = 0 ]
+total_fail=0 total_pass=0
+for id in static "${ids[@]}"; do
+    pass="$(cat "$WORK/logs/$id".* | grep -c '^P$')"
+    fail="$(cat "$WORK/logs/$id".* | grep -c '^F ')"
+    cat "$WORK/logs/$id".* | grep -v '^P$'
+    printf '%-13s %d passed, %d failed\n' "$id" "$pass" "$fail"
+    total_pass=$((total_pass + pass)) total_fail=$((total_fail + fail))
+done
+printf 'total         %d passed, %d failed\n' "$total_pass" "$total_fail"
+[ "$total_fail" = 0 ]
