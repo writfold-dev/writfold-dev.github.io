@@ -12,7 +12,7 @@
                             cite
 
 ● writfold         verified · sha256 334b…7d25
-● writfold-agent   verified · sha256 2986…9648
+● writfold-agent   verified · sha256 c2bd…c84a
 ● writfold-crawl   verified · sha256 b25e…f9f5
   ⎿ installed · 3 files · 3.1 MiB · all run from ~/.local/bin
   ⎿ not asked, there is no terminal: the Claude Code plugin (--plugin)
