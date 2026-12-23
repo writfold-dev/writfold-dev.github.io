@@ -104,7 +104,8 @@ Then:
 1. Set `VERSION` in `scripts/build_pages.py` to the same release and run it. It stops if `install.sh` pins a different version, so the manual steps on the page and the installer cannot disagree.
 2. Run `bash scripts/test_install.sh` (offline: a fake release on a loopback server, an emptied environment, a fake `claude`; the screens are compared with `scripts/install_tests/expected/`, and `UPDATE_EXPECTED=1` rewrites them after a change that is meant).
 3. Check `sh install.sh --dry-run` shows the new version, and `sh install.sh --no-plugin --prefix "$(mktemp -d)"` installs it and reports the new `writfold --version`.
-4. Package and publish as below, then confirm `curl -s https://writfold.dev/install.sh | sha256sum` equals the digest of `_site/install.sh`.
+4. Once the release is published, `bash scripts/rehearse_install.sh` runs `install.sh` against it in throwaway homes: fresh, already current, updates from the release before, `--core` and `--agent` (about a minute; it needs the network, unlike `test_install.sh`).
+5. Package and publish as below, then confirm `curl -s https://writfold.dev/install.sh | sha256sum` equals the digest of `_site/install.sh`.
 
 ## Social card
 
