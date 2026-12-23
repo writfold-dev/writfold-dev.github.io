@@ -85,18 +85,24 @@ Per file it gives raw and gzip bytes (`gzip -9`, no timestamp) and, for each sub
 
 ## Releasing the installer
 
-`install.sh` installs one release by default, named by four lines at its top: `WRITFOLD_DEFAULT_VERSION`, `WRITFOLD_DEFAULT_SHA256`, `WRITFOLD_DEFAULT_AGENT_SHA256` (`writfold-agent`, part of every install unless `--core`) and `WRITFOLD_DEFAULT_CRAWL_SHA256` (`writfold-crawl`, installed with `--crawl`). For that version each downloaded binary must match both the release's `.sha256` file and the checksum pinned in the script, so a swapped release asset is refused. Stamp all four lines at each release (`scripts/release site` in the product repository does it), after the release assets exist and their re-downloaded copies have passed `sha256sum -c` (a script published ahead of its release refuses to install):
+`install.sh` installs one release by default, named by seven lines at its top: `WRITFOLD_DEFAULT_VERSION`, `WRITFOLD_DEFAULT_SHA256`, `WRITFOLD_DEFAULT_AGENT_SHA256` (`writfold-agent`, part of every install unless `--core`) and `WRITFOLD_DEFAULT_CRAWL_SHA256` (`writfold-crawl`, installed with `--crawl`), with the length of each file in bytes in `WRITFOLD_DEFAULT_SIZE`, `WRITFOLD_DEFAULT_AGENT_SIZE` and `WRITFOLD_DEFAULT_CRAWL_SIZE` (shown in the plan, checked after the download, and the space for them is checked first). For that version each downloaded binary must match both the release's `.sha256` file and the checksum pinned in the script, so a swapped release asset is refused. Stamp all seven lines at each release (`scripts/release site` in the product repository does it), after the release assets exist and their re-downloaded copies have passed `sha256sum -c` (a script published ahead of its release refuses to install):
 
 ```sh
 v=0.5.0-dev.10                      # the new release, without the leading v
 sha=$(cut -d' ' -f1 /path/to/downloaded/writfold-x86_64-linux-musl.sha256)
 agent=$(cut -d' ' -f1 /path/to/downloaded/writfold-agent-x86_64-linux-musl.sha256)
 crawl=$(cut -d' ' -f1 /path/to/downloaded/writfold-crawl-x86_64-linux-musl.sha256)
+size=$(stat -c %s /path/to/downloaded/writfold-x86_64-linux-musl)
+agent_size=$(stat -c %s /path/to/downloaded/writfold-agent-x86_64-linux-musl)
+crawl_size=$(stat -c %s /path/to/downloaded/writfold-crawl-x86_64-linux-musl)
 sed -i -e "s/^WRITFOLD_DEFAULT_VERSION=.*/WRITFOLD_DEFAULT_VERSION=\"$v\"/" \
        -e "s/^WRITFOLD_DEFAULT_SHA256=.*/WRITFOLD_DEFAULT_SHA256=\"$sha\"/" \
        -e "s/^WRITFOLD_DEFAULT_AGENT_SHA256=.*/WRITFOLD_DEFAULT_AGENT_SHA256=\"$agent\"/" \
-       -e "s/^WRITFOLD_DEFAULT_CRAWL_SHA256=.*/WRITFOLD_DEFAULT_CRAWL_SHA256=\"$crawl\"/" install.sh
-git diff --stat install.sh          # expect exactly 4 lines changed
+       -e "s/^WRITFOLD_DEFAULT_CRAWL_SHA256=.*/WRITFOLD_DEFAULT_CRAWL_SHA256=\"$crawl\"/" \
+       -e "s/^WRITFOLD_DEFAULT_SIZE=.*/WRITFOLD_DEFAULT_SIZE=\"$size\"/" \
+       -e "s/^WRITFOLD_DEFAULT_AGENT_SIZE=.*/WRITFOLD_DEFAULT_AGENT_SIZE=\"$agent_size\"/" \
+       -e "s/^WRITFOLD_DEFAULT_CRAWL_SIZE=.*/WRITFOLD_DEFAULT_CRAWL_SIZE=\"$crawl_size\"/" install.sh
+git diff --stat install.sh          # expect exactly 7 lines changed
 ```
 
 Then:

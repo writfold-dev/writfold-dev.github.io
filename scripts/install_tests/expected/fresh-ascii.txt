@@ -5,12 +5,13 @@
   | not touched: shell startup files, Claude Code, any other path -
     --dry-run lists every path
 
-  writfold         the command you type; `writfold kb` is the project memory
-  writfold-agent   the coding agent that `writfold` starts
+  writfold         1.1 MiB  the command you type; `writfold kb` is the project
+                            memory
+  writfold-agent   1.6 MiB  the coding agent that `writfold` starts
 
-* writfold         verified - sha256 3ed9~39f7
-* writfold-agent   verified - sha256 51db~51c2
-  | installed - 2 files - both run from ~/.local/bin
+* writfold         verified - sha256 334b~7d25
+* writfold-agent   verified - sha256 2986~9648
+  | installed - 2 files - 2.8 MiB - both run from ~/.local/bin
   | nothing optional was added - later: the same command with -s -- --crawl
 
 + Writfold 9.9.9 is installed

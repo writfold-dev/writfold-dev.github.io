@@ -1,0 +1,15 @@
+◆ Writfold 9.9.9 · install
+  ⎿ into ~/.local/bin, for you alone, without sudo · Linux x86_64
+  ⎿ v9.9.9 from github.com/writfold-dev/writfold · nothing is installed until
+    every SHA-256 matches
+  ⎿ not touched: shell startup files, Claude Code, any other path ·
+    --dry-run lists every path
+
+  writfold         1.1 MiB  the command you type; `writfold kb` is the project
+                            memory
+  writfold-agent   1.6 MiB  the coding agent that `writfold` starts
+
+  ⎿ ✗ not installed: not enough space in /room/tmp
+    needed 5.5 MiB, free 1.0 MiB
+    nothing was downloaded and nothing was written
+    next: set TMPDIR to a folder with room, then run the same command again
