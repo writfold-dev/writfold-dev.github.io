@@ -6,7 +6,7 @@ The introduction to Writfold at **writfold.dev**. Static HTML, CSS and local scr
 
 Three pages and the installer. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them instead of restating them.
 
-- `index.html` (Home): what Writfold is, the install command with `--agent`, one real screenshot of the harness and three one-line points. Source: `scripts/pages/home.py` and `scripts/pages/shot.txt`.
+- `index.html` (Home): what Writfold is, the install command with `--agent`, one real screenshot of the agent and three short facts. Source: `scripts/pages/home.py` and `scripts/pages/shot.ansi`.
 - `quickstart.html` (Get started): install, start the agent (`writfold`, then `/login`; `writfold-agent --demo` to try it without a key), the CLI on its own, and a real change to Harbor across two clones. The command boxes are highlights, not a script for an empty repository.
 - `how-it-works.html`: rules in files, a refusal that says what to do, receipts that go stale, and what is proved, model-checked and tested.
 - `install.sh`: the installer, served as `https://writfold.dev/install.sh` (see "Releasing the installer").
@@ -34,9 +34,9 @@ Edit a page's copy in `scripts/pages/<name>.py`, run the script, and review the 
 
 The home page shows one frame captured from `writfold-agent --demo`. It is crisp text, not an image: the rows are the real output, painted by `scripts/term.py`.
 
-1. Build the harness in a worktree of the product repository (`cargo build --release -p writfold-agent`), run `tmux new -d -s shot -x 120 -y 32 'target/release/writfold-agent --demo'`, and `tmux capture-pane -t shot -e -p` when the screen you want is up. The demo plays on its own, so poll the capture until the text you want appears.
-2. Convert the capture to rows in `scripts/pages/shot.txt`: one row per line, with the tone letter that matches its colour (`scripts/term.py` lists them), the text unchanged.
-3. `python3 scripts/build_pages.py`, then `python3 scripts/check_site.py --check`.
+1. With the released `writfold-agent`, a temporary `HOME` and temporary XDG folders (`env -i`, so nothing of yours is in the picture), run `tmux new -d -s shot -x 120 -y 28 'writfold-agent --demo'`. The demo plays on its own: poll `tmux capture-pane -t shot -e -p` until the text you want appears.
+2. Save that output, unchanged, as `scripts/pages/shot.ansi`. `scripts/term.py` reads the colour codes and stops at a colour it does not know.
+3. `python3 scripts/build_pages.py`, then `python3 scripts/check_site.py --check`. A character the fonts lack shows in a fallback face: add it to `scripts/fonts.py`.
 
 Only use a real capture. Detailed design mocks live in the product repository's wiki, not here.
 
@@ -65,7 +65,7 @@ python3 -m http.server 8081 --bind 127.0.0.1 --directory _site
 Before publishing, check:
 
 - every internal link and anchor resolves, IDs are unique and every budget holds (`python3 scripts/check_site.py --check`, which `scripts/package.py` also runs); the HTML is well-formed;
-- the three pages at 1440 and 360 pixels wide, in light and dark, with no horizontal overflow, including the command boxes and Copy buttons;
+- the three pages at 1920, 1440, 768 and 390 pixels wide, in light and dark, with no horizontal overflow, including the command boxes and Copy buttons;
 - the System, Light and Paper Dark theme choices, disabled JavaScript, 200% text zoom, and the keyboard skip link and focus;
 - the packaged artifact in `_site/`, not only the working tree.
 
@@ -124,15 +124,19 @@ A website deployment does not release or qualify any Writfold build.
 
 ## Design
 
-The wordmark uses Writfold's original folded-W icons. The train crossing the valley is a local 1350 × 758 AVIF. The site uses Latin subsets of Inter and JetBrains Mono served locally; the SIL Open Font License notices ship as `Inter-OFL.txt` and `JetBrainsMono-OFL.txt`.
+The wordmark uses Writfold's original folded-W icons. The train crossing the valley is a local 1296 × 680 AVIF.
 
-Inside a terminal window the colours are the `--t-*` properties on `.window` in `assets/preview.css`: a Claude Code-like terminal palette (approximate values chosen here, no asset copied) on Alder's warm dark terminal ground, the same in the light and dark themes. The page around it keeps Alder's roles.
+Headings are set in Besley, a Clarendon like the ones on railway timetables and park signs. Text is Libre Franklin; commands and the terminal are JetBrains Mono. `assets/signs.woff2` holds a few terminal signs drawn for this site. `scripts/fonts.py` (authoring only, needs fontTools and brotli) cuts all four from the upstream files; run it again when a page needs a new character. The SIL Open Font License notices ship as `Besley-OFL.txt`, `LibreFranklin-OFL.txt` and `JetBrainsMono-OFL.txt`. The `*-fallback` faces in `assets/site.css` give system fonts the same width and height, so the page does not move when the fonts load; measure them again if a font changes.
+
+The type scale is the `--s*` properties in `assets/site.css`. Every block ends on the right edge of `.wrap`.
+
+Inside a terminal window the colours are the `--t-*` properties on `.window` in `assets/site.css`: a Claude Code-like terminal palette (approximate values chosen here, no asset copied) on Alder's warm dark terminal ground, the same in the light and dark themes. The page around it keeps Alder's roles.
 
 The light and dark colours in `assets/site.css` are paired roles from [Alder Linux's design tokens](https://github.com/alderlinux/alderlinux.github.io/blob/main/site/assets/tokens.css) (MIT). Paper, ink, green and copper follow `color-scheme` through `light-dark()`. When updating `--paper`, also update the theme-colour metadata in `scripts/build_pages.py` and `assets/theme.js`.
 
 System follows the operating system's light or dark setting. The native Theme control offers System, Light and Paper Dark; `assets/theme.js` stores an explicit choice in local storage, and choosing System clears it. With JavaScript disabled the control stays hidden and the system theme still works. If storage is unavailable, the choice applies to the current page only.
 
-Command boxes wrap on narrow screens. The visible command and the clipboard text must match exactly.
+A command keeps one line at every width: the type gets smaller, then the box scrolls. Only commands over 80 characters wrap, and only between words. The visible command and the clipboard text must match exactly.
 
 ## License
 

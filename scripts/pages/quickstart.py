@@ -12,12 +12,11 @@ def command(text):
 
 quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
     <section class="hero" aria-labelledby="qs-title">
-      <p class="eyebrow">Get started · <a href="{REL}">{VERSION}</a></p>
       <h1 id="qs-title">Install it.<br><span>Run it.</span></h1>
       <p class="lede">One command installs Writfold and its terminal agent. Then start the agent, or use the CLI by itself in any Git repository.</p>
     </section>
     {route(('install', 'Install', 'install'), ('harness', 'Agent', 'run'), ('core', 'CLI', 'read'), ('walkthrough', 'Walkthrough', 'share'))}
-{chapter('install', '01 / Install', 'One command.', f'''<p>Linux x86_64 or WSL2. The <a href="/install.sh">installer</a> checks every download against its checksum, then puts <code>writfold</code> and <code>writfold-agent</code> in <code>~/.local/bin</code>. No sudo.</p>
+{chapter('install', 'Install', 'One command.', f'''<p>For Linux x86_64 and WSL2; this is <a class="version" href="{REL}">{VERSION}</a>. The <a href="/install.sh">installer</a> checks every download against its checksum, then puts <code>writfold</code> and <code>writfold-agent</code> in <code>~/.local/bin</code>. No sudo.</p>
         {copy_line(ONE_LINER, 'Install Writfold and its terminal agent')}
         <details class="manual"><summary>Other ways to install</summary>
           <p>Want to see the plan first?</p>
@@ -26,20 +25,20 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
           {copy_line(CORE_ONLY, 'Install the CLI only')}
           <p>Add <code>--crawl</code> for <code>writfold-crawl</code>, which saves web pages as snapshots your notes can cite. See the {guide('install', 'install guide')} for manual setup.</p>
         </details>''')}
-{chapter('harness', '02 / The agent', 'Start it.', f'''<p>Run it and sign in from inside:</p>
+{chapter('harness', 'Agent', 'Start it.', f'''<p>Run it and sign in from inside:</p>
         {command('writfold')}
         <p>Type <code>/login</code> and choose ChatGPT. Your browser opens, you approve, and the agent uses your ChatGPT plan. Have an API key instead? Choose that in <code>/login</code>, or set <code>OPENAI_API_KEY</code> before you start.</p>
         <p>Your notes live in <code>~/kb</code>, created on first start; a project can keep them somewhere else, see the {guide('harness', 'harness guide')}.</p>
         <p>Not ready to sign in? Play a scripted session. It reads nothing of yours and calls no model:</p>
         {command('writfold-agent --demo')}
-        <p>Rules, plans and checks are the files you give Core, so the agent follows what your project already says. <a href="/how-it-works.html">How that works →</a></p>''')}
-{chapter('core', '03 / The CLI', 'Use it on its own.', f'''<p>In your own Git repository, set up the project’s notes. This commits nothing.</p>
+        <p>Rules, plans and checks are the files you give Core, so the agent follows what your project already says. <a href="/how-it-works.html">How that works</a></p>''')}
+{chapter('core', 'CLI', 'Use it on its own.', f'''<p>In your own Git repository, set up the project’s notes. This commits nothing.</p>
         {command('writfold kb init')}
         <details id="claude" class="sample" open>
           <summary>Using Claude Code?</summary>
           <p>The installer asks before adding the plugin. Its {guide('hooks', 'hooks')} bring your project brief, last checkpoint and unfinished checks into each session, and restore your place when Claude shortens a long conversation. The hooks never call a model. They guard the calls Claude Code shows them; they are not a lock.</p>
         </details>''')}
-{chapter('walkthrough', '04 / Walkthrough', 'A real change, across two clones.', f'''<p>A small Rust service, <strong>Harbor</strong>. These commands are highlights from a <a href="{EXAMPLES}story-demo.sh">runnable demo</a>, not a script for an empty repository.</p>
+{chapter('walkthrough', 'Walkthrough', 'A real change, across two clones.', f'''<p>A small Rust service, <strong>Harbor</strong>. These commands are highlights from a <a href="{EXAMPLES}story-demo.sh">runnable demo</a>, not a script for an empty repository.</p>
         <h3>Find the decision.</h3>
         <p>A reviewer wants to batch ledger writes. Check the sources, then ask why.</p>
         {command('writfold kb stale')}
