@@ -1,5 +1,5 @@
 """Install, start the harness, then a real change in Core across two clones."""
-from build_pages import CORE_ONLY, ONE_LINER, DRY_RUN, REL, VERSION, chapter, copy_line, guide, page
+from build_pages import ONE_LINER, DRY_RUN, REL, VERSION, chapter, copy_line, guide, page
 from diagrams import route
 
 EXAMPLES = 'https://github.com/writfold-dev/writfold-dev.github.io/blob/main/scripts/examples/'
@@ -21,8 +21,6 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
         <details class="manual"><summary>Other ways to install</summary>
           <p>Want to see the plan first?</p>
           {copy_line(DRY_RUN, 'Preview installation')}
-          <p>Only the CLI, without the agent:</p>
-          {copy_line(CORE_ONLY, 'Install the CLI only')}
           <p>Add <code>--crawl</code> for <code>writfold-crawl</code>, which saves web pages as snapshots your notes can cite. See the {guide('install', 'install guide')} for manual setup.</p>
         </details>''')}
 {chapter('harness', 'Agent', 'Start it.', f'''<p>Run it and sign in from inside:</p>
