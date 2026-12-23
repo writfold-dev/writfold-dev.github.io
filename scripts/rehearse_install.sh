@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run an install.sh against the real published releases, in throwaway homes:
 # fresh, already current, an update from the release before (with and without
-# the agent), --core and the old --agent. No claude on PATH, no terminal, and
+# the agent), --core, the old --agent and --dry-run. No claude on PATH, no terminal, and
 # nothing outside a temporary folder is written.
 #
 #   bash scripts/rehearse_install.sh [INSTALL_SH] [PREVIOUS_VERSION]
@@ -129,6 +129,18 @@ is "$new" writfold writfold-agent
 says "--agent"
 check "'writfold-agent --demo', as the site says, prints a transcript" \
     in_home "$H/.local/bin/writfold-agent" --demo --once
+
+echo "== --dry-run, on an empty home and over the release before"
+home dry; base=$loopback
+install "$run/install.sh" --dry-run
+says "v$new/"
+says "nothing was downloaded and nothing was written"
+check "the home is still empty" test -z "$(ls -A "$H")"
+home dry-update; base=$loopback
+install "$run/install.sh" --version "$prev"
+install "$run/install.sh" --dry-run
+says "nothing was downloaded and nothing was written"
+is "$prev" writfold writfold-agent
 
 echo
 echo "$passed passed, $failed failed"
