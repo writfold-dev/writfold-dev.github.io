@@ -1,0 +1,5 @@
+◆ Writfold 9.9.9 · install
+  ⎿ ✗ not installed: neither sha256sum nor shasum is here, and nothing is
+    installed unverified
+    nothing was downloaded and nothing was written
+    next: install coreutils, then run the same command again

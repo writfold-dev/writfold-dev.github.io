@@ -1,0 +1,23 @@
+◆ Writfold 9.9.9 · install
+  ⎿ into ~/.local/bin, for you alone, without sudo · Linux x86_64
+  ⎿ v9.9.9 from github.com/writfold-dev/writfold · nothing is installed until
+    every SHA-256 matches
+  ⎿ not touched: shell startup files, any other path ·
+    --dry-run lists every path
+
+  writfold         the command you type; `writfold kb` is the project memory
+  writfold-agent   the coding agent that `writfold` starts
+
+● writfold         verified · sha256 3ed9…39f7
+● writfold-agent   verified · sha256 51db…51c2
+  ⎿ installed · 2 files · both run from ~/.local/bin
+● Claude Code plugin
+  ⎿ claude plugin marketplace add writfold-dev/writfold
+  ⎿ claude plugin install writfold@writfold
+  ⎿ added · Claude Code wrote under ~/.claude · asked for with --plugin
+
+◆ Writfold 9.9.9 is installed
+  ⎿ ~/.local/bin/writfold · ~/.local/bin/writfold-agent · the Claude Code plugin
+  ⎿ ~/.local/bin is not on your PATH, and no startup file was edited
+    next: export PATH="$HOME/.local/bin:$PATH"   then go to a project and type
+    writfold, then /login

@@ -16,7 +16,7 @@ index = f'''  <main id="main" class="wrap home" tabindex="-1">
     </section>
     <figure class="shot">
       <div class="window">
-        <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold-agent --demo</span></div>
+        <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold --demo</span></div>
         <pre class="t" tabindex="0" role="region" aria-label="The terminal agent. It says it is done, is refused because the gate unit is still open, and runs the unit tests: 144 passed.">{rows(SHOT)}</pre>
       </div>
       <figcaption>The agent says it’s done. Writfold refuses until the unit tests pass, then lets the turn end.</figcaption>

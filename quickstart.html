@@ -49,6 +49,8 @@
         <details class="manual"><summary>Other ways to install</summary>
           <p>Want to see the plan first?</p>
           <div class="copy-line wide" style="--n:63"><code tabindex="0">curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run" aria-label="Copy" aria-description="Preview installation" title="Copy" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path class="sheets" d="M9 9h11v12H9zM5 15H4V3h11v2"/><path class="done" d="m5 12.5 5 5L19.5 7"/></svg></button></div>
+          <p>Only the CLI, without the agent:</p>
+          <div class="copy-line wide" style="--n:60"><code tabindex="0">curl -fsSL https://writfold.dev/install.sh | sh -s -- --core</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh -s -- --core" aria-label="Copy" aria-description="Install the CLI only" title="Copy" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path class="sheets" d="M9 9h11v12H9zM5 15H4V3h11v2"/><path class="done" d="m5 12.5 5 5L19.5 7"/></svg></button></div>
           <p>Add <code>--crawl</code> for <code>writfold-crawl</code>, which saves web pages as snapshots your notes can cite. See the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/install.md">install guide</a> for manual setup.</p>
         </details>
       </div>
@@ -62,7 +64,7 @@
         <p>Type <code>/login</code> and choose ChatGPT. Your browser opens, you approve, and the agent uses your ChatGPT plan. Have an API key instead? Choose that in <code>/login</code>, or set <code>OPENAI_API_KEY</code> before you start.</p>
         <p>Your notes live in <code>~/kb</code>, created on first start; a project can keep them somewhere else, see the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/harness.md">harness guide</a>.</p>
         <p>Not ready to sign in? Play a scripted session. It reads nothing of yours and calls no model:</p>
-        <div class="copy-line" style="--n:21"><code tabindex="0">writfold-agent --demo</code><button type="button" class="copy" data-copy="writfold-agent --demo" aria-label="Copy" aria-description="writfold-agent --demo" title="Copy" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path class="sheets" d="M9 9h11v12H9zM5 15H4V3h11v2"/><path class="done" d="m5 12.5 5 5L19.5 7"/></svg></button></div>
+        <div class="copy-line" style="--n:15"><code tabindex="0">writfold --demo</code><button type="button" class="copy" data-copy="writfold --demo" aria-label="Copy" aria-description="writfold --demo" title="Copy" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path class="sheets" d="M9 9h11v12H9zM5 15H4V3h11v2"/><path class="done" d="m5 12.5 5 5L19.5 7"/></svg></button></div>
         <p>Rules, plans and checks are the files you give Core, so the agent follows what your project already says. <a href="/how-it-works.html">How that works</a></p>
       </div>
     </section>

@@ -1,0 +1,8 @@
+◆ Writfold 9.9.8 → 9.9.9 · update
+  ⎿ updates writfold in ~/.local/bin · adds writfold-agent · asks nothing
+● writfold         not downloaded
+  ⎿ ✗ not installed: the download failed (curl: Could not resolve host:
+    github.com)
+    https://github.com/writfold-dev/writfold/releases/download/v9.9.9/writfold-x86_64-linux-musl.sha256
+    nothing was installed: ~/.local/bin is as it was
+    next: check the network, then run the same command again

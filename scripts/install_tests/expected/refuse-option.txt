@@ -1,0 +1,4 @@
+◆ Writfold 9.9.9 · install
+  ⎿ ✗ not installed: unknown option: --frobnicate
+    nothing was downloaded and nothing was written
+    next: add -s -- --help to the command to see the options

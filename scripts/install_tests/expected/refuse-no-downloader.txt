@@ -1,0 +1,4 @@
+◆ Writfold 9.9.9 · install
+  ⎿ ✗ not installed: neither curl nor wget is here to download with
+    nothing was downloaded and nothing was written
+    next: install curl, then run the same command again

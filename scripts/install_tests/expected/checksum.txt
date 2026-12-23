@@ -1,0 +1,22 @@
+◆ Writfold 9.9.9 · install
+  ⎿ into ~/.local/bin, for you alone, without sudo · Linux x86_64
+  ⎿ v9.9.9 from github.com/writfold-dev/writfold · nothing is installed until
+    every SHA-256 matches
+  ⎿ not touched: shell startup files, Claude Code, any other path ·
+    --dry-run lists every path
+
+  writfold         the command you type; `writfold kb` is the project memory
+  writfold-agent   the coding agent that `writfold` starts
+  writfold-crawl   the crawler: saves web pages as snapshots a KB can cite
+
+● writfold         verified · sha256 3ed9…39f7
+● writfold-agent   does not match
+  ⎿ ✗ not installed: writfold-agent is not the file release v9.9.9 describes
+    expected  0000000000000000000000000000000000000000000000000000000000000001
+    received  51db396832e27703d109ec41594acdccad1781d2c2cd47e56931d21dd84d51c2
+    expected is what this installer carries for v9.9.9; the release's .sha256
+    file says what was received
+    nothing was installed, and the downloads are deleted. Do not install this
+    file by hand.
+    next: run it again; if it fails again, report it at
+    github.com/writfold-dev/writfold/issues
