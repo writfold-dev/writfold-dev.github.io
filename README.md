@@ -6,7 +6,7 @@ The introduction to Writfold at **writfold.dev**. Static HTML, CSS and local scr
 
 Three pages and the installer. The site is a short introduction; the product's guides (`docs/guide/*.md` in the Writfold repository, read on GitHub) are the documentation, and the pages link to them instead of restating them.
 
-- `index.html` (Home): what Writfold is, the install command with `--agent`, one real screenshot of the agent and three short facts. Source: `scripts/pages/home.py` and `scripts/pages/shot.ansi`.
+- `index.html` (Home): what Writfold is, the install command, one real screenshot of the agent and three short facts. Source: `scripts/pages/home.py` and `scripts/pages/shot.ansi`.
 - `quickstart.html` (Get started): install, start the agent (`writfold`, then `/login`; `writfold-agent --demo` to try it without a key), the CLI on its own, and a real change to Harbor across two clones. The command boxes are highlights, not a script for an empty repository.
 - `how-it-works.html`: rules in files, a refusal that says what to do, receipts that go stale, and what is proved, model-checked and tested.
 - `install.sh`: the installer, served as `https://writfold.dev/install.sh` (see "Releasing the installer").
