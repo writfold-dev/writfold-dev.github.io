@@ -5,15 +5,17 @@
   ⎿ not touched: shell startup files, Claude Code, any other path ·
     --dry-run lists every path
 
-  writfold         the command you type; `writfold kb` is the project memory
-  writfold-agent   the coding agent that `writfold` starts
-  writfold-crawl   the crawler: saves web pages as snapshots a KB can cite
+  writfold         1.1 MiB  the command you type; `writfold kb` is the project
+                            memory
+  writfold-agent   1.6 MiB  the coding agent that `writfold` starts
+  writfold-crawl   0.3 MiB  the crawler: saves web pages as snapshots a KB can
+                            cite
 
-● writfold         verified · sha256 3ed9…39f7
+● writfold         verified · sha256 334b…7d25
 ● writfold-agent   does not match
   ⎿ ✗ not installed: writfold-agent is not the file release v9.9.9 describes
     expected  0000000000000000000000000000000000000000000000000000000000000001
-    received  51db396832e27703d109ec41594acdccad1781d2c2cd47e56931d21dd84d51c2
+    received  29860f1d6046e00180060b099a2ebe7eba7e2c08d772a9d85a1eb67d76389648
     expected is what this installer carries for v9.9.9; the release's .sha256
     file says what was received
     nothing was installed, and the downloads are deleted. Do not install this
