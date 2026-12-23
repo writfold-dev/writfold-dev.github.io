@@ -30,7 +30,7 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
         <p>Type <code>/login</code> and choose ChatGPT. Your browser opens, you approve, and the agent uses your ChatGPT plan. Have an API key instead? Choose that in <code>/login</code>, or set <code>OPENAI_API_KEY</code> before you start.</p>
         <p>Your notes live in <code>~/kb</code>, created on first start; a project can keep them somewhere else, see the {guide('harness', 'harness guide')}.</p>
         <p>Not ready to sign in? Play a scripted session. It reads nothing of yours and calls no model:</p>
-        {command('writfold --demo')}
+        {command('writfold-agent --demo')}
         <p>Rules, plans and checks are the files you give Core, so the agent follows what your project already says. <a href="/how-it-works.html">How that works</a></p>''')}
 {chapter('core', 'CLI', 'Use it on its own.', f'''<p>In your own Git repository, set up the project’s notes. This commits nothing.</p>
         {command('writfold kb init')}
