@@ -127,7 +127,7 @@ A website deployment does not release or qualify any Writfold build.
 
 The wordmark uses Writfold's original folded-W icons. The train crossing the valley is a local 1296 × 680 AVIF.
 
-Headings are set in Besley, a Clarendon like the ones on railway timetables and park signs. Text is Libre Franklin; commands and the terminal are JetBrains Mono. `assets/signs.woff2` holds a few terminal signs drawn for this site. `scripts/fonts.py` (authoring only, needs fontTools and brotli) cuts all four from the upstream files; run it again when a page needs a new character. The SIL Open Font License notices ship as `Besley-OFL.txt`, `LibreFranklin-OFL.txt` and `JetBrainsMono-OFL.txt`. The `*-fallback` faces in `assets/site.css` give system fonts the same width and height, so the page does not move when the fonts load; measure them again if a font changes.
+Inter sets the text and headings, with a Georgia italic accent in the home headline. Commands and the terminal use JetBrains Mono. `assets/signs.woff2` holds terminal signs drawn for this site. `scripts/fonts.py` (authoring only, needs fontTools and brotli) subsets the fonts and builds the signs. The SIL Open Font License notices ship as `Inter-OFL.txt` and `JetBrainsMono-OFL.txt`.
 
 The type scale is the `--s*` properties in `assets/site.css`. Every block ends on the right edge of `.wrap`.
 

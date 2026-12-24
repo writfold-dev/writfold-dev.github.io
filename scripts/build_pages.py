@@ -44,11 +44,10 @@ def head(title, desc, path):
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="{ALT}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#16221E" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#201E1C" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/besley.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/franklin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/theme.js"></script>
@@ -80,7 +79,7 @@ FOOTER = f'''  <footer class="site-footer wrap">
     </div>
     {column('Writfold', *NAV, (DOCS, 'Guides'), (GUIDE + 'changes.md', 'Release notes'))}
     {column('Project', ('https://github.com/writfold-dev/writfold', 'GitHub'), (NEWS, 'News'), ('https://github.com/writfold-dev/writfold-dev.github.io', 'Website source'))}
-    {column('Fonts', ('/Besley-OFL.txt', 'Besley'), ('/LibreFranklin-OFL.txt', 'Libre Franklin'), ('/JetBrainsMono-OFL.txt', 'JetBrains Mono'))}
+    {column('Fonts', ('/Inter-OFL.txt', 'Inter'), ('/JetBrainsMono-OFL.txt', 'JetBrains Mono'))}
   </footer>
 </body>
 </html>
