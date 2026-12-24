@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Subset the site's fonts. Authoring only: needs fonttools and brotli, and the three upstream files.
+"""Subset the site's fonts. Authoring only: needs fonttools and brotli, and two upstream files.
 
-    python3 scripts/fonts.py DIR    # DIR holds Besley[wght].ttf, LibreFranklin[wght].ttf and JetBrainsMono[wght].ttf
-                                    # from github.com/google/fonts, ofl/besley, ofl/librefranklin, ofl/jetbrainsmono
+    python3 scripts/fonts.py DIR    # Inter-Variable.woff2 (Gripsack website/assets/fonts)
+                                    # JetBrainsMono[wght].ttf (google/fonts ofl/jetbrainsmono)
 
 signs.woff2 is drawn here: the terminal's signs that JetBrains Mono has not, or draws unlike a terminal (❯), on its cell.
 """
@@ -79,8 +79,7 @@ def signs():
 
 def main():
     src = Path(sys.argv[1])
-    cut(src / 'Besley[wght].ttf', 'besley.woff2', TEXT, {'wght': 600}, ['kern', 'liga', 'mark'])
-    cut(src / 'LibreFranklin[wght].ttf', 'franklin.woff2', TEXT, {'wght': (400, 700)}, ['kern', 'liga', 'mark'])
+    cut(src / 'Inter-Variable.woff2', 'inter.woff2', TEXT, {'wght': (400, 750)}, ['kern', 'liga', 'mark', 'cv11', 'ss03'])
     cut(src / 'JetBrainsMono[wght].ttf', 'mono.woff2', TERMINAL, {'wght': (400, 700)}, ['kern', 'mark'])
     signs()
 

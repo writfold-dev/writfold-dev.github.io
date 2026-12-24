@@ -15,8 +15,8 @@ FILES = (
     "assets/copy.js", "assets/favicon.svg", "assets/og-image.png", "assets/site.css", "assets/theme.js",
     "assets/writfold-icon-dark.svg", "assets/writfold-icon.svg",
     "assets/valley.avif",
-    "assets/besley.woff2", "assets/franklin.woff2", "assets/mono.woff2", "assets/signs.woff2",
-    "Besley-OFL.txt", "LibreFranklin-OFL.txt", "JetBrainsMono-OFL.txt",
+    "assets/inter.woff2", "assets/mono.woff2", "assets/signs.woff2",
+    "Inter-OFL.txt", "JetBrainsMono-OFL.txt",
 )
 MANIFEST = ROOT / "content-manifest.json"
 
