@@ -3,26 +3,28 @@
 #
 #   curl -fsSL https://writfold.dev/install.sh | sh
 #   curl -fsSL https://writfold.dev/install.sh | sh -s -- --dry-run
-#   curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent
-#   curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent --crawl
+#   curl -fsSL https://writfold.dev/install.sh | sh -s -- --core
+#   curl -fsSL https://writfold.dev/install.sh | sh -s -- --help
 #
-# It prints a plan naming every path it will touch, then:
-#   1. downloads one static binary and its .sha256 file from the GitHub
-#      release into a fresh temporary directory (with --agent, also the
-#      native harness, writfold-agent, and its .sha256 file);
-#   2. verifies the SHA-256 of every download before anything is installed;
-#   3. writes the binary to ~/.local/bin/writfold (temporary file in that
-#      directory, then an atomic rename); with --agent, writfold-agent goes
-#      next to it the same way, and with --crawl so does the crawler,
-#      writfold-crawl; nothing is installed unless every binary verifies;
-#   4. optionally registers the Claude Code plugin by running the `claude`
-#      CLI, which writes into Claude Code's configuration directory
-#      ($CLAUDE_CONFIG_DIR, else ~/.claude). This step is never run unless
-#      you answer "y" on the terminal or pass --plugin; when CLAUDE_CONFIG_DIR
-#      is set it is not even offered, only run with --plugin.
+# It installs `writfold`, the command you type, and `writfold-agent`, the
+# coding agent it starts (with --core, `writfold` alone), into ~/.local/bin.
+# What main() does, in order:
+#   1. setup_screen   how to print: colour, glyphs, width (reads only)
+#   2. read_flags     the options and the environment
+#   3. check_system   Linux x86_64, a downloader, a SHA-256 tool
+#   4. choose_files   the folder, and which files this run installs
+#   5. show_plan      what will be installed, before the first request
+#   6. fetch_files    download into a new temporary folder; the SHA-256 of
+#                     each file must match before anything is installed
+#   7. stage_files    write each beside its place and run it with --version
+#   8. place_files    rename them into place (signals are held meanwhile)
+#   9. optional_step  the Claude Code plugin, only if you say yes
+#  10. show_done      where it is, and the one next step
 #
-# It never uses sudo and never edits shell startup files.
-# Run with --help for the options. Linux x86_64 (including WSL2) only.
+# It never uses sudo, never edits shell startup files, sets no terminal
+# mode, and writes nothing under Claude Code's folder itself: the plugin step
+# runs the `claude` command, and only if you answer "y" or pass --plugin.
+# --dry-run lists every address and path without touching any of them.
 #
 # Everything runs from main(), called on the last line, so a download that
 # is cut short defines functions and then stops without running anything.
@@ -31,118 +33,671 @@ set -eu
 
 # The release installed by default. The website's release step rewrites
 # these four lines together (see the release notes for the site).
-WRITFOLD_DEFAULT_VERSION="0.6.0-dev.89"
-WRITFOLD_DEFAULT_SHA256="3cfee42c764a971abc1a9634afadcdd75fbe5a51721094eddc0743aba691a89c"
-WRITFOLD_DEFAULT_AGENT_SHA256="cafaf422eb52070cd98619026a3bba2721dc35165196036fb6977c95563a3514"
-WRITFOLD_DEFAULT_CRAWL_SHA256="7051161b79a1a6e675f7dbc64a15d97e3467c2782c26af8c536697b6be5dfacf"
+WRITFOLD_DEFAULT_VERSION="0.6.0-dev.91.2"
+WRITFOLD_DEFAULT_SHA256="300784d7ecf9f95c2feb83d2fe92c2f074f7a49ea63ba221233230bbce45ef9a"
+WRITFOLD_DEFAULT_AGENT_SHA256="4f1196c683fd237e4f5ab8cb50910122fc5292cf3de19d9691cf0e3d0e68f7a7"
+WRITFOLD_DEFAULT_CRAWL_SHA256="8fd167b6b9635354b71ceac4c984fdfdfe9eb6de76ce70525310a7d12bbad5fe"
 
 REPO="writfold-dev/writfold"
-ASSET="writfold-x86_64-linux-musl"
-BIN="writfold"
-AGENT_ASSET="writfold-agent-x86_64-linux-musl"
-AGENT_BIN="writfold-agent"
-CRAWL_ASSET="writfold-crawl-x86_64-linux-musl"
-CRAWL_BIN="writfold-crawl"
+PLATFORM_SUFFIX="x86_64-linux-musl"
 MARKETPLACE_CMD="claude plugin marketplace add writfold-dev/writfold"
 PLUGIN_CMD="claude plugin install writfold@writfold"
 
-TMP_DIR=""
+# ---- The screen ----------------------------------------------------------
 
-say() {
-    printf '%s\n' "$*"
+setup_screen() {
+    out_tty=no; live=no; line_open=no
+    if [ -t 1 ]; then
+        out_tty=yes
+        [ "${TERM:-}" = dumb ] || live=yes
+    fi
+
+    C_HOST="" C_BOLD="" C_DIM="" C_FAINT="" C_GOOD="" C_BAD="" C_WARN="" C_AMBER="" C_OFF=""
+    if [ "$out_tty" = yes ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then
+        esc="$(printf '\033')"
+        case "${COLORTERM:-}" in
+            truecolor|24bit)
+                C_HOST="${esc}[22;38;2;169;180;244m" C_DIM="${esc}[22;38;2;145;141;132m"
+                C_FAINT="${esc}[22;38;2;102;98;91m" C_GOOD="${esc}[22;38;2;93;187;116m"
+                C_BAD="${esc}[22;38;2;255;107;128m" C_WARN="${esc}[22;38;2;229;180;84m"
+                C_AMBER="${esc}[22;38;2;232;185;138m" ;;
+            *)
+                C_HOST="${esc}[22;94m" C_DIM="${esc}[22;90m" C_FAINT="${esc}[22;90m"
+                C_GOOD="${esc}[22;32m" C_BAD="${esc}[22;91m" C_WARN="${esc}[22;93m"
+                C_AMBER="${esc}[22;33m" ;;
+        esac
+        C_BOLD="${esc}[1;39m" C_OFF="${esc}[0m"
+    fi
+
+    G_HEAD="◆" G_FILE="●" G_SUB="⎿" G_NO="✗" SEP="·" ELL="…" ARROW="→"
+    locale_name="${LC_ALL:-${LC_CTYPE:-${LANG:-}}}"
+    case "$locale_name" in
+        ""|*[Uu][Tt][Ff]8*|*[Uu][Tt][Ff]-8*) plain_glyphs=no ;;
+        *) plain_glyphs=yes ;;
+    esac
+    [ "${WRITFOLD_ASCII:-}" != 1 ] || plain_glyphs=yes
+    if [ "$plain_glyphs" = yes ]; then
+        G_HEAD="+" G_FILE="*" G_SUB="|" G_NO="x" SEP="-" ELL="~" ARROW="->"
+    fi
+
+    # `stty size` only reads; no terminal mode is ever set.
+    width=80
+    if [ "$out_tty" = yes ]; then
+        size="$( (stty size </dev/tty) 2>/dev/null || true)"
+        size="${size##* }"
+        case "$size" in
+            ""|0|*[!0-9]*) ;;
+            *) width="$size" ;;
+        esac
+    fi
+    # NB stands for a space that a row is never broken at.
+    NB="$(printf '\001')"
 }
 
+# TEXT with its spaces made unbreakable: a command is never cut.
+nb() {
+    printf '%s' "$1" | tr ' ' '\001'
+}
+
+# TEXT without control characters, for words that came from outside.
+clean() {
+    printf '%s' "$1" | tr -d '\000-\037\177'
+}
+
+# row PLAIN_PREFIX PAINTED_PREFIX INDENT COLOUR BODY: one row, wrapped by
+# word; what does not fit goes on INDENT cells in.
 row() {
-    printf '  %-10s %s\n' "$1" "$2"
+    case "$5" in
+        *"$NB"*) ;;
+        *)
+            # Bytes are never fewer than cells, so this row fits as it is.
+            if [ $((${#1} + ${#5})) -le "$width" ]; then
+                printf '%s%s%s%s\n' "$2" "$4" "$5" "${4:+$C_OFF}"
+                return 0
+            fi ;;
+    esac
+    row_first="$2"
+    HEAD_TEXT="$1" BODY="$5" LC_ALL=C awk -v width="$width" -v indent="$3" '
+        function cells(s) { gsub(/[\200-\277]/, "", s); return length(s) }
+        function out(s) { sub(/ +$/, "", s); gsub(/\001/, " ", s); print s }
+        BEGIN {
+            count = split(ENVIRON["BODY"], word, "[ ]")
+            room = width - cells(ENVIRON["HEAD_TEXT"])
+            line = word[1]
+            for (i = 2; i <= count; i++) {
+                if (cells(line) + 1 + cells(word[i]) > room && line ~ /[^ ]/) {
+                    if (word[i] == "") continue
+                    out(line); line = word[i]; room = width - indent
+                } else line = line " " word[i]
+            }
+            out(line)
+        }' </dev/null | while IFS= read -r piece; do
+        printf '%s%s%s%s\n' "$row_first" "$4" "$piece" "${4:+$C_OFF}"
+        row_first="$(printf "%${3}s" "")"
+    done
 }
 
-detail() {
-    printf '      %s\n' "$*"
+blank() {
+    printf '\n'
 }
 
-warn() {
-    printf 'writfold-install: warning: %s\n' "$*" >&2
+# head_row NAME VERSION SUFFIX: the installer's own voice.
+head_row() {
+    row "$G_HEAD $1$2" "$C_HOST$G_HEAD$C_OFF $C_BOLD$1$C_OFF$2" 2 "$C_DIM" "$3"
+    headed=yes
 }
 
-die() {
-    printf 'writfold-install: error: %s\n' "$*" >&2
+# sub COLOUR TEXT: a row under a head.
+sub() {
+    row "  $G_SUB " "  $C_FAINT$G_SUB$C_OFF " 4 "$1" "$2"
+}
+
+# more COLOUR TEXT: a further row under a head.
+more() {
+    row "    " "    " 4 "$1" "$2"
+}
+
+next_row() {
+    row "    " "    " 4 "$C_WARN" "next: $1"
+}
+
+# file_row COLOUR NAME TEXT_COLOUR TEXT: one file as it is checked. A row
+# that is still arriving is rewritten by the next one, from its left edge.
+file_row() {
+    pad="$(printf '%-17s' "$2")"
+    end_live
+    row "$G_FILE $pad" "$1$G_FILE$C_OFF $C_BOLD$2$C_OFF${pad#"$2"}" 4 "$3" "$4"
+}
+
+# arriving_row NAME WORD: the one row that is rewritten, on a terminal.
+arriving_row() {
+    [ "$live" = yes ] || return 0
+    pad="$(printf '%-17s' "$1")"
+    printf '%s %s%s%s%s' "$C_AMBER$G_FILE$C_OFF" "$C_BOLD$1$C_OFF" "${pad#"$1"}" "$C_DIM$2" "$C_OFF"
+    live_cells=$((2 + ${#pad} + ${#2}))
+    line_open=yes
+}
+
+end_live() {
+    [ "$line_open" = yes ] || return 0
+    printf '\r%*s\r' "$live_cells" ""
+    line_open=no
+}
+
+# A path as it is shown: under the home folder, with ~.
+# shellcheck disable=SC2088 # the ~ is for the reader, not for the shell
+short() {
+    if [ -n "${HOME:-}" ]; then
+        case "$1" in
+            "$HOME"/*) printf '~/%s' "${1#"$HOME"/}"; return 0 ;;
+        esac
+    fi
+    printf '%s' "$1"
+}
+
+# The first and last four characters of a checksum.
+ends() {
+    printf '%.4s%s%s' "$1" "$ELL" "${1#"${1%????}"}"
+}
+
+count_word() {
+    case "$1" in
+        1) printf 'one' ;;
+        2) printf 'two' ;;
+        *) printf 'three' ;;
+    esac
+}
+
+files_word() {
+    case "$1" in
+        1) printf '1 file' ;;
+        *) printf '%s files' "$1" ;;
+    esac
+}
+
+# ---- Refusals and interrupts ---------------------------------------------
+
+# refuse WHAT NEXT FACT...: why nothing (more) was done, what was left as it
+# was, and one next step. Exit 1.
+refuse() {
+    what="$1"; then_do="$2"; shift 2
+    [ ! -t 1 ] || [ -t 2 ] || C_OFF="" C_HOST="" C_BOLD="" C_DIM="" C_FAINT="" C_BAD="" C_WARN=""
+    {
+        [ "$line_open" != yes ] || { blank; line_open=no; }
+        [ "$headed" = yes ] || head_row "Writfold" " ${head_version:-$WRITFOLD_DEFAULT_VERSION}" " $SEP install"
+        sub "$C_BAD" "$G_NO not installed: $what"
+        for fact in "$@"; do
+            fact_row "$fact"
+        done
+        next_row "$then_do"
+    } >&2
     exit 1
 }
 
+# One fact of a refusal; what only explains it is dim.
+fact_row() {
+    case "$1" in
+        "") ;;
+        "expected  "*|"received  "*)
+            # A checksum is never cut: a narrow terminal has it on its own row.
+            if [ $((14 + 64)) -le "$width" ]; then
+                row "    ${1%%  *}  " "    $C_DIM${1%%  *}$C_OFF  " 4 "" "${1#*  }"
+            else
+                more "$C_DIM" "${1%%  *}"
+                more "" "${1#*  }"
+            fi ;;
+        "expected is "*|http*|"nothing was downloaded"*) more "$C_DIM" "$1" ;;
+        *) more "" "$1" ;;
+    esac
+}
+
+# Refused before anything was requested or written.
+refuse_early() {
+    refuse "$1" "$2" "${3:-}" "nothing was downloaded and nothing was written"
+}
+
+as_it_was() {
+    printf 'nothing was installed: %s is as it was' "$(short "$install_dir")"
+}
+
+on_signal() {
+    trap '' INT HUP TERM
+    [ "$line_open" != yes ] && [ "$out_tty" != yes ] || blank
+    line_open=no
+    who="stopped by you"
+    [ "$1" = 130 ] || who="stopped"
+    case "$stage" in
+        start) sub "$C_AMBER" "$who $SEP nothing was installed $SEP nothing was written" ;;
+        install) sub "$C_AMBER" "$who $SEP nothing was installed $SEP the downloads are deleted $SEP $(short "$install_dir") is as it was" ;;
+        plugin)
+            sub "$C_AMBER" "$who $SEP Writfold is installed $SEP to add the plugin, run:"
+            more "" "$(nb "$MARKETPLACE_CMD")"
+            more "" "$(nb "$PLUGIN_CMD")" ;;
+        *) sub "$C_AMBER" "$who $SEP Writfold is installed $SEP nothing optional was added" ;;
+    esac
+    exit "$1"
+}
+
+# shellcheck disable=SC2329 # run by the EXIT trap
 cleanup() {
+    [ -n "$TMP_DIR" ] || return 0
     # Staged files are listed in $TMP_DIR/staged, one path per line.
-    if [ -n "$TMP_DIR" ] && [ -f "$TMP_DIR/staged" ]; then
+    if [ -f "$TMP_DIR/staged" ]; then
         while IFS= read -r staged_file; do
             [ -z "$staged_file" ] || rm -f "$staged_file"
         done <"$TMP_DIR/staged"
     fi
-    [ -z "$TMP_DIR" ] || rm -rf "$TMP_DIR"
+    # Folders this run made for files that were never placed, deepest first.
+    if [ "$placed" = no ] && [ -f "$TMP_DIR/made" ]; then
+        while IFS= read -r made_dir; do
+            rmdir "$made_dir" 2>/dev/null || true
+        done <"$TMP_DIR/made"
+    fi
+    rm -rf "$TMP_DIR"
 }
+
+make_tmp() {
+    [ -z "$TMP_DIR" ] || return 0
+    tmp_root="${TMPDIR:-/tmp}"
+    TMP_DIR="$(mktemp -d "${tmp_root%/}/writfold-install.XXXXXX" 2>/dev/null)" || {
+        TMP_DIR=""
+        refuse_early "could not create a temporary folder in $(short "$tmp_root")" \
+            "free some space there, or set TMPDIR to a folder you can write"
+    }
+}
+
+# ---- Options -------------------------------------------------------------
 
 usage() {
     cat <<EOF
 Writfold installer (Linux x86_64, including WSL2)
 
-Usage:
   curl -fsSL https://writfold.dev/install.sh | sh
-  curl -fsSL https://writfold.dev/install.sh | sh -s -- [options]
-  sh install.sh [options]
 
-Options:
-  --dry-run        Print the plan and exit. Downloads and writes nothing.
-  --version V      Install release V instead of the default ($WRITFOLD_DEFAULT_VERSION).
-  --prefix DIR     Directory to put the binary in; the file is DIR/$BIN.
-                   Default: \$HOME/.local/bin
-  --agent          Also install the native harness, $AGENT_BIN, into the same
-                   directory, verified the same way. Nothing is installed
-                   unless every binary verifies.
-  --crawl          Also install the crawler, $CRAWL_BIN, into the same
-                   directory, verified the same way.
-  --plugin         Also register the Claude Code plugin, without asking.
+installs writfold, the command you type, and writfold-agent, the coding
+agent it starts. Run it again to update.
+
+Options (after: ... | sh -s --)
+  --dry-run        List every address and path, and touch nothing.
+  --core           Only writfold: the project memory and the hooks for
+                   Claude Code, without the coding agent.
+  --crawl          Also writfold-crawl, the crawler.
+  --plugin         Also the Claude Code plugin, without asking.
   --no-plugin      Never run the plugin step and never ask about it.
-  --yes            Do not prompt. Installs the binary (and $AGENT_BIN with
-                   --agent); the plugin step runs only if --plugin is also given.
+  --yes            Ask nothing.
+  --version V      Release V instead of $WRITFOLD_DEFAULT_VERSION.
+  --prefix DIR     Put the files in DIR. Default: \$HOME/.local/bin
   --help           Show this help.
 
-Environment:
-  WRITFOLD_VERSION        Same as --version.
-  WRITFOLD_INSTALL_DIR    Same as --prefix.
-  WRITFOLD_AGENT=1        Same as --agent.
-  WRITFOLD_CRAWL=1        Same as --crawl.
-  WRITFOLD_DOWNLOAD_BASE  Replace https://github.com/$REPO/releases/download
-                          (a mirror, or a local server for testing).
+Still taken:
+  --agent          The agent is part of every install; this changes nothing.
 
-With no terminal to ask on (CI, a pipe with no tty), the binary is installed
-and the plugin step is skipped unless --plugin is given. $AGENT_BIN is
-installed only with --agent (or WRITFOLD_AGENT=1), and $CRAWL_BIN only with
---crawl (or WRITFOLD_CRAWL=1); neither is ever asked about. The plugin step makes
-Claude Code write under its configuration directory ($CLAUDE_CONFIG_DIR, else
-~/.claude); when CLAUDE_CONFIG_DIR is set, the step runs only with --plugin.
+Environment:
+  WRITFOLD_CORE=1, WRITFOLD_CRAWL=1   The same as --core and --crawl.
+  WRITFOLD_VERSION, WRITFOLD_INSTALL_DIR
+                                      The same as --version and --prefix.
+  WRITFOLD_DOWNLOAD_BASE              A mirror, instead of
+                   https://github.com/$REPO/releases/download
+  NO_COLOR, WRITFOLD_ASCII=1          No colour; plain ASCII.
+
+The plugin step makes Claude Code write under its own folder
+(\$CLAUDE_CONFIG_DIR, else ~/.claude). It is asked about only on a first
+install on a terminal, and not when CLAUDE_CONFIG_DIR is set.
 EOF
 }
+
+is_yes() {
+    case "$1" in
+        1|yes|true) return 0 ;;
+    esac
+    return 1
+}
+
+bad_option() {
+    refuse_early "$1" "add -s -- --help to the command to see the options"
+}
+
+read_flags() {
+    version="${WRITFOLD_VERSION:-}"
+    install_dir="${WRITFOLD_INSTALL_DIR:-}"
+    base="${WRITFOLD_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}"
+    plugin=ask; assume_yes=no; dry_run=no
+    core=no; crawl=no; old_word=""
+    ! is_yes "${WRITFOLD_CORE:-}" || core=yes
+    ! is_yes "${WRITFOLD_CRAWL:-}" || crawl=yes
+    ! is_yes "${WRITFOLD_AGENT:-}" || old_word="WRITFOLD_AGENT"
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --dry-run) dry_run=yes ;;
+            --yes|-y) assume_yes=yes ;;
+            --core) core=yes ;;
+            --agent) old_word="--agent" ;;
+            --crawl) crawl=yes ;;
+            --plugin) plugin=yes ;;
+            --no-plugin) plugin=no ;;
+            --version)
+                [ $# -ge 2 ] || bad_option "--version needs a value"
+                version="$2"; shift ;;
+            --version=*) version="${1#--version=}" ;;
+            --prefix)
+                [ $# -ge 2 ] || bad_option "--prefix needs a folder"
+                install_dir="$2"; shift ;;
+            --prefix=*) install_dir="${1#--prefix=}" ;;
+            --help|-h) usage; exit 0 ;;
+            *) bad_option "unknown option: $(clean "$1")" ;;
+        esac
+        shift
+    done
+    if [ "$core" = yes ] && [ -n "$old_word" ]; then
+        refuse_early "$old_word asks for the agent and --core leaves it out" "run it again with one of the two"
+    fi
+    pinned=no
+    if [ -z "$version" ]; then
+        version="$WRITFOLD_DEFAULT_VERSION"
+    else
+        version="${version#v}"
+    fi
+    case "$version" in
+        ""|*[!0-9A-Za-z.+-]*)
+            refuse_early "not a version: '$(clean "$version")'" "give one like $WRITFOLD_DEFAULT_VERSION" ;;
+    esac
+    [ "$version" != "$WRITFOLD_DEFAULT_VERSION" ] || pinned=yes
+    head_version="$version"
+}
+
+# ---- Checks that touch nothing -------------------------------------------
 
 have() {
     command -v "$1" >/dev/null 2>&1
 }
 
-# True when there is a terminal a question can be asked on. Under
-# `curl | sh` standard input is the script itself, so prompts use /dev/tty.
-have_tty() {
-    ( : </dev/tty ) 2>/dev/null
+check_system() {
+    os="$(uname -s)"
+    arch="$(uname -m)"
+    case "$os:$arch" in
+        Linux:x86_64|Linux:amd64) ;;
+        *)
+            case "$os" in
+                Darwin) found="macOS on $arch" then_do="run the same command in a Linux x86_64 machine or container" ;;
+                MINGW*|MSYS*|CYGWIN*) found="native Windows" then_do="run the same command inside WSL2" ;;
+                *) found="$os on $arch" then_do="run the same command in a Linux x86_64 machine or container" ;;
+            esac
+            refuse_early "this is $(clean "$found")" "$then_do" \
+                "Writfold ships one build, for Linux on x86_64, which includes WSL2" ;;
+    esac
+    platform="Linux x86_64"
+    if grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; then
+        platform="Linux x86_64 (WSL)"
+    fi
+    if have curl; then
+        DOWNLOADER=curl
+    elif have wget; then
+        DOWNLOADER=wget
+    else
+        refuse_early "neither curl nor wget is here to download with" "install curl, then run the same command again"
+    fi
+    if have sha256sum; then
+        HASHER=sha256sum
+    elif have shasum; then
+        HASHER=shasum
+    else
+        refuse_early "neither sha256sum nor shasum is here, and nothing is installed unverified" \
+            "install coreutils, then run the same command again"
+    fi
 }
 
-# ask QUESTION DEFAULT(y|n): 0 for yes, 1 for no.
-ask() {
-    printf '%s ' "$1" >/dev/tty
-    answer=""
-    read -r answer </dev/tty || answer=""
-    case "$answer" in
-        y|Y|yes|Yes|YES) return 0 ;;
-        n|N|no|No|NO) return 1 ;;
-        "") [ "$2" = y ] ;;
-        *) return 1 ;;
+# The folder must be one this user can write, and each file a file.
+check_folder() {
+    if [ -z "$install_dir" ]; then
+        [ -n "${HOME:-}" ] || refuse_early "HOME is not set" "add -s -- --prefix DIR to the command"
+        install_dir="$HOME/.local/bin"
+    fi
+    case "$install_dir" in
+        /*) ;;
+        *) install_dir="$(pwd)/$install_dir" ;;
+    esac
+    install_dir="${install_dir%/}"
+    other="add -s -- --prefix DIR for a folder you own"
+    [ -n "$install_dir" ] || refuse_early "/ is not a folder to install into" "$other"
+    if [ -e "$install_dir" ] && [ ! -d "$install_dir" ]; then
+        refuse_early "$(short "$install_dir") exists and is not a folder" "$other"
+    fi
+    nearest="$install_dir"
+    while [ ! -e "$nearest" ] && [ -n "${nearest%/*}" ]; do
+        nearest="${nearest%/*}"
+    done
+    if [ ! -d "$nearest" ] || [ ! -w "$nearest" ]; then
+        refuse_early "$(short "$nearest") is not a folder $(id -un) can write" "$other" \
+            "this installer never uses sudo"
+    fi
+}
+
+# First line of `FILE --version`, or nothing if it does not run.
+version_of() {
+    "$1" --version </dev/null 2>/dev/null | sed -n '1p' || true
+}
+
+# The version number FILE reports, or nothing.
+number_of() {
+    number="$(version_of "$1" | awk 'NR == 1 { print $2 }')"
+    case "$number" in
+        *[!0-9A-Za-z.+-]*) number="" ;;
+    esac
+    printf '%s' "$number"
+}
+
+# Sets `files` (what this run installs), `mode` (fresh or update), and for an
+# update what is there already and what is added.
+choose_files() {
+    check_folder
+    mode=fresh; old_version=""
+    if [ -f "$install_dir/writfold" ]; then
+        mode=update
+        old_version="$(number_of "$install_dir/writfold")"
+    fi
+    files="writfold"
+    if [ "$core" = no ] || [ -e "$install_dir/writfold-agent" ]; then
+        files="$files writfold-agent"
+    fi
+    if [ "$crawl" = yes ] || [ -e "$install_dir/writfold-crawl" ]; then
+        files="$files writfold-crawl"
+    fi
+    total=0; there=""; added=""
+    for name in $files; do
+        total=$((total + 1))
+        [ ! -d "$install_dir/$name" ] \
+            || refuse_early "$(short "$install_dir/$name") is a folder" "add -s -- --prefix DIR for another folder"
+        if [ -e "$install_dir/$name" ]; then
+            there="$there${there:+ }$name"
+        else
+            added="$added${added:+ }$name"
+        fi
+    done
+}
+
+pin_of() {
+    [ "$pinned" = yes ] || return 0
+    case "$1" in
+        writfold) printf '%s' "$WRITFOLD_DEFAULT_SHA256" ;;
+        writfold-agent) printf '%s' "$WRITFOLD_DEFAULT_AGENT_SHA256" ;;
+        writfold-crawl) printf '%s' "$WRITFOLD_DEFAULT_CRAWL_SHA256" ;;
     esac
 }
+
+sha256_of() {
+    if [ "$HASHER" = sha256sum ]; then
+        sha256sum "$1"
+    else
+        shasum -a 256 "$1"
+    fi 2>/dev/null | awk '{ print $1 }'
+}
+
+# True when every file of this run is there already, byte for byte the pinned
+# one. No request is needed to know it.
+up_to_date() {
+    [ "$pinned" = yes ] || return 1
+    for name in $files; do
+        [ -f "$install_dir/$name" ] && [ -x "$install_dir/$name" ] || return 1
+        [ "$(sha256_of "$install_dir/$name")" = "$(pin_of "$name")" ] || return 1
+    done
+}
+
+# ---- The plan ------------------------------------------------------------
+
+says_of() {
+    case "$1" in
+        writfold)
+            if [ "$core" = yes ]; then
+                printf '%s' "project memory (\`$(nb "writfold kb")\`) and the hooks for Claude Code"
+            else
+                printf '%s' "the command you type; \`$(nb "writfold kb")\` is the project memory"
+            fi ;;
+        writfold-agent) printf '%s' "the coding agent that \`writfold\` starts" ;;
+        writfold-crawl) printf '%s' "the crawler: saves web pages as snapshots a KB can cite" ;;
+    esac
+}
+
+# Each file beside what it is; when one does not fit, each above it.
+plan_files() {
+    beside=yes
+    for name in $files; do
+        says="$(says_of "$name")"
+        [ $((2 + 17 + ${#says})) -le "$width" ] || beside=no
+    done
+    for name in $files; do
+        pad="$(printf '%-17s' "$name")"
+        says="$(says_of "$name")"
+        if [ "$beside" = yes ]; then
+            row "  $pad" "  $C_BOLD$name$C_OFF${pad#"$name"}" 19 "$C_DIM" "$says"
+        else
+            printf '  %s\n' "$C_BOLD$name$C_OFF"
+            more "$C_DIM" "$says"
+        fi
+    done
+}
+
+old_word_row() {
+    [ -n "$old_word" ] || return 0
+    sub "$C_DIM" "$old_word is no longer needed: the agent is part of every install. Going on as without it."
+}
+
+release_row() {
+    from="${base#https://}"
+    from="${from%/releases/download}"
+    checked=""
+    [ "$pinned" = yes ] || checked=" $SEP checked against its own .sha256 files only"
+    sub "$C_DIM" "v$version from $from$checked $SEP nothing is installed until every SHA-256 matches"
+    case "$base" in
+        "https://github.com/$REPO/releases/download") ;;
+        https://*) sub "$C_WARN" "the download base was set by WRITFOLD_DOWNLOAD_BASE" ;;
+        *) sub "$C_WARN" "the download base was set by WRITFOLD_DOWNLOAD_BASE, and it is not HTTPS" ;;
+    esac
+}
+
+show_update_plan() {
+    number=" $version"
+    if [ -n "$old_version" ] && [ "$old_version" != "$version" ]; then
+        number=" $old_version $ARROW $version"
+    fi
+    title=" $SEP update"
+    [ "$dry_run" = no ] || title="$title $SEP dry run"
+    head_row "Writfold" "$number" "$title"
+    old_word_row
+    # shellcheck disable=SC2086 # a list of this script's own names
+    set -- $there
+    if [ $# -eq 1 ]; then
+        updates="updates $1"
+    else
+        updates="updates the $(count_word $#) Writfold files"
+    fi
+    adds="adds nothing"
+    [ -z "$added" ] || adds="adds $added"
+    [ "$plugin" != yes ] || adds="$adds and the Claude Code plugin"
+    sub "$C_DIM" "$updates in $(short "$install_dir") $SEP $adds $SEP asks nothing"
+    if [ "$pinned" = no ] || [ "$base" != "https://github.com/$REPO/releases/download" ]; then
+        release_row
+    fi
+}
+
+show_plan() {
+    if [ "$mode" = update ]; then
+        show_update_plan
+        return 0
+    fi
+    title=" $SEP install"
+    [ "$core" = no ] || title="$title $SEP Core alone"
+    [ "$dry_run" = no ] || title="$title $SEP dry run"
+    head_row "Writfold" " $version" "$title"
+    old_word_row
+    whom="for you alone, without sudo"
+    [ "$(id -u)" != 0 ] || whom="for root alone"
+    sub "$C_DIM" "into $(short "$install_dir"), $whom $SEP $platform"
+    release_row
+    if [ "$dry_run" = no ]; then
+        claude_too=", Claude Code"
+        [ "$plugin" != yes ] || claude_too=""
+        sub "$C_DIM" "not touched: shell startup files$claude_too, any other path $SEP $(nb "--dry-run lists every path")"
+    fi
+    blank
+    plan_files
+    blank
+}
+
+# ---- --dry-run -----------------------------------------------------------
+
+# listed LABEL TEXT: a row of the dry run's list.
+listed() {
+    pad="$(printf '%-9s' "$1")"
+    row "  $pad" "  $C_DIM$pad$C_OFF" 11 "" "$2"
+}
+
+show_dry_run() {
+    [ "$mode" = fresh ] || blank
+    listed fetches "$base/v$version/"
+    for name in $files; do
+        listed "" "$name-$PLATFORM_SUFFIX and its .sha256"
+    done
+    tmp_root="${TMPDIR:-/tmp}"
+    listed into "$(short "${tmp_root%/}")/writfold-install.XXXXXX/, a new folder, removed when the installer exits"
+    label=expects
+    for name in $files; do
+        if [ "$pinned" = yes ] && [ $((11 + 16 + 64)) -le "$width" ]; then
+            listed "$label" "$(printf '%-16s' "$name")$(pin_of "$name")"
+        elif [ "$pinned" = yes ]; then
+            listed "$label" "$name"
+            listed "" "$(pin_of "$name")"
+        else
+            listed "$label" "$(printf '%-16s' "$name")what its .sha256 file says"
+        fi
+        label=""
+    done
+    [ -d "$install_dir" ] || listed creates "$(short "$install_dir")"
+    case "$total" in
+        1) times=""; matched="it has" ;;
+        2) times=", twice"; matched="both have" ;;
+        *) times=", three times"; matched="all three have" ;;
+    esac
+    listed writes "$(short "$install_dir")/.writfold-install.XXXXXX$times; renamed when $matched matched to"
+    for name in $files; do
+        is="new"
+        [ ! -e "$install_dir/$name" ] || is="replaces $(number_of "$install_dir/$name")"
+        listed "" "$(short "$install_dir/$name")  $is $SEP mode 755"
+    done
+    if [ "$plugin_plan" != no ]; then
+        if [ "$plugin_plan" = run ]; then
+            listed runs "$MARKETPLACE_CMD"
+        else
+            listed offers "on a terminal, after the install, only if you answer y:"
+            listed "" "$MARKETPLACE_CMD"
+        fi
+        listed "" "$PLUGIN_CMD"
+        listed "" "claude writes under $(short "$claude_dir")"
+    fi
+    row "  " "  " 2 "$C_DIM" "nothing else is read or written"
+    sub "$C_GOOD" "dry run $SEP nothing was downloaded and nothing was written"
+}
+
+# ---- Download and check --------------------------------------------------
 
 fetch() {
     case "$DOWNLOADER" in
@@ -155,546 +710,420 @@ fetch() {
                     curl -fsSL -o "$2" "$1" ;;
             esac ;;
         wget)
-            wget -q -O "$2" "$1" ;;
+            wget -nv -O "$2" "$1" ;;
+    esac 2>"$TMP_DIR/err"
+}
+
+# download NAME URL FILE: or refuse, saying which way it failed.
+download() {
+    code=0
+    fetch "$2" "$3" || code=$?
+    [ "$code" != 0 ] || return 0
+    reason="$(clean "$(sed -n '/./p' "$TMP_DIR/err" 2>/dev/null | tail -n 1)")"
+    reason="$(printf '%s' "$reason" | sed 's/^curl: ([0-9]*) /curl: /')"
+    [ -n "$reason" ] || reason="$DOWNLOADER exited with $code"
+    file_row "$C_BAD" "$1" "$C_BAD" "not downloaded"
+    case "$DOWNLOADER:$code:$reason" in
+        curl:23:*|wget:3:*|*"No space left"*)
+            refuse "a download could not be written ($reason)" \
+                "free some space in ${TMPDIR:-/tmp}, or set TMPDIR, then run the same command again" \
+                "$(as_it_was)" ;;
+        *"error: 404"*|*"ERROR 404"*|*" 404 "*)
+            if [ "$1" = writfold ]; then
+                refuse "there is no release v$version" \
+                    "see the versions at github.com/$REPO/releases" "$2" "$(as_it_was)"
+            fi
+            without="run it again with $(nb "-s -- --core --version $version") for Core alone"
+            [ "$1" = writfold-agent ] || without="run it again without --crawl"
+            refuse "release v$version has no $1" "$without" "$2" "$(as_it_was)" ;;
     esac
+    refuse "the download failed ($reason)" "check the network, then run the same command again" \
+        "$2" "$(as_it_was)"
 }
 
-sha256_of() {
-    if [ "$HASHER" = sha256sum ]; then
-        sha256sum "$1"
-    else
-        shasum -a 256 "$1"
-    fi | awk '{ print $1 }'
-}
-
-is_sha256() {
-    case "$1" in
-        *[!0-9a-f]*) return 1 ;;
+# check_file NAME: the download against its release .sha256 file and, for the
+# pinned version, the checksum in this script.
+check_file() {
+    asset="$TMP_DIR/$1"
+    expected="$(awk 'NR == 1 { print $1 }' "$asset.sha256" | tr 'A-F' 'a-f')"
+    case "$expected" in
+        *[!0-9a-f]*) expected="" ;;
     esac
-    [ "${#1}" -eq 64 ]
-}
-
-# First line of `FILE --version`, or nothing if it does not run.
-version_of() {
-    "$1" --version </dev/null 2>/dev/null | sed -n '1p'
-}
-
-# download_asset ASSET: fetch ASSET and ASSET.sha256 into $TMP_DIR.
-download_asset() {
-    da_url="$base/v$version/$1"
-    detail "$da_url.sha256"
-    fetch "$da_url.sha256" "$TMP_DIR/$1.sha256" \
-        || die "could not download $da_url.sha256 (is $version a published release?). Nothing was installed."
-    detail "$da_url"
-    fetch "$da_url" "$TMP_DIR/$1" \
-        || die "could not download $da_url. Nothing was installed."
-    [ -s "$TMP_DIR/$1" ] || die "the downloaded file $1 is empty. Nothing was installed."
-    detail "received $(wc -c <"$TMP_DIR/$1" | tr -d ' ') bytes"
-}
-
-# verify_asset NAME ASSET PIN: check the download against its release
-# .sha256 file and, when PIN is not empty, against the pinned checksum.
-# Sets VERIFIED to the SHA-256 on success; dies otherwise.
-verify_asset() {
-    va_expected="$(awk 'NR == 1 { print $1 }' "$TMP_DIR/$2.sha256" | tr 'A-F' 'a-f')"
-    is_sha256 "$va_expected" \
-        || die "the $2.sha256 file does not start with a SHA-256 checksum. Nothing was installed."
-    va_actual="$(sha256_of "$TMP_DIR/$2")"
-    is_sha256 "$va_actual" || die "could not compute the SHA-256 of the download. Nothing was installed."
-    detail "release .sha256  $va_expected"
-    detail "downloaded file  $va_actual"
-    [ "$va_actual" = "$va_expected" ] \
-        || die "checksum mismatch: $1 is not the one the release's .sha256 file describes. Nothing was installed."
-    if [ -n "$3" ]; then
-        detail "installer's pin  $3"
-        [ "$va_actual" = "$3" ] \
-            || die "checksum mismatch: $1 is not the one this installer pins for $version. Nothing was installed."
+    actual="$(sha256_of "$asset")"
+    pin="$(pin_of "$1")"
+    report="run it again; if it fails again, report it at $(nb "github.com/$REPO/issues")"
+    keep_out="nothing was installed, and the downloads are deleted. Do not install this file by hand."
+    if [ "${#expected}" != 64 ]; then
+        file_row "$C_BAD" "$1" "$C_BAD" "does not match"
+        refuse "the .sha256 file of $1 does not start with a SHA-256" "$report" "$(as_it_was)"
     fi
-    detail "match"
-    VERIFIED="$va_actual"
+    wanted="${pin:-$expected}"
+    if [ "$actual" != "$wanted" ] || [ "$actual" != "$expected" ]; then
+        file_row "$C_BAD" "$1" "$C_BAD" "does not match"
+        carries="expected is what this installer carries for v$version"
+        if [ -z "$pin" ]; then
+            why="expected is what the release's .sha256 file says"
+        elif [ "$pin" = "$expected" ]; then
+            why="$carries, and what the release's .sha256 file says"
+        elif [ "$actual" = "$expected" ]; then
+            why="$carries; the release's .sha256 file says what was received"
+        elif [ "$actual" = "$pin" ]; then
+            wanted="$expected"
+            why="expected is what the release's .sha256 file says; this installer carries what was received"
+        else
+            why="$carries; the release's .sha256 file says $expected"
+        fi
+        refuse "$1 is not the file release v$version describes" "$report" \
+            "expected  $wanted" "received  $actual" "$why" "$keep_out"
+    fi
+    printf '%s\n' "$actual" >"$asset.ok"
+    file_row "$C_GOOD" "$1" "$C_DIM" "verified $SEP sha256 $(ends "$actual")"
 }
 
-# stage_asset NAME ASSET DEST SHA: write the verified download next to DEST,
-# check the copy and run it with --version. Sets STAGE_PATH (empty when DEST
-# already holds identical bytes) and STAGE_VERSION. Does not rename.
-stage_asset() {
-    STAGE_PATH=""
-    if [ -f "$3" ] && [ "$(sha256_of "$3")" = "$4" ]; then
-        detail "the file already there ($3) is identical (same SHA-256); left as it is"
-        STAGE_VERSION="$(version_of "$3" || true)"
+fetch_files() {
+    stage=install
+    make_tmp
+    for name in $files; do
+        url="$base/v$version/$name-$PLATFORM_SUFFIX"
+        arriving_row "$name" downloading
+        download "$name" "$url.sha256" "$TMP_DIR/$name.sha256"
+        download "$name" "$url" "$TMP_DIR/$name"
+        check_file "$name"
+    done
+}
+
+# ---- Stage and place -----------------------------------------------------
+
+cannot_write() {
+    refuse "could not write in $(short "$install_dir") (is the disk full?)" \
+        "free some space there, then run the same command again" "$(as_it_was)"
+}
+
+make_folder() {
+    [ ! -d "$install_dir" ] || return 0
+    missing="$install_dir"
+    while [ -n "$missing" ] && [ ! -d "$missing" ]; do
+        printf '%s\n' "$missing" >>"$TMP_DIR/made"
+        missing="${missing%/*}"
+    done
+    mkdir -p "$install_dir" 2>/dev/null || cannot_write
+}
+
+# stage_file NAME: write the verified download beside its place and run it.
+# Leaves the path in $TMP_DIR/NAME.staged, unless the file there is already
+# the same.
+stage_file() {
+    sha="$(cat "$TMP_DIR/$1.ok")"
+    dest="$install_dir/$1"
+    if [ -f "$dest" ] && [ -x "$dest" ] && [ "$(sha256_of "$dest")" = "$sha" ]; then
         return 0
     fi
-    if [ ! -d "$install_dir" ]; then
-        detail "creating $install_dir"
-        mkdir -p "$install_dir" || die "could not create $install_dir. Nothing was installed."
-    fi
-    sa_staged="$(mktemp "$install_dir/.writfold-install.XXXXXX")" \
-        || die "could not write in $install_dir. Nothing was installed."
-    printf '%s\n' "$sa_staged" >>"$TMP_DIR/staged"
-    detail "writing $sa_staged"
-    cat "$TMP_DIR/$2" >"$sa_staged" || die "could not write $sa_staged. Nothing was installed."
-    chmod 755 "$sa_staged"
-    [ "$(sha256_of "$sa_staged")" = "$4" ] \
-        || die "the copy in $install_dir does not match the verified download. Nothing was installed."
-    STAGE_VERSION="$(version_of "$sa_staged" || true)"
-    [ -n "$STAGE_VERSION" ] \
-        || die "the verified $1 does not run here ($sa_staged --version failed). $3 was left as it was."
-    detail "it runs and reports: $STAGE_VERSION"
-    STAGE_PATH="$sa_staged"
+    staged="$(mktemp "$install_dir/.writfold-install.XXXXXX" 2>/dev/null)" || cannot_write
+    printf '%s\n' "$staged" >>"$TMP_DIR/staged"
+    cat "$TMP_DIR/$1" 2>/dev/null >"$staged" || cannot_write
+    chmod 755 "$staged" 2>/dev/null || cannot_write
+    [ "$(sha256_of "$staged")" = "$sha" ] || cannot_write
+    ran="$(version_of "$staged")"
+    [ -n "$ran" ] || refuse "$1 does not run here" \
+        "report it at $(nb "github.com/$REPO/issues"), with your distribution's name" \
+        "its checksum matched, and \`$1 --version\` still failed" "$(as_it_was)"
+    printf '%s\n' "$staged" >"$TMP_DIR/$1.staged"
 }
 
-# place_asset STAGED DEST: the atomic rename (nothing to do when STAGED is empty).
-place_asset() {
-    [ -n "$1" ] || return 0
-    detail "renaming it to $2"
-    mv -f "$1" "$2" || die "could not rename into $2; it was left as it was."
+stage_files() {
+    make_folder
+    for name in $files; do
+        stage_file "$name"
+    done
 }
 
-# report_change OLD NEW DEST
-report_change() {
-    if [ -z "$1" ]; then
-        detail "installed: $2"
-    elif [ "$1" = "$2" ]; then
-        detail "installed: $2 (same version as before)"
+# The renames. A signal is noted and acted on after the last one, so the
+# files there are never of two releases.
+place_files() {
+    held=""
+    trap 'held=130' INT
+    trap 'held=143' HUP TERM
+    renamed=0
+    for name in $files; do
+        [ -f "$TMP_DIR/$name.staged" ] || continue
+        staged="$(cat "$TMP_DIR/$name.staged")"
+        if ! (trap '' INT HUP TERM; exec mv -f "$staged" "$install_dir/$name"); then
+            left="$(as_it_was)"
+            [ "$renamed" = 0 ] || left="$renamed of the files were replaced before this one; running it again finishes"
+            refuse "could not rename into $(short "$install_dir/$name")" \
+                "look at that path, then run the same command again" "$left"
+        fi
+        renamed=$((renamed + 1))
+    done
+    placed=yes
+    stage=installed
+    trap 'on_signal 130' INT
+    trap 'on_signal 143' HUP TERM
+    receipt
+    [ -z "$held" ] || on_signal "$held"
+}
+
+receipt() {
+    where="$(short "$install_dir")"
+    if [ "$mode" = update ]; then
+        change="$version"
+        if [ -n "$old_version" ] && [ "$old_version" != "$version" ]; then
+            change="$old_version $ARROW $version"
+        fi
+        sub "$C_GOOD" "updated $SEP $(files_word "$total") $SEP $change"
     else
-        detail "installed: $1 -> $2"
+        case "$total" in
+            1) runs="it runs" ;;
+            2) runs="both run" ;;
+            *) runs="all run" ;;
+        esac
+        sub "$C_GOOD" "installed $SEP $(files_word "$total") $SEP $runs from $where"
     fi
-    case "$2" in
-        *"$version"*) ;;
-        *) warn "asked for $version, but $3 --version reports '$2'" ;;
+    for name in $files; do
+        said="$(clean "$(version_of "$install_dir/$name")")"
+        case "$said" in
+            *"$version"*) ;;
+            *) sub "$C_WARN" "asked for $version, but $name --version says '$said'" ;;
+        esac
+    done
+}
+
+# ---- The optional step ---------------------------------------------------
+
+# Sets plugin_plan (run, ask or no) and left_why (why it is not asked).
+plan_optional() {
+    if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
+        claude_dir="$CLAUDE_CONFIG_DIR"
+    else
+        claude_dir="${HOME:-}/.claude"
+    fi
+    claude_here=no
+    ! have claude || claude_here=yes
+    plugin_plan=no; left_why=""
+    if [ "$plugin" = yes ]; then
+        plugin_plan=run
+    elif [ "$plugin" = no ] || [ "$mode" = update ] || [ "$claude_here" = no ]; then
+        :
+    elif [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
+        left_why=config
+    elif [ "$assume_yes" = yes ]; then
+        left_why="--yes was given"
+    elif [ "${TERM:-}" = dumb ]; then
+        left_why="TERM is dumb"
+    elif [ "$out_tty" = yes ] && (: </dev/tty) 2>/dev/null; then
+        plugin_plan=ask
+    else
+        left_why="there is no terminal"
+    fi
+}
+
+# Under `curl | sh` standard input is the script itself, so the one question
+# is asked and answered on /dev/tty. Default: no.
+ask_plugin() {
+    blank
+    sub "$C_DIM" "$(nb "$MARKETPLACE_CMD")"
+    sub "$C_DIM" "$(nb "$PLUGIN_CMD")"
+    sub "$C_DIM" "Claude Code writes its own records under $(short "$claude_dir")"
+    printf '  %s ' "Run these two commands to add the plugin? [y/N]" >/dev/tty
+    answer=""
+    read -r answer </dev/tty || answer=""
+    case "$answer" in
+        y|Y|yes|Yes|YES) return 0 ;;
+    esac
+    return 1
+}
+
+# plugin_head COLOUR: the block's head and the two commands it is about.
+plugin_head() {
+    file_row "$1" "Claude Code plugin" "" ""
+    sub "$C_DIM" "$(nb "$MARKETPLACE_CMD")"
+    sub "$C_DIM" "$(nb "$PLUGIN_CMD")"
+}
+
+# run_plugin WHY
+run_plugin() {
+    if [ "$claude_here" = no ]; then
+        plugin_head "$C_BAD"
+        sub "$C_BAD" "$G_NO not added: the claude command is not on PATH"
+        more "" "Writfold is installed. With Claude Code there, run the two commands above."
+        status=1
+        return 0
+    fi
+    make_tmp
+    stage=plugin
+    arriving_row "Claude Code plugin" " running claude"
+    # Both arguments are fixed strings; nothing downloaded is passed on. The
+    # first command may fail when the marketplace was added before.
+    claude plugin marketplace add writfold-dev/writfold </dev/null >"$TMP_DIR/claude" 2>&1 || true
+    if claude plugin install writfold@writfold </dev/null >>"$TMP_DIR/claude" 2>&1; then
+        plugin_head "$C_GOOD"
+        sub "$C_GOOD" "added $SEP Claude Code wrote under $(short "$claude_dir") $SEP $1"
+        plugin_added=yes
+    else
+        plugin_head "$C_BAD"
+        sub "$C_BAD" "$G_NO not added: \`claude plugin install\` failed"
+        tail -n 4 "$TMP_DIR/claude" | tr -d '\000-\010\013-\037\177' >"$TMP_DIR/said"
+        while IFS= read -r said; do
+            more "$C_DIM" "$said"
+        done <"$TMP_DIR/said"
+        more "" "Writfold is installed. To see the error, run the two commands yourself."
+        status=1
+    fi
+    stage=installed
+}
+
+# The row that names what was not added, and the flag for it.
+left_row() {
+    [ "$mode" = fresh ] || return 0
+    with_plugin=no; with_crawl=no
+    [ "$plugin" = no ] || [ "$claude_here" = no ] || [ "$left_why" = config ] \
+        || [ "${plugin_added:-no}" = yes ] || with_plugin=yes
+    [ -e "$install_dir/writfold-crawl" ] || with_crawl=yes
+    if [ -n "$left_why" ] && [ "$left_why" != config ] && [ "$with_plugin" = yes ]; then
+        list="the Claude Code plugin (--plugin)"
+        [ "$with_crawl" = no ] || list="$list $SEP the crawler (--crawl)"
+        sub "$C_DIM" "not asked, $left_why: $list"
+        return 0
+    fi
+    [ "$left_why" != config ] \
+        || sub "$C_DIM" "the Claude Code plugin is not offered while CLAUDE_CONFIG_DIR is set $SEP --plugin adds it"
+    if [ "$with_plugin$with_crawl" = yesyes ]; then
+        flags="$(nb "-s -- --plugin"), or --crawl"
+    elif [ "$with_plugin" = yes ]; then
+        flags="$(nb "-s -- --plugin")"
+    elif [ "$with_crawl" = yes ] && [ "${plugin_added:-no}" = no ]; then
+        flags="$(nb "-s -- --crawl")"
+    else
+        return 0
+    fi
+    sub "$C_DIM" "nothing optional was added $SEP later: the same command with $flags"
+}
+
+optional_step() {
+    plugin_added=no
+    case "$plugin_plan" in
+        run) run_plugin "asked for with --plugin" ;;
+        ask)
+            if ask_plugin; then
+                run_plugin "you said yes"
+            else
+                left_row
+            fi ;;
+        *) left_row ;;
     esac
 }
 
-print_plugin_commands() {
-    detail "$MARKETPLACE_CMD"
-    detail "$PLUGIN_CMD"
+# ---- The last rows -------------------------------------------------------
+
+on_path() {
+    case ":${PATH:-}:" in
+        *":$install_dir:"*) return 0 ;;
+    esac
+    return 1
+}
+
+# The line that puts the folder on PATH, for the login shell.
+path_line() {
+    shown="$install_dir"
+    case "$install_dir" in
+        "${HOME:-/nonexistent}"/*) shown="\$HOME/$(printf '%s' "${install_dir#"$HOME"/}" | sed 's/[\\"$`]/\\&/g')" ;;
+        *) shown="$(printf '%s' "$install_dir" | sed 's/[\\"$`]/\\&/g')" ;;
+    esac
+    case "${SHELL:-}" in
+        */fish) nb "fish_add_path \"$shown\"" ;;
+        *) nb "export PATH=\"$shown:\$PATH\"" ;;
+    esac
+}
+
+path_warning() {
+    if on_path; then
+        found_first="$(command -v writfold 2>/dev/null || true)"
+        if [ -n "$found_first" ] && [ "$found_first" != "$install_dir/writfold" ]; then
+            sub "$C_WARN" "another writfold comes first on your PATH: $(short "$found_first")"
+        fi
+    else
+        sub "$C_WARN" "$(short "$install_dir") is not on your PATH, and no startup file was edited"
+    fi
+}
+
+# After an update or a run that found nothing to do.
+show_path_only() {
+    path_warning
+    on_path || next_row "$(path_line)"
+}
+
+show_done() {
+    if [ "$mode" = update ]; then
+        show_path_only
+        return 0
+    fi
+    name="Writfold"
+    [ "$core" = no ] || name="Writfold Core"
+    blank
+    head_row "$name" " $version is installed" ""
+    list=""
+    for file in $files; do
+        list="$list${list:+ $SEP }$(short "$install_dir/$file")"
+    done
+    [ "$plugin_added" = no ] || list="$list $SEP the Claude Code plugin"
+    sub "$C_DIM" "$list"
+    step="go to a project and type writfold, then /login"
+    if [ "$core" = yes ]; then
+        sub "$C_DIM" "without the coding agent: \`writfold\` alone prints its help $SEP leave out --core to add it"
+        step="in a Git repository, type $(nb "writfold kb init")"
+    fi
+    path_warning
+    on_path || step="$(path_line)   then $step"
+    next_row "$step"
+}
+
+show_current() {
+    title=""
+    [ "$dry_run" = no ] || title=" $SEP dry run"
+    head_row "Writfold" " $version is already installed" "$title"
+    old_word_row
+    if [ "$total" = 1 ]; then
+        are="writfold in $(short "$install_dir") is"
+    else
+        are="the $(count_word "$total") files in $(short "$install_dir") are"
+    fi
+    sub "$C_GOOD" "current $SEP $are this release's, by SHA-256 $SEP nothing was downloaded"
 }
 
 main() {
-    version="${WRITFOLD_VERSION:-}"
-    install_dir="${WRITFOLD_INSTALL_DIR:-}"
-    base="${WRITFOLD_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}"
-    plugin=ask
-    agent=no
-    case "${WRITFOLD_AGENT:-}" in
-        1|yes|true) agent=yes ;;
-    esac
-    crawl=no
-    case "${WRITFOLD_CRAWL:-}" in
-        1|yes|true) crawl=yes ;;
-    esac
-    assume_yes=no
-    dry_run=no
-
-    while [ $# -gt 0 ]; do
-        case "$1" in
-            --dry-run) dry_run=yes ;;
-            --yes|-y) assume_yes=yes ;;
-            --agent) agent=yes ;;
-            --crawl) crawl=yes ;;
-            --plugin) plugin=yes ;;
-            --no-plugin) plugin=no ;;
-            --version)
-                [ $# -ge 2 ] || die "--version needs a value"
-                version="$2"; shift ;;
-            --version=*) version="${1#--version=}" ;;
-            --prefix)
-                [ $# -ge 2 ] || die "--prefix needs a directory"
-                install_dir="$2"; shift ;;
-            --prefix=*) install_dir="${1#--prefix=}" ;;
-            --help|-h) usage; exit 0 ;;
-            *) die "unknown option: $1 (try --help)" ;;
-        esac
-        shift
-    done
-
-    # ---- Checks that touch nothing --------------------------------------
-
-    os="$(uname -s)"
-    arch="$(uname -m)"
-    case "$os" in
-        Linux) ;;
-        Darwin)
-            die "macOS is not supported. Writfold ships one build: Linux x86_64 (including WSL2)." ;;
-        MINGW*|MSYS*|CYGWIN*)
-            die "native Windows is not supported. Run this inside WSL2 instead." ;;
-        *)
-            die "unsupported operating system: $os. Writfold ships one build: Linux x86_64 (including WSL2)." ;;
-    esac
-    case "$arch" in
-        x86_64|amd64) ;;
-        *)
-            die "unsupported architecture: $arch. Writfold ships one build: Linux x86_64 (including WSL2)." ;;
-    esac
-    platform="Linux x86_64"
-    if grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; then
-        platform="Linux x86_64 (WSL)"
-    fi
-
-    if [ -z "$version" ]; then
-        version="$WRITFOLD_DEFAULT_VERSION"
-        version_note="the default pinned in this installer"
-    else
-        version="${version#v}"
-        version_note="requested"
-    fi
-    case "$version" in
-        ""|*[!0-9A-Za-z.+-]*) die "not a version: '$version' (expected something like $WRITFOLD_DEFAULT_VERSION)" ;;
-    esac
-    pinned_sha=""
-    if [ "$version" = "$WRITFOLD_DEFAULT_VERSION" ]; then
-        pinned_sha="$WRITFOLD_DEFAULT_SHA256"
-        pinned_agent_sha="$WRITFOLD_DEFAULT_AGENT_SHA256"
-        pinned_crawl_sha="$WRITFOLD_DEFAULT_CRAWL_SHA256"
-    else
-        pinned_agent_sha=""
-        pinned_crawl_sha=""
-    fi
-
-    if [ -z "$install_dir" ]; then
-        [ -n "${HOME:-}" ] || die "HOME is not set; pass --prefix DIR"
-        install_dir="$HOME/.local/bin"
-    fi
-    case "$install_dir" in
-        /*) ;;
-        *) install_dir="$(pwd)/$install_dir" ;;
-    esac
-    install_dir="${install_dir%/}"
-    [ -n "$install_dir" ] || die "refusing to install into /"
-    dest="$install_dir/$BIN"
-    agent_dest="$install_dir/$AGENT_BIN"
-    crawl_dest="$install_dir/$CRAWL_BIN"
-
-    if have curl; then
-        DOWNLOADER=curl
-    elif have wget; then
-        DOWNLOADER=wget
-    else
-        die "need curl or wget to download the release"
-    fi
-    if have sha256sum; then
-        HASHER=sha256sum
-    elif have shasum; then
-        HASHER=shasum
-    else
-        die "need sha256sum or shasum to verify the download; refusing to install unverified"
-    fi
-
-    if [ -d "$dest" ]; then
-        die "$dest is a directory; choose another --prefix"
-    fi
-    if [ "$agent" = yes ] && [ -d "$agent_dest" ]; then
-        die "$agent_dest is a directory; choose another --prefix"
-    fi
-    if [ "$crawl" = yes ] && [ -d "$crawl_dest" ]; then
-        die "$crawl_dest is a directory; choose another --prefix"
-    fi
-    if [ -e "$install_dir" ] && [ ! -d "$install_dir" ]; then
-        die "$install_dir exists and is not a directory"
-    fi
-    if [ -d "$install_dir" ] && [ ! -w "$install_dir" ]; then
-        die "$install_dir is not writable by $(id -un). This installer never uses sudo; pass --prefix DIR for a directory you own."
-    fi
-
-    old_version=""
-    if [ -f "$dest" ]; then
-        old_version="$(version_of "$dest" || true)"
-        [ -n "$old_version" ] || old_version="an existing file that does not report a version"
-    fi
-
-    old_agent_version=""
-    if [ "$agent" = yes ] && [ -f "$agent_dest" ]; then
-        old_agent_version="$(version_of "$agent_dest" || true)"
-        [ -n "$old_agent_version" ] || old_agent_version="an existing file that does not report a version"
-    fi
-
-    old_crawl_version=""
-    if [ "$crawl" = yes ] && [ -f "$crawl_dest" ]; then
-        old_crawl_version="$(version_of "$crawl_dest" || true)"
-        [ -n "$old_crawl_version" ] || old_crawl_version="an existing file that does not report a version"
-    fi
-
-    if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
-        claude_dir="$CLAUDE_CONFIG_DIR"
-        claude_from="from CLAUDE_CONFIG_DIR"
-    else
-        claude_dir="${HOME:-}/.claude"
-        claude_from="the default; CLAUDE_CONFIG_DIR is not set"
-    fi
-    claude_path="$(command -v claude 2>/dev/null || true)"
-    tty=no
-    if have_tty; then
-        tty=yes
-    fi
-    # What the plugin step will do: run, ask, or skip (with the reason).
-    if [ "$plugin" = no ]; then
-        plugin_action=skip; plugin_why="--no-plugin was given"
-    elif [ -z "$claude_path" ]; then
-        plugin_action=skip; plugin_why="the claude CLI is not on PATH"
-    elif [ "$plugin" = yes ]; then
-        plugin_action=run; plugin_why="--plugin was given"
-    elif [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
-        plugin_action=skip
-        plugin_why="CLAUDE_CONFIG_DIR is set, so that directory is one something else may manage; add --plugin to run it there anyway"
-    elif [ "$assume_yes" = yes ]; then
-        plugin_action=skip; plugin_why="--yes installs the binary only; add --plugin to include it"
-    elif [ "$tty" = yes ]; then
-        plugin_action=ask; plugin_why=""
-    else
-        plugin_action=skip; plugin_why="there is no terminal to ask on, and it is not run unasked"
-    fi
-
-    url_bin="$base/v$version/$ASSET"
-    url_sum="$url_bin.sha256"
-    url_agent="$base/v$version/$AGENT_ASSET"
-    url_agent_sum="$url_agent.sha256"
-    url_crawl="$base/v$version/$CRAWL_ASSET"
-    url_crawl_sum="$url_crawl.sha256"
-    several=no
-    if [ "$agent" = yes ] || [ "$crawl" = yes ]; then
-        several=yes
-    fi
-
-    # ---- The plan --------------------------------------------------------
-
-    say "Writfold installer"
-    say ""
-    say "Plan"
-    row "version" "$version ($version_note)"
-    row "platform" "$platform"
-    row "download" "$url_bin"
-    row "" "$url_sum"
-    if [ "$agent" = yes ]; then
-        row "" "$url_agent"
-        row "" "$url_agent_sum"
-    fi
-    if [ "$crawl" = yes ]; then
-        row "" "$url_crawl"
-        row "" "$url_crawl_sum"
-    fi
-    row "" "with $DOWNLOADER, into a fresh temporary directory under ${TMPDIR:-/tmp}"
-    row "" "(removed when the installer exits)"
-    case "$base" in
-        https://github.com/*) row "" "GitHub redirects these to its release-asset host; HTTPS only" ;;
-        https://*) row "" "note: download base set by WRITFOLD_DOWNLOAD_BASE" ;;
-        *) row "" "note: download base set by WRITFOLD_DOWNLOAD_BASE, and it is not HTTPS" ;;
-    esac
-    if [ "$several" = yes ]; then
-        row "verify" "SHA-256 of every binary against the release's .sha256 files ($HASHER)"
-    else
-        row "verify" "SHA-256 of the binary against the release's .sha256 file ($HASHER)"
-    fi
-    if [ -n "$pinned_sha" ] && [ "$several" = yes ]; then
-        row "" "and against the checksums pinned in this installer:"
-        row "" "$BIN  $pinned_sha"
-        [ "$agent" != yes ] || row "" "$AGENT_BIN  $pinned_agent_sha"
-        [ "$crawl" != yes ] || row "" "$CRAWL_BIN  $pinned_crawl_sha"
-    elif [ -n "$pinned_sha" ]; then
-        row "" "and against the checksum pinned in this installer:"
-        row "" "$pinned_sha"
-    fi
-    row "" "nothing is installed unless it matches"
-    row "install" "$dest (mode 755)"
-    if [ -n "$old_version" ]; then
-        row "" "replaces: $old_version"
-    else
-        row "" "new file; nothing is there now"
-    fi
-    if [ "$agent" = yes ]; then
-        row "" "$agent_dest (mode 755)"
-        if [ -n "$old_agent_version" ]; then
-            row "" "replaces: $old_agent_version"
+    TMP_DIR=""; stage=start; headed=no; placed=no; status=0; line_open=no; out_tty=no; live_cells=0; head_version=""
+    trap cleanup EXIT
+    trap 'on_signal 130' INT
+    trap 'on_signal 143' HUP TERM
+    setup_screen
+    read_flags "$@"
+    check_system
+    choose_files
+    plan_optional
+    if up_to_date; then
+        mode=update
+        show_current
+        if [ "$dry_run" = yes ]; then
+            [ "$plugin_plan" != run ] || listed runs "$MARKETPLACE_CMD; $PLUGIN_CMD"
         else
-            row "" "new file; nothing is there now"
+            placed=yes
+            stage=installed
+            [ "$plugin_plan" != run ] || run_plugin "asked for with --plugin"
+            show_path_only
         fi
+        exit "$status"
     fi
-    if [ "$crawl" = yes ]; then
-        row "" "$crawl_dest (mode 755)"
-        if [ -n "$old_crawl_version" ]; then
-            row "" "replaces: $old_crawl_version"
-        else
-            row "" "new file; nothing is there now"
-        fi
-    fi
-    if [ "$several" = yes ]; then
-        row "" "every binary is verified before any is installed"
-    fi
-    if [ ! -d "$install_dir" ]; then
-        row "" "creates the directory $install_dir"
-    fi
-    row "" "written as $install_dir/.writfold-install.* first, then renamed into place"
-    case "$plugin_action" in
-        run) row "plugin" "will run, because $plugin_why:" ;;
-        ask) row "plugin" "will ask you first (default: no). If you say yes, runs:" ;;
-        skip) row "plugin" "skipped, because $plugin_why. The commands, for later:" ;;
-    esac
-    row "" "$MARKETPLACE_CMD"
-    row "" "$PLUGIN_CMD"
-    row "" "these make Claude Code write its marketplace and plugin records under"
-    row "" "$claude_dir ($claude_from);"
-    row "" "this installer writes nothing there itself"
-    row "untouched" "shell startup files, PATH, and every path not listed above. No sudo."
-    say ""
-
+    show_plan
     if [ "$dry_run" = yes ]; then
-        say "Dry run: nothing was downloaded and nothing was written."
+        show_dry_run
         exit 0
     fi
-
-    if [ "$assume_yes" = no ] && [ "$tty" = yes ]; then
-        if ! ask "Proceed with the download and install? [Y/n]" y; then
-            say "Stopped. Nothing was downloaded and nothing was written."
-            exit 1
-        fi
-        say ""
-    fi
-
-    # ---- 1. Download -----------------------------------------------------
-
-    trap cleanup EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' HUP TERM
-    TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/writfold-install.XXXXXX")" \
-        || die "could not create a temporary directory"
-
-    say "[1/4] Downloading into $TMP_DIR"
-    download_asset "$ASSET"
-    if [ "$agent" = yes ]; then
-        download_asset "$AGENT_ASSET"
-    fi
-    if [ "$crawl" = yes ]; then
-        download_asset "$CRAWL_ASSET"
-    fi
-
-    # ---- 2. Verify -------------------------------------------------------
-
-    if [ "$several" = yes ]; then
-        say "[2/4] Verifying SHA-256 of every binary before anything is installed"
-        detail "$BIN:"
-    else
-        say "[2/4] Verifying SHA-256 before anything is installed"
-    fi
-    verify_asset "the binary" "$ASSET" "$pinned_sha"
-    actual="$VERIFIED"
-    if [ "$agent" = yes ]; then
-        detail "$AGENT_BIN:"
-        verify_asset "the $AGENT_BIN binary" "$AGENT_ASSET" "$pinned_agent_sha"
-        agent_actual="$VERIFIED"
-    fi
-    if [ "$crawl" = yes ]; then
-        detail "$CRAWL_BIN:"
-        verify_asset "the $CRAWL_BIN binary" "$CRAWL_ASSET" "$pinned_crawl_sha"
-        crawl_actual="$VERIFIED"
-    fi
-
-    # ---- 3. Install ------------------------------------------------------
-
-    # Everything is staged and run before anything is renamed into place.
-    if [ "$several" = yes ]; then
-        say "[3/4] Installing $dest and the extra binaries you asked for"
-    else
-        say "[3/4] Installing $dest"
-    fi
-    stage_asset "binary" "$ASSET" "$dest" "$actual"
-    bin_staged="$STAGE_PATH"
-    new_version="$STAGE_VERSION"
-    if [ "$agent" = yes ]; then
-        stage_asset "$AGENT_BIN binary" "$AGENT_ASSET" "$agent_dest" "$agent_actual"
-        agent_staged="$STAGE_PATH"
-        new_agent_version="$STAGE_VERSION"
-    fi
-    if [ "$crawl" = yes ]; then
-        stage_asset "$CRAWL_BIN binary" "$CRAWL_ASSET" "$crawl_dest" "$crawl_actual"
-        crawl_staged="$STAGE_PATH"
-        new_crawl_version="$STAGE_VERSION"
-    fi
-    place_asset "$bin_staged" "$dest"
-    report_change "$old_version" "$new_version" "$dest"
-    if [ "$agent" = yes ]; then
-        place_asset "$agent_staged" "$agent_dest"
-        report_change "$old_agent_version" "$new_agent_version" "$agent_dest"
-    fi
-    if [ "$crawl" = yes ]; then
-        place_asset "$crawl_staged" "$crawl_dest"
-        report_change "$old_crawl_version" "$new_crawl_version" "$crawl_dest"
-    fi
-
-    # ---- 4. Claude Code plugin -------------------------------------------
-
-    say "[4/4] Claude Code plugin"
-    plugin_failed=no
-    if [ "$plugin_action" = ask ]; then
-        detail "This would run, with $claude_path:"
-        print_plugin_commands
-        detail "Claude Code then writes its marketplace and plugin records under $claude_dir ($claude_from)."
-        if ask "      Run these two commands now? [y/N]" n; then
-            plugin_action=run
-        else
-            plugin_action=skip; plugin_why="you answered no"
-        fi
-    fi
-    if [ "$plugin_action" = run ]; then
-        detail "running: $MARKETPLACE_CMD"
-        detail "(Claude Code writes under $claude_dir)"
-        # Both arguments are fixed strings; nothing downloaded is passed on.
-        if ! claude plugin marketplace add writfold-dev/writfold </dev/null; then
-            warn "that command failed (it can, when the marketplace was added before); trying the next one anyway"
-        fi
-        detail "running: $PLUGIN_CMD"
-        if claude plugin install writfold@writfold </dev/null; then
-            detail "plugin step finished"
-        else
-            plugin_failed=yes
-            warn "the plugin was not installed. The binary is installed; run these yourself to see the error:"
-            print_plugin_commands >&2
-        fi
-    else
-        detail "skipped, because $plugin_why."
-        detail "Nothing was written under $claude_dir. To add the plugin later, run:"
-        print_plugin_commands
-        if [ "$plugin" = ask ] && [ -n "$claude_path" ] && [ "$plugin_why" != "you answered no" ]; then
-            detail "or re-run this installer with --plugin:"
-            detail "curl -fsSL https://writfold.dev/install.sh | sh -s -- --plugin"
-        fi
-    fi
-
-    # ---- Summary ---------------------------------------------------------
-
-    say ""
-    say "Done. $new_version is at $dest"
-    if [ "$agent" = yes ]; then
-        say "      $new_agent_version is at $agent_dest"
-    fi
-    if [ "$crawl" = yes ]; then
-        say "      $new_crawl_version is at $crawl_dest"
-    fi
-    case ":${PATH:-}:" in
-        *":$install_dir:"*)
-            on_path="$(command -v "$BIN" 2>/dev/null || true)"
-            if [ -n "$on_path" ] && [ "$on_path" != "$dest" ]; then
-                say "Note: another $BIN comes first on your PATH: $on_path"
-            fi
-            ;;
-        *)
-            say "Note: $install_dir is not on your PATH, and this installer does not edit"
-            say "shell startup files. To use it in this shell:"
-            say "    export PATH=\"$install_dir:\$PATH\""
-            say "Add that line to your shell's startup file yourself to keep it"
-            say "(fish: fish_add_path $install_dir)."
-            ;;
-    esac
-    if [ "$agent" = yes ]; then
-        say ""
-        say "To start the harness, run: $AGENT_BIN --help"
-        say "Inside it, /login signs in to OpenAI (or set OPENAI_API_KEY before starting it)."
-    else
-        say ""
-        say "To also install the $AGENT_BIN harness, re-run with --agent:"
-        say "    curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent"
-    fi
-    if [ "$plugin_failed" = yes ]; then
-        exit 1
-    fi
+    fetch_files
+    stage_files
+    place_files
+    optional_step
+    show_done
+    exit "$status"
 }
 
 { main "$@"; }

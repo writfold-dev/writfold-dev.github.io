@@ -15,8 +15,8 @@ FILES = (
     "assets/copy.js", "assets/favicon.svg", "assets/og-image.png", "assets/site.css", "assets/theme.js",
     "assets/writfold-icon-dark.svg", "assets/writfold-icon.svg",
     "assets/valley.avif",
-    "assets/besley.woff2", "assets/franklin.woff2", "assets/mono.woff2", "assets/signs.woff2",
-    "Besley-OFL.txt", "LibreFranklin-OFL.txt", "JetBrainsMono-OFL.txt",
+    "assets/inter.woff2", "assets/mono.woff2", "assets/signs.woff2",
+    "Inter-OFL.txt", "JetBrainsMono-OFL.txt",
 )
 MANIFEST = ROOT / "content-manifest.json"
 
@@ -46,8 +46,8 @@ def main():
         manifest = {
             "schema_version": 1,
             "canonical_origin": "https://writfold.dev",
-            "product_release": "v0.6.0-dev.89",
-            "product_source_commit": "72b4e456df6ac28015128db39d49a8315a372e5e",
+            "product_release": "v0.6.0-dev.91.2",
+            "product_source_commit": "27936af2fd7ae4e4eb0cbea8f5cdf9368609be4a",
             "product_source_visibility": "public",
             "files": actual,
         }

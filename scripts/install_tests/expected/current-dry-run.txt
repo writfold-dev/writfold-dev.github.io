@@ -1,0 +1,3 @@
+◆ Writfold 9.9.9 is already installed · dry run
+  ⎿ current · the two files in ~/.local/bin are this release's, by SHA-256 ·
+    nothing was downloaded

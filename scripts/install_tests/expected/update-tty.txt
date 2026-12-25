@@ -1,0 +1,7 @@
+◆ Writfold 9.9.8 → 9.9.9 · update
+  ⎿ updates the two Writfold files in ~/.local/bin · adds nothing · asks nothing
+● writfold         verified · sha256 3ed9…39f7
+● writfold-agent   verified · sha256 51db…51c2
+  ⎿ updated · 2 files · 9.9.8 → 9.9.9
+  ⎿ ~/.local/bin is not on your PATH, and no startup file was edited
+    next: export PATH="$HOME/.local/bin:$PATH"

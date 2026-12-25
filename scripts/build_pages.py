@@ -6,8 +6,8 @@ from pathlib import Path
 import re
 
 SITE = Path(__file__).resolve().parent.parent
-VERSION = "v0.6.0-dev.89"
-RELEASED = "23 December 2026"
+VERSION = "v0.6.0-dev.91.2"
+RELEASED = "25 December 2026"
 RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
 ALT = f"Writfold’s folded W. An agent that can’t skip the checks. {VERSION}."
@@ -15,9 +15,9 @@ NAV = [("/quickstart.html", "Get started"), ("/how-it-works.html", "How it works
 GUIDE = "https://github.com/writfold-dev/writfold/blob/main/docs/guide/"
 DOCS = GUIDE + "README.md"
 NEWS = "https://github.com/writfold-dev/writfold/blob/main/docs/news/README.md"
-ONE_LINER = "curl -fsSL https://writfold.dev/install.sh | sh -s -- --agent"
-CORE_ONLY = "curl -fsSL https://writfold.dev/install.sh | sh"
-DRY_RUN = ONE_LINER + " --dry-run"
+ONE_LINER = "curl -fsSL https://writfold.dev/install.sh | sh"
+DRY_RUN = ONE_LINER + " -s -- --dry-run"
+CORE_ONLY = ONE_LINER + " -s -- --core"
 _pin = re.search(r'^WRITFOLD_DEFAULT_VERSION="([^"]+)"$', (SITE / "install.sh").read_text(encoding="utf-8"), re.M)
 if not _pin or "v" + _pin.group(1) != VERSION:
     raise SystemExit(f"install.sh pins {_pin.group(1) if _pin else 'nothing'}; the pages describe {VERSION}")
@@ -44,11 +44,10 @@ def head(title, desc, path):
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="{ALT}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#16221E" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#201E1C" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/besley.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/franklin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/theme.js"></script>
@@ -80,7 +79,7 @@ FOOTER = f'''  <footer class="site-footer wrap">
     </div>
     {column('Writfold', *NAV, (DOCS, 'Guides'), (GUIDE + 'changes.md', 'Release notes'))}
     {column('Project', ('https://github.com/writfold-dev/writfold', 'GitHub'), (NEWS, 'News'), ('https://github.com/writfold-dev/writfold-dev.github.io', 'Website source'))}
-    {column('Fonts', ('/Besley-OFL.txt', 'Besley'), ('/LibreFranklin-OFL.txt', 'Libre Franklin'), ('/JetBrainsMono-OFL.txt', 'JetBrains Mono'))}
+    {column('Fonts', ('/Inter-OFL.txt', 'Inter'), ('/JetBrainsMono-OFL.txt', 'JetBrains Mono'))}
   </footer>
 </body>
 </html>

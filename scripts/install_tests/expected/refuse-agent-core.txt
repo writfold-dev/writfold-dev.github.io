@@ -1,0 +1,4 @@
+◆ Writfold 9.9.9 · install
+  ⎿ ✗ not installed: --agent asks for the agent and --core leaves it out
+    nothing was downloaded and nothing was written
+    next: run it again with one of the two
