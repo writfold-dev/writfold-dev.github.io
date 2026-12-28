@@ -77,7 +77,7 @@ FOOTER = f'''  <footer class="site-footer wrap">
       <p>Writfold is a pre-release. The newest is <a class="version" href="{REL}">{VERSION}</a>, of {RELEASED}.</p>
       <p>© 2026 <a href="https://tknawara.dev">Tarek Nawara</a>. <a href="/LICENSE.txt">MIT license</a>. This site uses no analytics.</p>
     </div>
-    {column('Writfold', *NAV, (DOCS, 'Guides'), (GUIDE + 'changes.md', 'Release notes'))}
+    {column('Writfold', *NAV, (DOCS, 'Guides'), (RELEASES, 'Releases'))}
     {column('Project', ('https://github.com/writfold-dev/writfold', 'GitHub'), (NEWS, 'News'), ('https://github.com/writfold-dev/writfold-dev.github.io', 'Website source'))}
     {column('Fonts', ('/Inter-OFL.txt', 'Inter'), ('/JetBrainsMono-OFL.txt', 'JetBrains Mono'))}
   </footer>

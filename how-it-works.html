@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>How it works — Writfold</title>
-  <meta name="description" content="Rules in files, refusals that say what to do, receipts that go stale when the code changes, and what is proved, model-checked and tested.">
+  <meta name="description" content="Rules in files, refusals that say what to do, receipts that go stale when the code changes, and what is proved, checked at compile time, model-checked and tested.">
   <link rel="canonical" href="https://writfold.dev/how-it-works.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Writfold">
   <meta property="og:title" content="How it works — Writfold">
-  <meta property="og:description" content="Rules in files, refusals that say what to do, receipts that go stale when the code changes, and what is proved, model-checked and tested.">
+  <meta property="og:description" content="Rules in files, refusals that say what to do, receipts that go stale when the code changes, and what is proved, checked at compile time, model-checked and tested.">
   <meta property="og:url" content="https://writfold.dev/how-it-works.html">
   <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -52,13 +52,14 @@
       <div class="section-heading"><p class="label">Refusal</p><h2 id="refusal-title">A refusal that says what to do.</h2></div>
       <div>
         <p>In the terminal agent, every call is checked before it runs. A pass prints nothing. A refusal prints the rule, what it wants and one line to run. If a check can’t answer, that counts as a no.</p>
-        <details class="sample" open>
-          <summary>The agent says it’s done</summary>
-          <pre>✗ refused at stop: rule finish-with-gates: step fix owes gate unit [open]
-  next: kb gate run unit</pre>
-          <p>The agent runs the gate, Core records which files it covered, and then the turn can end.</p>
-        </details>
-        <p>Every tool answer also ends with a line saying how much it covered, such as “read six lines, 178 unread”, so you and the agent both know what it saw.</p>
+        <figure class="shot inline-shot">
+          <div class="window compact">
+            <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold-agent --demo · pre-tool &amp; stop guards</span></div>
+            <pre class="t" tabindex="0" role="region" aria-label="The agent tries to edit src/config.rs, is refused by guidelines-first until it reads docs/rust.md, applies the diff, and is refused at stop until kb gate run unit passes."><span><i class="ok">● </i><i class="b">Read</i>(src/config.rs)</span><span><i class="f">  ⎿ </i><i class="am">partial · L90-L95 · 178 lines left · ledger:read:src/config.rs</i></span><span></span><span><i class="ac">● </i>Line 92 falls back to 50. Changing it to 5.</span><span></span><span><i class="err">● </i><i class="b">Edit</i>(src/config.rs)</span><span><i class="f">  ⎿ </i><i class="err">✗ refused at pre-tool by rule guidelines-first</i></span><span>    owes  a whole read of docs/rust.md since the last cut</span><span><i class="dim">    rule  .writfold/guards/guidelines-first.toml</i></span><span><i class="warn">    next: read docs/rust.md</i></span><span></span><span><i class="ok">● </i><i class="b">Read</i>(docs/rust.md)</span><span><i class="f">  ⎿ </i><i class="ok">complete · L1-L41 · ledger:read:docs/rust.md</i></span><span></span><span><i class="ok">● </i><i class="b">Edit</i>(src/config.rs)</span><span class=del>      92 -     .unwrap_or(50);</span><span class=add>      92 +     .unwrap_or(5);</span><span><i class="f">  ⎿ </i><i class="ok">complete · L92 · ledger:edit:src/config.rs</i></span><span></span><span><i class="ac">● </i>The default is 5 ms again. Done.</span><span></span><span><i class="err">✗ refused at stop</i></span><span>  rule finish-with-gates: step fix owes gate unit [open]</span><span><i class="warn">  next: kb gate run unit</i></span></pre>
+          </div>
+          <figcaption>A pre-tool rule blocks an edit until the guide is read; a stop rule blocks finishing until the unit gate runs.</figcaption>
+        </figure>
+        <p>Every tool answer also ends with a line saying how much it covered, such as “partial · L90-L95 · 178 lines left”, so you and the agent both know what it saw.</p>
       </div>
     </section>
 
@@ -68,9 +69,9 @@
         <p>When you run a gate through Core, the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/gates.md">receipt</a> records which files it covered and which version of the check ran. A test run by hand leaves no such record.</p>
         <details class="sample" open>
           <summary>Change one input</summary>
-          <pre>Original clone        design satisfied
-Edit src/app.txt      design <b>stale</b>
-Damage the receipt    design <b>open</b> · invalid record</pre>
+          <pre>Original clone        design  <em class="st ok">satisfied</em>
+Edit src/app.txt      design  <em class="st warn">stale</em>
+Damage the receipt    design  <em class="st err">open · invalid record</em></pre>
           <p>Edit a covered file and the result goes stale. Damage the receipt and Core has no valid result to rely on. Either way, the earlier history stays. <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/execution-replay.md">Try it yourself</a>.</p>
         </details>
         <p>If Core can’t read a file it needs, the answer is <a href="https://github.com/writfold-dev/writfold/blob/main/docs/writfold/laws.md#calculusunknown_never_passes">unknown</a>, never a pass.</p>
@@ -81,10 +82,10 @@ Damage the receipt    design <b>open</b> · invalid record</pre>
     <section id="proof" class="section" aria-labelledby="proof-title">
       <div class="section-heading"><p class="label">Proof</p><h2 id="proof-title">How it’s checked.</h2></div>
       <div>
-        <p><strong>Proved in Lean.</strong> The <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#proved">decision functions</a> that pick the current step, say whether a gate is met and whether a guard passes. See the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/writfold/laws.md">laws</a>.</p>
-        <p><strong>Model-checked.</strong> Bounded TLA+ models explore crashes and competing writers in the <a href="https://github.com/writfold-dev/writfold/blob/main/spec/KbWrite.tla">write protocol</a> and <a href="https://github.com/writfold-dev/writfold/blob/main/spec/RunGraph.tla">run graph</a>.</p>
-        <p><strong>Tested.</strong> <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#tested">Reader and interruption tests</a> cover how Core gets facts from files and recovers from interrupted writes.</p>
-        <p><strong>Trusted.</strong> A name given with <code>--by</code> is not authentication, and a receipt doesn’t show the model’s answer is right. The <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md">assurance page</a> lists what is assumed.</p>
+        <p><strong>Proved in Lean.</strong> The <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#proved">decision functions</a> in <code>writfold-core</code> are extracted with Charon and Aeneas and proved in Lean 4 (673 calibrated claims, 7,397 theorems), with pure domain types emitted to Lean. See the <a href="https://github.com/writfold-dev/writfold/blob/main/docs/writfold/laws.md">laws</a>.</p>
+        <p><strong>Checked at compile time.</strong> <a href="https://github.com/writfold-dev/writfold/blob/main/docs/writfold/tauten-adoption.md">tauten 2.0</a> enforces zero-effect pure crates, narrow startup capabilities (origin-pinned HTTP redirect policies, clocks and directories), linear atomic-publish handles, zero detached thread handles and a transitive persisted-record lock.</p>
+        <p><strong>Model-checked.</strong> 351 bounded TLA+, Kani and loom runs explore crashes, competing writers and concurrency races in the <a href="https://github.com/writfold-dev/writfold/blob/main/spec/KbWrite.tla">write protocol</a> and <a href="https://github.com/writfold-dev/writfold/blob/main/spec/RunGraph.tla">run graph</a>.</p>
+        <p><strong>Tested and trusted.</strong> <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md#tested">Reader and interruption tests</a> cover IO and recovery; a name given with <code>--by</code> is not authentication, and a receipt doesn’t prove the model’s answer is right. The <a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/assurance.md">assurance page</a> lists what is assumed.</p>
       </div>
     </section>
   </main>
@@ -93,7 +94,7 @@ Damage the receipt    design <b>open</b> · invalid record</pre>
       <p>Writfold is a pre-release. The newest is <a class="version" href="https://github.com/writfold-dev/writfold/releases/tag/v0.6.0-dev.91.7.8">v0.6.0-dev.91.7.8</a>, of 28 December 2026.</p>
       <p>© 2026 <a href="https://tknawara.dev">Tarek Nawara</a>. <a href="/LICENSE.txt">MIT license</a>. This site uses no analytics.</p>
     </div>
-    <div><h2>Writfold</h2><ul><li><a href="/quickstart.html">Get started</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Guides</a></li><li><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/changes.md">Release notes</a></li></ul></div>
+    <div><h2>Writfold</h2><ul><li><a href="/quickstart.html">Get started</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Guides</a></li><li><a href="https://github.com/writfold-dev/writfold/releases/">Releases</a></li></ul></div>
     <div><h2>Project</h2><ul><li><a href="https://github.com/writfold-dev/writfold">GitHub</a></li><li><a href="https://github.com/writfold-dev/writfold/blob/main/docs/news/README.md">News</a></li><li><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a></li></ul></div>
     <div><h2>Fonts</h2><ul><li><a href="/Inter-OFL.txt">Inter</a></li><li><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a></li></ul></div>
   </footer>

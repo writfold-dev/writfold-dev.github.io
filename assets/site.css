@@ -133,7 +133,12 @@ a:hover { text-decoration-thickness: 2px; }
 .t .f { color: #66625B; }
 .t .hr { background: linear-gradient(var(--t-line), var(--t-line)) 0 50% / 100% 1px no-repeat; }
 .t:focus-visible { outline-color: #D97757; outline-offset: -4px; }
+.inline-shot { margin: 1.5rem 0; }
+.inline-shot figcaption { font-size: var(--s-1); margin-top: .85rem; }
+.window.compact .t { padding: 1.15em 1.25rem 1.25em; font-size: clamp(.72rem, 1.85cqi, .84rem); }
+.window.compact .t span { width: auto; min-width: 100%; }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 3rem; padding-block: 4.5rem 6rem; }
+.facts > div { border-top: 1px solid var(--line); padding-top: 1.25rem; }
 .facts h2 { font-size: var(--s1); line-height: 1.3; letter-spacing: -.025em; margin-bottom: .5rem; }
 .facts p { color: var(--ink-2); }
 
@@ -152,7 +157,7 @@ a:hover { text-decoration-thickness: 2px; }
 .error-page { padding-block: 7rem; min-height: 60vh; }
 .error-page h1 { margin-bottom: 1.5rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.5rem; margin-top: 2rem; }
-.button { padding: .65rem 1.3rem; background: var(--brand); color: var(--paper); border-radius: 8px; font-weight: 600; text-decoration: none; }
+.button { padding: .65rem 1.3rem; background: var(--brand); color: var(--paper); border-radius: 8px; font-weight: 600; text-decoration: none; transition: background .15s; }
 .button:hover { background: var(--ink); }
 .manual { margin-block: 1.5rem; }
 .manual summary { width: fit-content; color: var(--brand); font-weight: 600; cursor: pointer; }
@@ -179,6 +184,10 @@ a:hover { text-decoration-thickness: 2px; }
 .sample pre { font: .875rem/1.7 var(--mono); white-space: pre-wrap; margin: 0; }
 .sample p { font-size: 1rem; margin: .8rem 0 0; color: var(--ink-2); }
 .sample b { color: var(--accent-text); }
+.st { font-style: normal; font-weight: 650; }
+.st.ok { color: light-dark(#1F6B3A, #5DBB74); }
+.st.warn { color: var(--accent-text); }
+.st.err { color: light-dark(#B4233C, #FF6B80); }
 .sample:last-child { margin-bottom: 0; }
 
 /* Footer: the same grid as the facts, so the edges agree */

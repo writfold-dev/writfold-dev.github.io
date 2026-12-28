@@ -59,8 +59,8 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
         {command('writfold kb resume')}
         <details class="sample" open>
           <summary>Batch ledger writes · second clone</summary>
-          <pre>unit        satisfied
-reflected   <b>open</b></pre>
+          <pre>unit        <em class="st ok">satisfied</em>
+reflected   <em class="st warn">open</em></pre>
           <p>The <a href="{OUTPUT}handover.site.txt">second clone</a> shows the test result, your last note and the one check left.</p>
         </details>
         <h3>Name the missing test.</h3>
