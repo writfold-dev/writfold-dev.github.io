@@ -1,24 +1,24 @@
-[38;2;93;187;116m● [1m[39mRead[0m(src/config.rs)
-[38;2;102;98;91m  ⎿ [38;2;232;185;138mpartial · L90-L95 · 178 lines left · ledger:read:src/config.rs[39m
+[38;2;78;192;122m● [1m[39mRead[0m(src/config.rs)
+[38;2;80;85;98m  ⎿ [38;2;212;163;102mpartial · L90-L95 · 178 lines left · ledger:read:src/config.rs[39m
 
-[38;2;217;119;87m● [39mLine 92 falls back to 50. Changing it to 5.
+[38;2;240;93;59m▸ [39mLine 92 falls back to 50. Changing it to 5.
 
-[38;2;255;107;128m● [1m[39mEdit[0m(src/config.rs)
-[38;2;102;98;91m  ⎿ [38;2;255;107;128m✗ refused at pre-tool by rule guidelines-first[39m
+[38;2;244;88;106m● [1m[39mEdit[0m(src/config.rs)
+[38;2;80;85;98m  ⎿ [38;2;244;88;106m✗ refused at pre-tool by rule guidelines-first[39m
     owes  a whole read of docs/rust.md since the last cut
-[38;2;145;141;132m    rule  .writfold/guards/guidelines-first.toml[39m
-[38;2;229;180;84m    next: read docs/rust.md[39m
+[38;2;133;139;152m    rule  .writfold/guards/guidelines-first.toml[39m
+[38;2;234;182;66m    next: read docs/rust.md[39m
 
-[38;2;93;187;116m● [1m[39mRead[0m(docs/rust.md)
-[38;2;102;98;91m  ⎿ [38;2;93;187;116mcomplete · L1-L41 · ledger:read:docs/rust.md[39m
+[38;2;78;192;122m● [1m[39mRead[0m(docs/rust.md)
+[38;2;80;85;98m  ⎿ [38;2;78;192;122mcomplete · L1-L41 · ledger:read:docs/rust.md[39m
 
-[38;2;93;187;116m● [1m[39mEdit[0m(src/config.rs)
-[38;2;255;211;212m[48;2;75;35;40m      92 -     .unwrap_or(50);[39m
-[38;2;201;239;210m[48;2;30;59;40m      92 +     .unwrap_or(5);[39m
-[38;2;102;98;91m[49m  ⎿ [38;2;93;187;116mcomplete · L92 · ledger:edit:src/config.rs[39m
+[38;2;78;192;122m● [1m[39mEdit[0m(src/config.rs)
+[38;2;255;207;213m[48;2;61;28;34m      92 -     .unwrap_or(50);[39m
+[38;2;195;240;212m[48;2;22;48;34m      92 +     .unwrap_or(5);[39m
+[38;2;80;85;98m[49m  ⎿ [38;2;78;192;122mcomplete · L92 · ledger:edit:src/config.rs[39m
 
-[38;2;217;119;87m● [39mThe default is 5 ms again. Done.
+[38;2;240;93;59m▸ [39mThe default is 5 ms again. Done.
 
-[38;2;255;107;128m✗ refused at stop[39m
+[38;2;244;88;106m✗ refused at stop[39m
   rule finish-with-gates: step fix owes gate unit [open]
-[38;2;229;180;84m  next: kb gate run unit[39m
+[38;2;234;182;66m  next: kb gate run unit[39m

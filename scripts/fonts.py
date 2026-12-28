@@ -52,6 +52,10 @@ def ring(radius, turn):
 def signs():
     slant = [(150, 130), (520, 130), (450, 600), (80, 600)]
     inner = [(192, 178), (128, 552), (410, 552), (464, 178)]
+    sq_out = [(140, 170), (460, 170), (460, 490), (140, 490)]
+    sq_in = [(195, 225), (195, 435), (405, 435), (405, 225)]
+    delta_out = [(65, 0), (535, 0), (300, 700)]
+    delta_in = [(155, 68), (300, 520), (445, 68)]
     glyphs = {
         '.notdef': shape(), 'space': shape(),
         'circle': shape(ring(205, -1), ring(150, 1)),
@@ -61,11 +65,21 @@ def signs():
         'result': shape([(200, 1020), (260, 1020), (260, 395), (520, 395), (520, 335), (200, 335)]),
         'prompt': shape([(150, 700), (225, 740), (455, 365), (225, -10), (150, 30), (355, 365)]),
         'lit': shape(slant), 'unlit': shape(slant, inner),
+        'unlit_sq': shape(sq_out, sq_in),
+        'tri': shape([(145, 120), (475, 355), (145, 590)]),
+        'delta': shape(delta_out, delta_in),
+        'tl': shape([(270, -300), (330, -300), (330, 330), (600, 330), (600, 390), (270, 390)]),
+        'bl': shape([(270, 1020), (330, 1020), (330, 390), (600, 390), (600, 330), (270, 330)]),
+        'tee': shape([(270, -300), (330, -300), (330, 330), (600, 330), (600, 390), (330, 390), (330, 1020), (270, 1020)]),
     }
     font = FontBuilder(1000, isTTF=True)
     font.setupGlyphOrder(list(glyphs))
-    font.setupCharacterMap({32: 'space', 0x25CB: 'circle', 0x2717: 'cross', 0x2713: 'check', 0x23BF: 'result', 0x276F: 'prompt',
-                            0x25B0: 'lit', 0x25B1: 'unlit'})
+    font.setupCharacterMap({
+        32: 'space', 0x0394: 'delta', 0x23BF: 'result',
+        0x250C: 'tl', 0x2514: 'bl', 0x251C: 'tee',
+        0x25AB: 'unlit_sq', 0x25B0: 'lit', 0x25B1: 'unlit', 0x25B8: 'tri',
+        0x25CB: 'circle', 0x2713: 'check', 0x2717: 'cross', 0x276F: 'prompt',
+    })
     font.setupGlyf(glyphs)
     font.setupHorizontalMetrics({name: (600, glyph.xMin if glyph.numberOfContours else 0) for name, glyph in glyphs.items()})
     font.setupHorizontalHeader(ascent=1020, descent=-300)
