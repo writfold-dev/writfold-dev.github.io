@@ -1,8 +1,8 @@
 $ writfold kb checkpoint --note "reflection: replay timing is not checked."
-run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
+run run-… [open] Batch ledger writes @runs/2026-12/run-…/manifest.json:8 !current
 …
-checkpoint 2026-12-16T23:10:15Z entry 3 of 3 @runs/run-…/checkpoint.md:10
-  note: reflection: replay timing is not checked. @runs/run-…/checkpoint.md:12
+checkpoint 2026-12-29T18:11:47Z entry 3 of 3 @runs/2026-12/run-…/checkpoints/20261229T181147Z.0001-a4de5a.md:1
+  note: reflection: replay timing is not checked. @runs/2026-12/run-…/checkpoints/20261229T181147Z.0001-a4de5a.md:3
 …
 $ writfold kb propose ticket HBR-131 --title "Check replay time in CI" --summary "Batching was chosen to keep replay under a minute; nothing checks that."
 proposal 5e744f64794ede90 [pending] ticket HBR-131: Check replay time in CI @~/src/harbor/.git/writfold/proposals/5e744f64794ede90.json !proposal !local
@@ -11,16 +11,16 @@ proposal 5e744f64794ede90 [pending] ticket HBR-131: Check replay time in CI @~/s
 # note: queued locally (untracked; lost with this clone). Accept with `writfold kb proposals accept 5e744f64794ede90` when the user asks
 …
 $ writfold kb gate run reflected
-gate reflected [satisfied] run-record pass exit=0 at harbor@0fee8331dd88 scope=912efc86d5f8 paths=1 @runs/run-…/gates/reflected-….json:1
+gate reflected [satisfied] run-record pass exit=0 at harbor@3f98ccbfb1f9 scope=09da29885d4e paths=1 @runs/2026-12/run-…/gates/reflected-….json:1
 …
 # note: judged over the run's own records (1 counted); the receipt goes stale when they change
 …
 $ writfold kb plan advance
-step change#1/implement [done] unit [satisfied] @runs/run-…/plan/done-change.1~implement.json:1
+step change#1/implement [done] unit [satisfied] @runs/2026-12/run-…/plan/done-change.1~implement.json:1
 …
-step reflect#2/reflect [done] reflected [satisfied] @runs/run-…/plan/done-reflect.2~reflect.json:1
+step reflect#2/reflect [done] reflected [satisfied] @runs/2026-12/run-…/plan/done-reflect.2~reflect.json:1
 …
-plan complete 2 steps: 2 passed; policy=same @runs/run-…/plan/
+plan complete 2 steps: 2 passed; policy=same @runs/2026-12/run-…/plan/
 …
 # note: plan change @ec5fc2ae2c1f from .writfold/plans/change.toml, reflect @0393007f2db0 from .writfold/plans/reflect.toml; steps are derived from runs/run-…/plan/ on every read, never stored
 …

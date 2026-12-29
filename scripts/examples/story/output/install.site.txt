@@ -1,31 +1,28 @@
 $ sh install.sh --dry-run
-Writfold installer
+◆ Writfold 0.6.0 · install · dry run
+  ⎿ into ~/.local/bin, for you alone, without sudo · Linux x86_64 (WSL)
+  ⎿ v0.6.0 from github.com/writfold-dev/writfold · nothing is installed until
+    every SHA-256 matches
 
-Plan
-  version    0.6.0-dev.80 (the default pinned in this installer)
-  platform   Linux x86_64 (WSL)
-  download   https://github.com/writfold-dev/writfold/releases/download/v0.6.0-dev.80/writfold-x86_64-linux-musl
-             https://github.com/writfold-dev/writfold/releases/download/v0.6.0-dev.80/writfold-x86_64-linux-musl.sha256
-             with curl, into a fresh temporary directory under /tmp
-             (removed when the installer exits)
-             GitHub redirects these to its release-asset host; HTTPS only
-  verify     SHA-256 of the binary against the release's .sha256 file (sha256sum)
-             and against the checksum pinned in this installer:
-             e94fafa9a93b608d42e905b93f1275b7c9d0942210f33d77f42e8c52033a4450
-             nothing is installed unless it matches
-  install    ~/.local/bin/writfold (mode 755)
-             new file; nothing is there now
-             creates the directory ~/.local/bin
-             written as ~/.local/bin/.writfold-install.* first, then renamed into place
-  plugin     skipped, because there is no terminal to ask on, and it is not run unasked. The commands, for later:
-             claude plugin marketplace add writfold-dev/writfold
-             claude plugin install writfold@writfold
-             these make Claude Code write its marketplace and plugin records under
-             ~/.claude (the default; CLAUDE_CONFIG_DIR is not set);
-             this installer writes nothing there itself
-  untouched  shell startup files, PATH, and every path not listed above. No sudo.
+  writfold         the command you type; `writfold kb` is the project memory
+  writfold-agent   the coding agent that `writfold` starts
 
-Dry run: nothing was downloaded and nothing was written.
+  fetches  https://github.com/writfold-dev/writfold/releases/download/v0.6.0/
+           writfold-x86_64-linux-musl and its .sha256
+           writfold-agent-x86_64-linux-musl and its .sha256
+  into     /tmp/writfold-install.XXXXXX/, a new folder, removed when the
+           installer exits
+  expects  writfold
+           ca6926fb135af22d557effc5fdc04fd16219432e0badd2886ae1adda882f0777
+           writfold-agent
+           6731af1a5f53911924f59c020723a1cf84e6c2d7234fa2b682a3fabe59e073f0
+  creates  ~/.local/bin
+  writes   ~/.local/bin/.writfold-install.XXXXXX, twice; renamed when both have
+           matched to
+           ~/.local/bin/writfold  new · mode 755
+           ~/.local/bin/writfold-agent  new · mode 755
+  nothing else is read or written
+  ⎿ dry run · nothing was downloaded and nothing was written
 $ writfold kb init
 wrote inventory/assets/.gitkeep
 # note: next: writfold kb checkpoint --new-run --project NAME --task TEXT --note TEXT

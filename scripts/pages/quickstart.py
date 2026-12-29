@@ -28,12 +28,13 @@ quickstart = f'''  <main id="main" class="wrap" tabindex="-1">
 {chapter('harness', 'Agent', 'Start it.', f'''<p>Run it and sign in from inside:</p>
         {command('writfold')}
         <p>Type <code>/login</code> and choose ChatGPT. Your browser opens, you approve, and the agent uses your ChatGPT plan. Have an API key instead? Choose that in <code>/login</code>, or set <code>OPENAI_API_KEY</code> before you start.</p>
-        <p>Your notes live in <code>~/kb</code>, created on first start; a project can keep them somewhere else, see the {guide('harness', 'harness guide')}.</p>
+        <p>Your notes live in <code>~/kb</code>, created on first start; a project can keep them somewhere else, see the {guide('harness', 'harness guide')}. Inside a session, cycle approval modes with <code>Shift+Tab</code>, inspect available tools with <code>/tools</code>, run background tasks, or spawn subagents in their own Git worktrees.</p>
         <p>Not ready to sign in? Play a scripted session. It reads nothing of yours and calls no model:</p>
         {command('writfold-agent --demo')}
         <p>Rules, plans and checks are the files you give Core, so the agent follows what your project already says. <a href="/how-it-works.html">How that works</a></p>''')}
 {chapter('core', 'CLI', 'Use it on its own.', f'''<p>In your own Git repository, set up the project’s notes. This commits nothing.</p>
         {command('writfold kb init')}
+        <p>Check whether cited lines moved with <code>writfold kb stale</code>, print a project’s {guide('vocabulary', 'vocabulary')} on one page with <code>writfold kb vocab fmt --stdout</code> ({guide('vocabulary-language', 'syntax')}), or share a knowledge base across machines with <code>writfold kb sync</code>.</p>
         <details id="claude" class="sample" open>
           <summary>Using Claude Code?</summary>
           <p>The installer asks before adding the plugin. Its {guide('hooks', 'hooks')} bring your project brief, last checkpoint and unfinished checks into each session, and restore your place when Claude shortens a long conversation. The hooks never call a model. They guard the calls Claude Code shows them; they are not a lock.</p>

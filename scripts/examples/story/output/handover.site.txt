@@ -1,21 +1,21 @@
 $ writfold kb checkpoint --note "Batched at 500 and tested. Next: reflect, then close."
-run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
+run run-… [open] Batch ledger writes @runs/2026-12/run-…/manifest.json:8 !current
 …
-checkpoint 2026-12-16T23:10:14Z entry 2 of 2 @runs/run-…/checkpoint.md:6
-  note: Batched at 500 and tested. Next: reflect, then close. @runs/run-…/checkpoint.md:8
+checkpoint 2026-12-29T18:11:47Z entry 2 of 2 @runs/2026-12/run-…/checkpoints/….md:1
+  note: Batched at 500 and tested. Next: reflect, then close. @runs/2026-12/run-…/checkpoints/….md:3
 …
 $ git add -A && git commit -qm "batch ledger writes" && git push -q
 $ git clone -q …/harbor.git && cd harbor
 $ writfold kb resume run-… --here
-run run-… [open] Batch ledger writes @runs/run-…/manifest.json:8 !current
+run run-… [open] Batch ledger writes @runs/2026-12/run-…/manifest.json:8 !current
 …
-plan reflect#2/reflect [current] step 2/2 owes: reflected [open] @runs/run-…/plan/splice-reflect.2.json:1
+plan reflect#2/reflect [current] step 2/2 owes: reflected [open] @runs/2026-12/run-…/plan/splice-reflect.2.json:1
   next: writfold kb gate run reflected --run run-…
 gate reflected [open] run-record no receipt in this run for harbor @.writfold/gates/reflected.toml:1 !open
   next: writfold kb gate run reflected --run run-…
-gate unit [satisfied] mechanical pass exit=0 at harbor@9e3fd1471914+dirty:1 scope=8d8e758821e6 paths=3 @runs/run-…/gates/unit-….json:1
-checkpoint 2026-12-16T23:10:14Z entry 2 of 2 @runs/run-…/checkpoint.md:6
-  note: Batched at 500 and tested. Next: reflect, then close. @runs/run-…/checkpoint.md:8
+gate unit [satisfied] mechanical pass exit=0 at harbor@51361128b593+dirty:1 scope=81cc1433de3e paths=3 @runs/2026-12/run-…/gates/unit-….json:1
+checkpoint 2026-12-29T18:11:47Z entry 2 of 2 @runs/2026-12/run-…/checkpoints/….md:1
+  note: Batched at 500 and tested. Next: reflect, then close. @runs/2026-12/run-…/checkpoints/….md:3
 # note: selected by named run: run-… is current here
 # note: run-… is now the current run here (session session-b, the shared pointer); local pointers only, nothing to commit
 …

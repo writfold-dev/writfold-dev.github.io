@@ -1,0 +1,5 @@
+# Harbor demo KB configuration: repository is its own KB, and allows CLI-only
+# demo decision acceptance without an interactive harness session (Law W).
+schema = "writfold-kb/1"
+kb = "."
+accepted_from = ["operator", "unwitnessed"]

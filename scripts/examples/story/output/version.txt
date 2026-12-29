@@ -1,1 +1,1 @@
-writfold 0.6.0-dev.80
+writfold 0.6.0

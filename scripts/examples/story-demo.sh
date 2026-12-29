@@ -88,7 +88,8 @@ beat plan
 export WRITFOLD_SESSION=session-a
 run 'writfold kb checkpoint --new-run --project harbor --task "Batch ledger writes" \
     --note "harbor-api writes the ledger itself, 500 rows a transaction."'
-RUN=$(ls runs)
+RUN_DIR=$(find runs -maxdepth 2 -type d -name 'run-*' | head -n 1)
+RUN=$(basename "$RUN_DIR")
 run 'writfold kb plan set change'
 # The agent makes the change: one constant.
 sed -i 's/BATCH: usize = 1;/BATCH: usize = 500;/' src/ledger.rs
@@ -99,7 +100,13 @@ run 'writfold kb plan advance'
 beat handover
 run 'writfold kb checkpoint --note "Batched at 500 and tested. Next: reflect, then close."'
 run 'git add -A && git commit -qm "batch ledger writes" && git push -q'
-[ -z "$OUT" ] || cp "runs/$RUN/checkpoint.md" "$OUT/checkpoint.md"
+if [ -n "$OUT" ]; then
+    if [ -f "$RUN_DIR/checkpoint.md" ]; then
+        cp "$RUN_DIR/checkpoint.md" "$OUT/checkpoint.md"
+    else
+        cat "$RUN_DIR/checkpoints/"*.md > "$OUT/checkpoint.md"
+    fi
+fi
 
 # ---------------------------------------------------------------- another machine
 export HOME="$DIR/home2" WRITFOLD_SESSION=session-b; mkdir -p "$HOME/src"; cd "$HOME/src"
