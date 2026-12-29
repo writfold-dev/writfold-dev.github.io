@@ -72,9 +72,15 @@ def column(title, *links):
     return f'<div><h2>{title}</h2><ul>' + ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in links) + '</ul></div>'
 
 
+RELEASE_LINE = (
+    f'Writfold is a pre-release. The newest is <a class="version" href="{REL}">{VERSION}</a>, of {RELEASED}.'
+    if "-" in VERSION
+    else f'The current release is <a class="version" href="{REL}">{VERSION}</a>, of {RELEASED}.'
+)
+
 FOOTER = f'''  <footer class="site-footer wrap">
     <div class="footer-about">
-      <p>Writfold is a pre-release. The newest is <a class="version" href="{REL}">{VERSION}</a>, of {RELEASED}.</p>
+      <p>{RELEASE_LINE}</p>
       <p>© 2026 <a href="https://tknawara.dev">Tarek Nawara</a>. <a href="/LICENSE.txt">MIT license</a>. This site uses no analytics.</p>
     </div>
     {column('Writfold', *NAV, (DOCS, 'Guides'), (RELEASES, 'Releases'))}
