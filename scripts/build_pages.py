@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 SITE = Path(__file__).resolve().parent.parent
-VERSION = "v0.7.0-dev.4"
+VERSION = "v0.7.0-dev.5"
 RELEASED = "30 December 2026"
 RELEASES = "https://github.com/writfold-dev/writfold/releases/"
 REL = RELEASES + "tag/" + VERSION
