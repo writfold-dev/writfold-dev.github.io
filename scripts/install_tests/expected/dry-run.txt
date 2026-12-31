@@ -3,9 +3,12 @@
   ⎿ v9.9.9 from github.com/writfold-dev/writfold · nothing is installed until
     every SHA-256 matches
 
-  writfold         the command you type; `writfold kb` is the project memory
-  writfold-agent   the coding agent that `writfold` starts
-  writfold-crawl   the crawler: saves web pages as snapshots a KB can cite
+  writfold         0.0 MiB
+    the command you type; `writfold kb` is the project memory
+  writfold-agent   0.0 MiB
+    the coding agent that `writfold` starts
+  writfold-crawl   0.0 MiB
+    the crawler: saves web pages as snapshots a KB can cite
 
   fetches  https://github.com/writfold-dev/writfold/releases/download/v9.9.9/
            writfold-x86_64-linux-musl and its .sha256
@@ -16,7 +19,7 @@
   expects  writfold
            3ed9e24f11ce2bfdd8b1dfb85404bd1e6e7d952de6648afa4a84cb71cd3139f7
            writfold-agent
-           51db396832e27703d109ec41594acdccad1781d2c2cd47e56931d21dd84d51c2
+           1b3e6b8ff504d80ca1c5d2d3fd2be1ff26ab9b1d9686e0650cb6d6cd9bdef108
            writfold-crawl
            2d35f29cc64ff597b606e355eea91cc8099a7a8c1b48eb14826d3a8bfa48bf7c
   creates  ~/.local/bin
