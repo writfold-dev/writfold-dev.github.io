@@ -1,27 +1,31 @@
 {
-  "about": "Limits for scripts/check_site.py. Sizes in bytes (KiB x 1024), words visible inside <main> with code left out. An exception is a row in \"exceptions\": {\"file\", \"limit\", \"reason\"}.",
+  "about": "Limits for scripts/check_site.py (Writfold Toolchain 2.0: tally + haft). Sizes in bytes (KiB x 1024), words visible inside <main> with code left out. An exception is a row in \"exceptions\": {\"file\", \"limit\", \"reason\"}.",
   "totals": {
-    "pages": 3,
-    "page_raw": 61440,
-    "words": 1800,
-    "css_raw": 16384,
-    "js_raw": 3072,
-    "home_cold_gzip": 229376,
-    "allowlist_raw": 368640,
-    "generator": 49152
+    "pages": 4,
+    "page_raw": 114688,
+    "words": 4400,
+    "css_raw": 32768,
+    "js_raw": 8192,
+    "home_cold_gzip": 262144,
+    "allowlist_raw": 524288,
+    "generator": 102400
   },
   "pages": {
     "index.html": {
-      "raw": 10240,
-      "words": 180
+      "raw": 49152,
+      "words": 1600
     },
-    "quickstart.html": {
-      "raw": 30720,
-      "words": 900
+    "tally.html": {
+      "raw": 24576,
+      "words": 1000
+    },
+    "haft.html": {
+      "raw": 28672,
+      "words": 1000
     },
     "how-it-works.html": {
-      "raw": 20480,
-      "words": 700
+      "raw": 24576,
+      "words": 900
     }
   },
   "exceptions": []

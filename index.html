@@ -3,68 +3,326 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'">
   <meta name="color-scheme" content="light dark">
-  <title>Writfold: an agent that can’t skip the checks</title>
-  <meta name="description" content="Writfold keeps decisions, plans and test results in Git and makes your coding agent follow them. Install the CLI and the terminal agent with one command.">
+  <title>Writfold Toolchain 2.0 — tally &amp; haft</title>
+  <meta name="description" content="Writfold Toolchain 2.0 replaces the 1.x monolith with two focused tools: tally (epistemic ledger and boundary gatekeeper) and haft (pure-Mealy coding-agent harness).">
   <link rel="canonical" href="https://writfold.dev/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Writfold">
-  <meta property="og:title" content="Writfold: an agent that can’t skip the checks">
-  <meta property="og:description" content="Writfold keeps decisions, plans and test results in Git and makes your coding agent follow them. Install the CLI and the terminal agent with one command.">
+  <meta property="og:site_name" content="Writfold Toolchain 2.0">
+  <meta property="og:title" content="Writfold Toolchain 2.0 — tally &amp; haft">
+  <meta property="og:description" content="Writfold Toolchain 2.0 replaces the 1.x monolith with two focused tools: tally (epistemic ledger and boundary gatekeeper) and haft (pure-Mealy coding-agent harness).">
   <meta property="og:url" content="https://writfold.dev/">
   <meta property="og:image" content="https://writfold.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Writfold’s folded W. An agent that can’t skip the checks. v0.7.0-dev.14.">
+  <meta property="og:image:alt" content="Writfold Toolchain 2.0: tally (epistemic ledger and merge gatekeeper) and haft (pure-Mealy coding-agent harness).">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#201E1C" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/theme.js"></script>
-  <script src="/assets/copy.js" defer></script>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header wrap">
-    <a class="wordmark" href="/" aria-label="Writfold home"><picture><source srcset="/assets/writfold-icon.svg" media="(prefers-color-scheme: light)"><img src="/assets/writfold-icon-dark.svg" width="40" height="40" alt=""></picture><span>Writfold</span></a>
-    <nav aria-label="Main navigation"><a href="/quickstart.html">Get started</a><a href="/how-it-works.html">How it works</a><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Docs</a><a href="https://github.com/writfold-dev/writfold">GitHub</a></nav>
-    <label class="theme-control" hidden><span class="visually-hidden">Theme</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 13.3a9 9 0 0 1-10.1-10A9 9 0 1 0 20.8 13.3Z"/></svg><select title="Theme" id="theme" aria-describedby="theme-note"><option value="system">System</option><option value="light">Light</option><option value="paper-dark">Paper Dark</option></select><span id="theme-note" class="visually-hidden">Your choice is remembered in this browser.</span></label>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Writfold Toolchain 2.0 home"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><polygon fill="var(--tally)" points="4,18 26,25 42,79 23,72"/><polygon fill="var(--tally-2)" points="42,79 32,46 50,19 50,54"/><polygon fill="var(--tally)" points="50,19 68,46 58,79 50,54"/><polygon fill="var(--tally-2)" points="58,79 74,25 96,18 77,72"/><polygon fill="var(--haft-2)" points="74,25 96,18 68,46"/></svg><span>writfold</span><span class="brand-pill">2.0</span></a>
+    <div class="top-right">
+      <nav aria-label="Primary"><ul><li><a href="/tally.html" class="nav-tally">Tally</a></li><li><a href="/haft.html" class="nav-haft">Haft</a></li><li><a href="/how-it-works.html">How they compose</a></li><li><a href="/how-it-works.html#status">Status</a></li></ul></nav>
+      <div class="theme-switch" hidden>
+        <button type="button" class="theme-btn" id="theme-toggle" aria-label="Switch color theme">Theme: Auto</button>
+      </div>
+    </div>
   </header>
-  <main id="main" class="wrap home" tabindex="-1">
-    <section class="front" aria-labelledby="hero-title">
-      <div class="intro">
-        <h1 id="hero-title">An agent that <br>can’t skip <br><em>the checks.</em></h1>
-        <p class="lede">Writfold keeps decisions, plans and test results in Git. Your coding agent has to pass the checks you set before it can finish.</p>
-        <div class="copy-line" style="--n:47"><code tabindex="0">curl -fsSL https://writfold.dev/install.sh | sh</code><button type="button" class="copy" data-copy="curl -fsSL https://writfold.dev/install.sh | sh" aria-label="Copy" aria-description="Install Writfold and its terminal agent" title="Copy" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path class="sheets" d="M9 9h11v12H9zM5 15H4V3h11v2"/><path class="done" d="m5 12.5 5 5L19.5 7"/></svg></button></div>
-        <p class="fine-print">Linux x86_64 and WSL2 · <a class="version" href="https://github.com/writfold-dev/writfold/releases/tag/v0.7.0-dev.14">v0.7.0-dev.14</a></p>
-        <div class="actions"><a class="button" href="/quickstart.html">Get started</a><a href="/how-it-works.html">How it works <span aria-hidden="true">→</span></a></div>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow is-dual"><span class="dot dot-tally" aria-hidden="true"></span><span class="dot dot-haft" aria-hidden="true"></span>Writfold Toolchain 2.0 · Design &amp; Specification</p>
+      <h1 id="hero-title">Two sharp tools, instead of <em>one monolith.</em></h1>
+      <p class="lede">Writfold 1.x packed a Git ledger, gate runner, and terminal agent into one codebase. <strong>Writfold Toolchain 2.0</strong> splits it along its real physical boundary into <strong><code>tally</code></strong> (the epistemic ledger and merge gatekeeper) and <strong><code>haft</code></strong> (the pure-Mealy coding-agent harness).</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#flow">Walk through the 2.0 flow <span aria-hidden="true">→</span></a>
+        <a class="btn btn-tally" href="/tally.html">Explore Tally</a>
+        <a class="btn btn-haft" href="/haft.html">Explore Haft</a>
       </div>
-      <img class="landscape" width="1296" height="680" fetchpriority="high" src="/assets/valley.avif" alt="A steam train crosses a forested valley beneath snowy peaks and a copper sun.">
     </section>
-    <figure class="shot">
-      <div class="window">
-        <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold-agent --demo</span></div>
-        <pre class="t" tabindex="0" role="region" aria-label="The terminal agent. It says it is done, is refused because the gate unit is still open, and runs the unit tests: 144 passed."><span><i class="err">✗ refused at stop</i></span><span>  rule finish-with-gates: step fix owes gate unit [open]</span><span><i class="warn">  next: kb gate run unit</i></span><span></span><span><i class="ac">▸ </i>Running the gate, and having the change checked meanwhile.</span><span></span><span><i class="ok">● </i><i class="b">Kb</i>(gate run unit)</span><span><i class="f">  │ </i><i class="dim">running 144 tests</i></span><span><i class="f">  │ </i><i class="dim">test result: ok. 144 passed</i></span><span><i class="f">  ⎿ </i><i class="ok">complete · runs/run-demo/gates/unit-0001.json · ledger:kb:gate:run:unit</i></span><span></span><span><i class="ok">● </i><i class="b">Spawn</i>(tester)</span><span><i class="f">  ⎿ </i><i class="ok">complete · agent:1 · ledger:spawn:tester</i></span><span></span><span><i class="ok">● </i><i class="b">Spawn</i>(docs)</span><span><i class="f">  ⎿ </i><i class="ok">complete · agent:2 · ledger:spawn:docs</i></span><span></span><span><i class="am">● </i><i class="b">Spawn</i>(reviewer)</span><span><i class="f">  ⎿ </i><i class="dim">running · 37s</i></span><span class=hr></span><span><i class="ac">❯ </i><i class="dim">To main │ </i></span><span class=hr></span><span>  <i class="dim">~/demo/</i><i class="b">loader</i>                                    <i class="ok">AUTO</i>     <i class="dim">asks beyond the work tree</i>       <i class="dim">WK</i>    62%  <i class="am">▪▪▪▪▪▪</i><i class="f">▫▫▫▫</i></span><span>  fix/timeout  <i class="dim">1Δ</i>                                                                           <i class="dim">CTX</i>   66%  <i class="am">▪▪▪▪▪▪▪</i><i class="f">▫▫▫</i></span><span>  ESC<i class="dim"> stop</i>       S-TAB<i class="dim"> mode</i>   ^O<i class="dim"> pager</i>   ↓<i class="dim"> fleet</i>   <i class="am">working</i><i class="dim"> · 1 running</i>                      <i class="dim">Using ChatGPT plan</i></span><span class=hr></span><span>  <i class="ok">● </i><i class="b">main</i>                             <i class="am">WAIT  </i><i class="dim">waiting on reviewer</i>                                    <i class="dim">1m 13s</i><i class="f"> · </i><i class="dim">273.1k tokens</i></span><span>    <i class="ok">✓ </i><i class="dim">tester</i>      <i class="dim">demo-small·low</i>     <i class="ok">DONE  </i><i class="dim">done · ran in the sandbox · requests 2 of 20</i>    <i class="dim">2/20</i><i class="f"> · </i>   <i class="dim">27s</i><i class="f"> · </i> <i class="dim">18.7k tokens</i></span><span>    <i class="ok">✓ </i><i class="dim">docs</i>        <i class="dim">demo-small·medium</i>  <i class="ok">DONE  </i><i class="dim">done · ran in the sandbox · requests 2 of 20</i>    <i class="dim">2/20</i><i class="f"> · </i>   <i class="dim">35s</i><i class="f"> · </i> <i class="dim">13.9k tokens</i></span><span>    <i class="am">● reviewer</i>    <i class="dim">demo-medium·high</i>   <i class="am">RUN   </i><i class="dim">thinking</i>                                        <i class="dim">2/20</i><i class="f"> · </i>   <i class="dim">37s</i><i class="f"> · </i> <i class="dim">18.5k tokens</i></span></pre>
+
+    <aside class="notice" aria-label="Toolchain 2.0 development status">
+      <span class="notice-tag">2.0 Spec · Pre-Code</span>
+      <div class="notice-body">
+        <p><strong>Neither <code>tally</code> nor <code>haft</code> ships a binary yet.</strong> Clean-slate RFCs, owner-accepted world charters (1 January 2027), seam ledger, and Swiss Grid design plates are complete; Rust implementation follows right after <strong>tauten 3.0</strong>. <a href="/how-it-works.html#status">Read full status</a> · <a href="https://github.com/writfold-dev/writfold">Legacy 1.x (v0.7.0-dev.14)</a></p>
       </div>
-      <figcaption>The agent says it’s done. Writfold refuses until the unit tests pass, then lets the turn end.</figcaption>
-    </figure>
-    <section class="facts" aria-label="What that rests on">
-      <div><h2>Rules are files</h2><p>Plans, gates and rules are plain files, committed with your code.</p></div>
-      <div><h2>A clear next step</h2><p>It names the rule and the one command that fixes it.</p></div>
-      <div><h2>Results go stale</h2><p>A passing test is recorded for the exact files it covered. Change one and it no longer counts.</p></div>
+    </aside>
+
+    <section class="band" aria-labelledby="duo-title">
+      <div class="band-head">
+        <p class="band-kicker">The 2.0 Split</p>
+        <h2 id="duo-title">One ledger for what holds. One grip for the model.</h2>
+        <p>Each tool owns one physical domain, runs standalone without the other, and composes over plain Unix pipes and JSONL when used together.</p>
+      </div>
+      <div class="duo-grid">
+        <article class="tool-card is-tally">
+          <div class="tool-head">
+            <div class="tool-title-wrap"><svg class="tool-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" fill="var(--tally-soft)" stroke="var(--tally-border)"/><path d="M12 10h6v20h-6z" fill="var(--tally)" opacity=".92"/><path d="M22 10h6v20h-6z" fill="var(--tally-2)" opacity=".8"/><path d="M10 15h8M10 21h8M10 26h8M22 15h8M22 21h8M22 26h8" stroke="var(--sheet)" stroke-width="2" stroke-linecap="round"/></svg><span class="tool-name">tally</span></div>
+            <span class="tool-role">Ledger &amp; Gatekeeper</span>
+          </div>
+          <p class="tool-metaphor">“Like a medieval split tally stick, every claim and receipt is notched to content-addressed witness pins in Git.”</p>
+          <p class="tool-desc">A model-free, network-free epistemic ledger and zero-trust merge gatekeeper built on five universal mathematical primitives.</p>
+          <ul class="tool-points">
+            <li><strong>Zero daily signing friction:</strong> local recording, packets, hooks, and sealing need zero signing prompts; CI runs keyless <code>tally verify --exec</code>.</li>
+            <li><strong>Automatic staleness:</strong> 4-way <code>SlicePin</code> and Kleene fixpoint withdraw standing when cited slices or premises change.</li>
+            <li><strong>Agent-agnostic:</strong> works with <code>haft</code>, <code>claude</code>, <code>agy</code>, <code>pi</code>, or human commits — zero LLM APIs or <code>"net"</code> authority.</li>
+          </ul>
+          <div class="tool-foot">
+            <a class="tool-link" href="/tally.html">Inside Tally →</a>
+            <span class="tool-meta"><a href="https://github.com/writfold-dev/tally">writfold-dev/tally</a> · ~15k–25k SLOC target</span>
+          </div>
+        </article>
+
+        <article class="tool-card is-haft">
+          <div class="tool-head">
+            <div class="tool-title-wrap"><svg class="tool-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" fill="var(--haft-soft)" stroke="var(--haft-border)"/><path d="M10 26l9-9 5 5-9 9H10v-5z" fill="var(--haft)"/><path d="M21 15l7-7 4 4-7 7-4-4z" fill="var(--haft-2)" opacity=".82"/><path d="M18 18l4 4" stroke="var(--sheet)" stroke-width="2" stroke-linecap="round"/></svg><span class="tool-name">haft</span></div>
+            <span class="tool-role">Agent Harness</span>
+          </div>
+          <p class="tool-metaphor">“An LLM plus a shell is raw cutting steel; haft is the wedged hardwood grip on /dev/tty.”</p>
+          <p class="tool-desc">A formally verified, pure-Mealy interactive coding-agent harness distilling the 273k-LOC predecessor into six clean crates.</p>
+          <ul class="tool-points">
+            <li><strong>Monotonic &amp; calm:</strong> <code>&lt; 1 ms</code> keystroke echo, <code>0</code> idle wakeups, Construct-Close Markdown with zero upward reflow.</li>
+            <li><strong>Causal operator consent:</strong> frame-stamped <code>t_last_empty &gt;= t_gave + δ</code> stops buffered <code>Enter</code> keys from approving commands.</li>
+            <li><strong>4 frontier wires &amp; branchable DAG:</strong> Responses, Messages, Gemini, and Chat with signature isolation, non-destructive rewind, and standalone <code>/compact</code>.</li>
+          </ul>
+          <div class="tool-foot">
+            <a class="tool-link" href="/haft.html">Inside Haft →</a>
+            <span class="tool-meta"><a href="https://github.com/writfold-dev/haft">writfold-dev/haft</a> · ~20k–30k SLOC target</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="arch-title">
+      <div class="band-head">
+        <p class="band-kicker">Architecture &amp; Data Flow</p>
+        <h2 id="arch-title">Zero in-process coupling across the seam</h2>
+        <p><code>haft</code> links zero <code>tally</code> crates and opens zero SQLite files. The two programs talk strictly through bounded CLI streams, fast external hooks, OS containment, and Collet location records.</p>
+      </div>
+      <figure class="arch-frame">
+        <div class="arch-scroll"><svg class="arch-svg" viewBox="0 0 1040 356" role="img" aria-label="Architecture of Writfold Toolchain 2.0 showing the operator on /dev/tty driving haft, which composes over a typed Unix seam with tally, alongside sibling workshop tools.">
+  <defs>
+    <marker id="arr-haft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--haft)"/>
+    </marker>
+    <marker id="arr-tally" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--tally)"/>
+    </marker>
+    <marker id="arr-soft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--soft)"/>
+    </marker>
+  </defs>
+
+  <!-- Left: Operator + haft -->
+  <rect x="16" y="16" width="364" height="248" rx="14" fill="var(--haft-soft)" stroke="var(--haft-border)" stroke-width="1.5"/>
+  <rect x="16" y="16" width="364" height="4" rx="2" fill="var(--haft)"/>
+  <text x="34" y="48" class="mono" font-size="16" font-weight="700" fill="var(--haft)">haft</text>
+  <text x="86" y="48" font-size="12" fill="var(--soft)">Pure-Mealy coding-agent harness</text>
+
+  <rect x="34" y="66" width="328" height="42" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="46" y="84" font-size="12" font-weight="600" fill="var(--ink)">/dev/tty · Monotonic CC-MD &amp; Consent</text>
+  <text x="46" y="100" class="mono" font-size="10" fill="var(--soft)">&lt;1 ms echo · 0 idle · t_last_empty &gt;= t_gave + δ</text>
+
+  <rect x="34" y="118" width="328" height="42" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="46" y="136" font-size="12" font-weight="600" fill="var(--ink)">4 Frontier Wires &amp; Branchable DAG</text>
+  <text x="46" y="152" class="mono" font-size="10" fill="var(--soft)">Responses · Messages · Gemini · Chat · CRC32C</text>
+
+  <rect x="34" y="170" width="328" height="42" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="46" y="188" font-size="12" font-weight="600" fill="var(--ink)">4-Primitive Execution Runtime</text>
+  <text x="46" y="204" class="mono" font-size="10" fill="var(--soft)">read · patch · exec · agent (intent-first)</text>
+
+  <text x="34" y="244" class="mono" font-size="10.5" fill="var(--haft)">Standalone in any repo · ~20k–30k SLOC target</text>
+
+  <!-- Center: Typed Unix Seam -->
+  <rect x="424" y="34" width="192" height="212" rx="12" fill="var(--surface)" stroke="var(--line-strong)" stroke-dasharray="5 4"/>
+  <text x="520" y="60" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="var(--ink)">TYPED UNIX SEAM</text>
+  <text x="520" y="76" text-anchor="middle" font-size="11" fill="var(--soft)">Zero in-process coupling</text>
+
+  <rect x="440" y="92" width="160" height="28" rx="6" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="520" y="110" text-anchor="middle" class="mono" font-size="10.5" fill="var(--tally)">tally packet --jsonl</text>
+
+  <rect x="440" y="128" width="160" height="28" rx="6" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="520" y="146" text-anchor="middle" class="mono" font-size="10.5" fill="var(--tally)">tally hook (&lt;15 ms)</text>
+
+  <rect x="440" y="164" width="160" height="28" rx="6" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="520" y="182" text-anchor="middle" class="mono" font-size="10.5" fill="var(--tally)">tally box (bwrap)</text>
+
+  <rect x="440" y="200" width="160" height="28" rx="6" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="520" y="218" text-anchor="middle" class="mono" font-size="10.5" fill="var(--haft)">collet.loc.v1 / LendTty</text>
+
+  <!-- Connecting Arrows -->
+  <line x1="382" y1="106" x2="422" y2="106" stroke="var(--tally)" stroke-width="1.6" marker-start="url(#arr-tally)"/>
+  <line x1="618" y1="106" x2="658" y2="106" stroke="var(--tally)" stroke-width="1.6" marker-start="url(#arr-tally)"/>
+
+  <line x1="382" y1="142" x2="422" y2="142" stroke="var(--haft)" stroke-width="1.6" marker-end="url(#arr-haft)" marker-start="url(#arr-tally)"/>
+  <line x1="618" y1="142" x2="658" y2="142" stroke="var(--haft)" stroke-width="1.6" marker-end="url(#arr-haft)" marker-start="url(#arr-tally)"/>
+
+  <line x1="382" y1="178" x2="422" y2="178" stroke="var(--tally)" stroke-width="1.6" marker-end="url(#arr-tally)"/>
+  <line x1="618" y1="178" x2="658" y2="178" stroke="var(--tally)" stroke-width="1.6" marker-end="url(#arr-tally)"/>
+
+  <!-- Right: tally -->
+  <rect x="660" y="16" width="364" height="248" rx="14" fill="var(--tally-soft)" stroke="var(--tally-border)" stroke-width="1.5"/>
+  <rect x="660" y="16" width="364" height="4" rx="2" fill="var(--tally)"/>
+  <text x="678" y="48" class="mono" font-size="16" font-weight="700" fill="var(--tally)">tally</text>
+  <text x="736" y="48" font-size="12" fill="var(--soft)">Epistemic ledger &amp; boundary gatekeeper</text>
+
+  <rect x="678" y="66" width="328" height="42" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="690" y="84" font-size="12" font-weight="600" fill="var(--ink)">Pin Algebra (Π) &amp; Judgment DAG (K)</text>
+  <text x="690" y="100" class="mono" font-size="10" fill="var(--soft)">SlicePin 4-way · Kleene fixpoint · schema.toml</text>
+
+  <rect x="678" y="118" width="328" height="42" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="690" y="136" font-size="12" font-weight="600" fill="var(--ink)">Two-Plane Git Ledger &amp; RO Overlay</text>
+  <text x="690" y="152" class="mono" font-size="10" fill="var(--soft)">Plane A grow-only · Plane B signed · RO overlay</text>
+
+  <rect x="678" y="170" width="328" height="42" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="690" y="188" font-size="12" font-weight="600" fill="var(--ink)">Single-Closure M Gates, Seal &amp; Verify</text>
+  <text x="690" y="204" class="mono" font-size="10" fill="var(--soft)">Zero daily prompts · keyless verify --exec</text>
+
+  <text x="678" y="244" class="mono" font-size="10.5" fill="var(--tally)">Model-free · network-free · works with any agent</text>
+
+  <!-- Bottom: Workshop Siblings -->
+  <line x1="520" y1="248" x2="520" y2="282" stroke="var(--soft)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-soft)"/>
+  <rect x="16" y="286" width="1008" height="54" rx="10" fill="var(--surface)" stroke="var(--line)"/>
+  <text x="36" y="318" class="mono" font-size="11.5" font-weight="700" fill="var(--soft)">WORKSHOP SIBLINGS</text>
+  <text x="218" y="318" class="mono" font-size="12" fill="var(--ink)">tauten</text>
+  <text x="272" y="318" font-size="12" fill="var(--soft)">verification</text>
+  <text x="372" y="318" class="mono" font-size="12" fill="var(--ink)">collet</text>
+  <text x="424" y="318" font-size="12" fill="var(--soft)">seam · stride · reel · gauge</text>
+  <text x="622" y="318" class="mono" font-size="12" fill="var(--ink)">strop</text>
+  <text x="668" y="318" font-size="12" fill="var(--soft)">editor</text>
+  <text x="734" y="318" class="mono" font-size="12" fill="var(--ink)">kerf</text>
+  <text x="774" y="318" font-size="12" fill="var(--soft)">syntax splice</text>
+  <text x="880" y="318" class="mono" font-size="12" fill="var(--ink)">gripsack</text>
+  <text x="952" y="318" font-size="12" fill="var(--soft)">envs</text>
+</svg></div>
+        <figcaption class="arch-caption">Data flows cleanly across the typed Unix seam: <code>tally</code> projects context and enforces repository boundaries; <code>haft</code> owns <code>/dev/tty</code>, provider streams, and the session transcript DAG.</figcaption>
+      </figure>
+    </section>
+
+    <section id="flow" class="band" aria-labelledby="flow-title">
+      <div class="band-head">
+        <p class="band-kicker">End-to-End Guided Flow</p>
+        <h2 id="flow-title">Watch one change move through haft and tally</h2>
+        <p>Step through the six stages of a real engineering change — from bounded handover packet to timeless CI verification. Commands and outputs reflect the accepted 2.0 RFC specifications.</p>
+      </div>
+      <div class="tour" data-tour><div class="tour-rail" role="tablist" aria-label="End-to-end tally and haft workflow"><button type="button" class="tour-tab is-active" role="tab" aria-selected="true" tabindex="0" data-step-tab="0" data-owner="tally"><span class="tour-tab-kicker"><span class="tour-dot tally" aria-hidden="true"></span>1 · Start</span><span class="tour-tab-title">Handover packet</span></button><button type="button" class="tour-tab" role="tab" aria-selected="false" tabindex="-1" data-step-tab="1" data-owner="haft"><span class="tour-tab-kicker"><span class="tour-dot haft" aria-hidden="true"></span>2 · Guard</span><span class="tour-tab-title">Consent & hooks</span></button><button type="button" class="tour-tab" role="tab" aria-selected="false" tabindex="-1" data-step-tab="2" data-owner="tally"><span class="tour-tab-kicker"><span class="tour-dot tally" aria-hidden="true"></span>3 · Pin</span><span class="tour-tab-title">Record & refute</span></button><button type="button" class="tour-tab" role="tab" aria-selected="false" tabindex="-1" data-step-tab="3" data-owner="tally"><span class="tour-tab-kicker"><span class="tour-dot tally" aria-hidden="true"></span>4 · Stale</span><span class="tour-tab-title">Drift caught</span></button><button type="button" class="tour-tab" role="tab" aria-selected="false" tabindex="-1" data-step-tab="4" data-owner="tally"><span class="tour-tab-kicker"><span class="tour-dot tally" aria-hidden="true"></span>5 · Seal</span><span class="tour-tab-title">Host commit</span></button><button type="button" class="tour-tab" role="tab" aria-selected="false" tabindex="-1" data-step-tab="5" data-owner="tally"><span class="tour-tab-kicker"><span class="tour-dot tally" aria-hidden="true"></span>6 · Verify</span><span class="tour-tab-title">Timeless CI</span></button></div><div class="tour-panels"><article class="tour-panel is-active" role="tabpanel" data-step-panel="0"><div class="tour-head"><div><span class="tour-step-tag">Step 1 of 6 · Session start (tally → haft)</span><h3>Start a session with a bounded anti-rot handover</h3></div><span class="verdict-pill info">8 KiB · ZERO LLM</span></div><p class="tour-lead">When <code>haft</code> opens in a repo with <code>.tally/</code>, it reads <code>tally packet --jsonl --budget 8192</code> from the lock-free tree-addressed overlay (<code>&lt; 15 ms</code>). Cold sessions start with active judgments, negative refutations, and owed gates instead of re-reading scrollback.</p><div class="tour-grid"><figure class="code-card tone-tally"><div class="code-head"><span class="code-badge">Command · Session start</span><button type="button" class="code-copy" data-copy="# Enter tally&#x27;s allowlist sandbox and launch haft (k = 2)
+tally box --allow-agent-net -- haft
+
+# Or pick an active run and project its packet directly
+tally run list --active --jsonl \
+  | stride pick --jsonl --show id,subjects,owed_gates \
+  | tally packet --stdin-jsonl --budget 8192" aria-label="Copy Command · Session start" hidden>Copy</button></div><pre tabindex="0" role="region" aria-label="Command · Session start"><code><span class="s-com"># Enter tally&#x27;s allowlist sandbox and launch haft (k = 2)</span>
+<span class="s-cmd">tally</span> box <span class="s-flag">--allow-agent-net</span> -- <span class="s-haft">haft</span>
+
+<span class="s-com"># Or pick an active run and project its packet directly</span>
+<span class="s-cmd">tally</span> run list <span class="s-flag">--active</span> <span class="s-flag">--jsonl</span> <span class="s-op">\</span>
+  <span class="s-op">|</span> <span class="s-cmd">stride</span> pick <span class="s-flag">--jsonl</span> <span class="s-flag">--show</span> id,subjects,owed_gates <span class="s-op">\</span>
+  <span class="s-op">|</span> <span class="s-cmd">tally</span> packet <span class="s-flag">--stdin-jsonl</span> <span class="s-flag">--budget</span> 8192</code></pre></figure><figure class="code-card tone-ok"><div class="code-head"><span class="code-badge">Projected packet · JSONL (illustrative spec)</span></div><pre tabindex="0" role="region" aria-label="Projected packet · JSONL (illustrative spec)"><code>{<span class="s-key">&quot;kind&quot;</span>: <span class="s-str">&quot;packet&quot;</span>, <span class="s-key">&quot;budget_bytes&quot;</span>: <span class="s-num">8192</span>,
+ <span class="s-key">&quot;complete&quot;</span>: <span class="s-kw">true</span>, <span class="s-key">&quot;run&quot;</span>: <span class="s-str">&quot;run-01JGF8&quot;</span>,
+ <span class="s-key">&quot;owed_gates&quot;</span>: [<span class="s-str">&quot;unit&quot;</span>, <span class="s-str">&quot;tauten&quot;</span>],
+ <span class="s-key">&quot;refutations&quot;</span>: [<span class="s-str">&quot;lock-on-read stalls 16 worktrees&quot;</span>],
+ <span class="s-key">&quot;stale_pins&quot;</span>: []}</code></pre></figure></div><p class="tour-takeaway"><strong>Why it matters:</strong> The packet projector is budget-monotone and per-run (<code>AckStale(run_id, record_id)</code>), so one session silencing a warning never hides it from the next cold run.</p></article><article class="tour-panel" role="tabpanel" data-step-panel="1"><div class="tour-head"><div><span class="tour-step-tag">Step 2 of 6 · Interactive turn (haft ↔ tally hook)</span><h3>Zero-reflow streaming, frame-stamped consent, and fast hooks</h3></div><span class="verdict-pill warn">CONFIRM · < 15 ms</span></div><p class="tour-lead"><code>haft</code> renders Construct-Close Markdown without upward reflow, checks external <code>tally hook</code> rules before tool dispatch, and guards dangerous actions with causal frame-stamped consent (<code>t_last_empty &gt;= t_gave + δ</code>) so buffered typeahead <code>Enter</code> keys cannot approve a command.</p><div class="tour-grid"><figure class="code-card tone-haft"><div class="code-head"><span class="code-badge">Tool boundary · haft runtime</span></div><pre tabindex="0" role="region" aria-label="Tool boundary · haft runtime"><code><span class="s-warn">◆</span> Packet(tally) loaded · 2 owed gates (unit, tauten)
+
+Agent <span class="s-key">proposed:</span> exec &quot;git push origin main&quot;
+  tally hook  : <span class="s-err">Deny</span> · rule=egress-protected-branch
+  consent box : waiting settle window (t_last_empty &gt;= t_gave + δ)
+  next step   : run `tally seal` and push to a feature branch</code></pre></figure><figure class="code-card tone-tally"><div class="code-head"><span class="code-badge">Policy obligation · .tally/gates/unit.toml</span><button type="button" class="code-copy" data-copy="id = &quot;unit&quot;
+mode = &quot;enforce&quot;
+mount_globs = [&quot;crates/overlay/**&quot;, &quot;Cargo.toml&quot;, &quot;Cargo.lock&quot;]
+
+[verifier]
+argv = [&quot;cargo&quot;, &quot;test&quot;, &quot;--workspace&quot;, &quot;--offline&quot;]
+
+[[controls]]
+# Negative control: proves the gate actually fails when broken
+name = &quot;planted_failure_fails&quot;
+expect_exit_nonzero = true" aria-label="Copy Policy obligation · .tally/gates/unit.toml" hidden>Copy</button></div><pre tabindex="0" role="region" aria-label="Policy obligation · .tally/gates/unit.toml"><code><span class="s-key">id</span> = <span class="s-str">&quot;unit&quot;</span>
+<span class="s-key">mode</span> = <span class="s-str">&quot;enforce&quot;</span>
+<span class="s-key">mount_globs</span> = [<span class="s-str">&quot;crates/overlay/**&quot;</span>, <span class="s-str">&quot;Cargo.toml&quot;</span>, <span class="s-str">&quot;Cargo.lock&quot;</span>]
+<span class="s-cmd">
+[verifier]</span>
+<span class="s-key">argv</span> = [<span class="s-str">&quot;cargo&quot;</span>, <span class="s-str">&quot;test&quot;</span>, <span class="s-str">&quot;--workspace&quot;</span>, <span class="s-str">&quot;--offline&quot;</span>]
+<span class="s-cmd">
+[[controls]]</span>
+<span class="s-com"># Negative control: proves the gate actually fails when broken</span>
+<span class="s-key">name</span> = <span class="s-str">&quot;planted_failure_fails&quot;</span>
+<span class="s-key">expect_exit_nonzero</span> = <span class="s-kw">true</span></code></pre></figure></div><p class="tour-takeaway"><strong>Why it matters:</strong> Pre-tool hooks are fast session hygiene (<code>&lt; 15 ms</code>), never the sole security wall; OS containment (<code>tally box</code>) and timeless CI verification enforce the real boundary.</p></article><article class="tour-panel" role="tabpanel" data-step-panel="2"><div class="tour-head"><div><span class="tour-step-tag">Step 3 of 6 · Negative knowledge (reel → tally)</span><h3>Notch a failed approach to real bytes so no session retries it</h3></div><span class="verdict-pill ok">CAS · SLICEPIN</span></div><p class="tour-lead">Instead of letting a dead end vanish in terminal scrollback, pipe the real failure output from Collet <code>reel</code> into <code>tally ingest</code> (portable <code>.tally/blobs/</code> CAS) and record a negative refutation pinned to the exact code slice.</p><div class="tour-grid"><figure class="code-card tone-tally"><div class="code-head"><span class="code-badge">Command · Ingest &amp; record refutation (k = 3)</span><button type="button" class="code-copy" data-copy="reel out -1 \
+  | tally ingest --uri reel://last --jsonl \
+  | tally record --kind invariant --negative --stdin-pin \
+      --title &quot;lock-on-read stalls 16 parallel agents&quot;" aria-label="Copy Command · Ingest &amp; record refutation (k = 3)" hidden>Copy</button></div><pre tabindex="0" role="region" aria-label="Command · Ingest &amp; record refutation (k = 3)"><code><span class="s-cmd">reel</span> out <span class="s-flag">-1</span> <span class="s-op">\</span>
+  <span class="s-op">|</span> <span class="s-cmd">tally</span> ingest <span class="s-flag">--uri</span> <span class="s-cmd">reel</span>://last <span class="s-flag">--jsonl</span> <span class="s-op">\</span>
+  <span class="s-op">|</span> <span class="s-cmd">tally</span> record <span class="s-flag">--kind</span> invariant <span class="s-flag">--negative</span> <span class="s-flag">--stdin-pin</span> <span class="s-op">\</span>
+      <span class="s-flag">--title</span> <span class="s-str">&quot;lock-on-read stalls 16 parallel agents&quot;</span></code></pre></figure><figure class="code-card tone-ok"><div class="code-head"><span class="code-badge">Plane A artifact · immutable content-addressed record</span></div><pre tabindex="0" role="region" aria-label="Plane A artifact · immutable content-addressed record"><code><span class="s-key">status:</span>  <span class="s-ok">Active</span> (Reported · zero local signing prompt)
+<span class="s-key">file:</span>    .tally/records/invariant/lock-on-read-a1b2c3d4e5f6.md
+<span class="s-key">blob:</span>    .tally/blobs/sha256/9f/9f8e7d...blob
+<span class="s-key">pin:</span>     SlicePin(crates/index/src/open.rs, bytes 412..890)</code></pre></figure></div><p class="tour-takeaway"><strong>Why it matters:</strong> Daily recording takes zero signing keys or YubiKey prompts. Records live as content-addressed files in Plane A, so parallel worktrees never collide on filenames.</p></article><article class="tour-panel" role="tabpanel" data-step-panel="3"><div class="tour-head"><div><span class="tour-step-tag">Step 4 of 6 · Pin algebra (tally stale → seam / strop)</span><h3>Edit a witnessed slice and standing withdraws automatically</h3></div><span class="verdict-pill warn">UNKNOWN · STALE</span></div><p class="tour-lead">Disjoint edits elsewhere in a file leave a <code>SlicePin</code> <code>Intact → Yes</code>. Editing inside the pinned slice flips it to <code>Modified → Unknown</code> (<em>Stale</em>, never falsely green or refuted), and transitive dependents recompute via monotone Kleene fixed-point iteration.</p><div class="tour-grid"><figure class="code-card tone-tally"><div class="code-head"><span class="code-badge">Command · Inspect stale pins &amp; jump to editor (k = 2)</span><button type="button" class="code-copy" data-copy="tally stale --locs | seam --locate=nul | __collet_edit_loc" aria-label="Copy Command · Inspect stale pins &amp; jump to editor (k = 2)" hidden>Copy</button></div><pre tabindex="0" role="region" aria-label="Command · Inspect stale pins &amp; jump to editor (k = 2)"><code><span class="s-cmd">tally</span> stale <span class="s-flag">--locs</span> <span class="s-op">|</span> <span class="s-cmd">seam</span> <span class="s-flag">--locate=nul</span> <span class="s-op">|</span> __collet_edit_loc</code></pre></figure><figure class="code-card tone-warn"><div class="code-head"><span class="code-badge">Pin evaluation · 4-way SlicePin semantics</span></div><pre tabindex="0" role="region" aria-label="Pin evaluation · 4-way SlicePin semantics"><code>open.rs:14:1    <span class="s-ok">Intact</span>   -&gt; <span class="s-ok">Yes</span>      (disjoint edit)
+open.rs:42:1    <span class="s-warn">Modified</span> -&gt; <span class="s-warn">Unknown</span>  (<span class="s-warn">Stale</span> — review)
+legacy.rs:9:1   <span class="s-err">Gone</span>     -&gt; <span class="s-err">No</span>       (deleted path)</code></pre></figure></div><p class="tour-takeaway"><strong>Why it matters:</strong> <code>Moved → Yes</code> holds strictly within the same path or a verified Git rename; deleting a path without a rename always evaluates to <code>Gone → No</code>, even if matching bytes sit in a fixture.</p></article><article class="tour-panel" role="tabpanel" data-step-panel="4"><div class="tour-head"><div><span class="tour-step-tag">Step 5 of 6 · Host sealing (tally seal)</span><h3>Seal trailers and hunk manifests without daily signing friction</h3></div><span class="verdict-pill ok">PLANE A · TRAILERS</span></div><p class="tour-lead">On the host, <code>tally seal</code> drains staged outbox entries (<code>O_NOFOLLOW</code>), commits rebase-surviving <code>Tally-*</code> trailers and content-addressed hunk manifests into Plane A (zero custom Git notes refs), and lets <code>tally why path:line</code> trace decisions across rebases.</p><div class="tour-grid"><figure class="code-card tone-tally"><div class="code-head"><span class="code-badge">Command · Seal &amp; trace history</span><button type="button" class="code-copy" data-copy="tally seal \
+  -m &quot;feat: tree-addressed lock-free overlay reader&quot; \
+  --cite invariant/lock-on-read-a1b2c3d4e5f6
+
+tally why crates/index/src/open.rs:42" aria-label="Copy Command · Seal &amp; trace history" hidden>Copy</button></div><pre tabindex="0" role="region" aria-label="Command · Seal &amp; trace history"><code><span class="s-cmd">tally</span> seal <span class="s-op">\</span>
+  <span class="s-flag">-m</span> <span class="s-str">&quot;feat: tree-addressed lock-free overlay reader&quot;</span> <span class="s-op">\</span>
+  <span class="s-flag">--cite</span> invariant/lock<span class="s-flag">-on-read-a1b2c3d4e5f6</span>
+
+<span class="s-cmd">tally</span> why crates/index/src/open.rs:42</code></pre></figure><figure class="code-card tone-ok"><div class="code-head"><span class="code-badge">Commit trailers · rebase-native Plane A</span></div><pre tabindex="0" role="region" aria-label="Commit trailers · rebase-native Plane A"><code><span class="s-key">feat:</span> tree-addressed lock-free overlay reader
+
+Tally-Run:     run-01JGF8
+Tally-Cite:    invariant/lock-on-read-a1b2c3d4e5f6
+Tally-Hunks:   sha256:4d19c8e2a0f7... (.tally/blobs/)</code></pre></figure></div><p class="tour-takeaway"><strong>Why it matters:</strong> Ordinary code commits require zero local signing ceremonies. Detached <code>Operator(base)</code> keys are needed only for Plane-B policy/trust edits, Plane-A pruning, or explicit attestations.</p></article><article class="tour-panel" role="tabpanel" data-step-panel="5"><div class="tour-head"><div><span class="tour-step-tag">Step 6 of 6 · Merge gate (tally verify --exec)</span><h3>Keyless hermetic verification against base policy</h3></div><span class="verdict-pill ok">PASS · TIMELESS</span></div><p class="tour-lead"><code>tally verify</code> omits the <code>Clock</code> port entirely. It loads policy and trust roots strictly from <code>origin/main</code>, enforces ancestry, Plane-A monotonicity, and Plane-B <code>Operator(base)</code> guards, then hermetically re-executes every owed gate mounting only <code>tree(head) ↾ M</code>.</p><div class="tour-grid"><figure class="code-card tone-tally"><div class="code-head"><span class="code-badge">Command · Keyless zero-trust CI verification</span><button type="button" class="code-copy" data-copy="tally verify origin/main..HEAD --exec --jsonl" aria-label="Copy Command · Keyless zero-trust CI verification" hidden>Copy</button></div><pre tabindex="0" role="region" aria-label="Command · Keyless zero-trust CI verification"><code><span class="s-cmd">tally</span> verify origin/main..HEAD <span class="s-flag">--exec</span> <span class="s-flag">--jsonl</span></code></pre></figure><figure class="code-card tone-ok"><div class="code-head"><span class="code-badge">Verification verdict · JSONL (illustrative spec)</span></div><pre tabindex="0" role="region" aria-label="Verification verdict · JSONL (illustrative spec)"><code>{<span class="s-key">&quot;verdict&quot;</span>:<span class="s-str">&quot;PASS&quot;</span>,<span class="s-key">&quot;mode&quot;</span>:<span class="s-str">&quot;exec&quot;</span>,<span class="s-key">&quot;clock&quot;</span>:<span class="s-str">&quot;none&quot;</span>,
+ <span class="s-key">&quot;ancestry&quot;</span>:<span class="s-str">&quot;ok&quot;</span>,<span class="s-key">&quot;plane_a_monotone&quot;</span>:<span class="s-kw">true</span>,<span class="s-key">&quot;plane_b_changed&quot;</span>:<span class="s-kw">false</span>,
+ <span class="s-key">&quot;gates&quot;</span>:[{<span class="s-key">&quot;id&quot;</span>:<span class="s-str">&quot;unit&quot;</span>,<span class="s-key">&quot;owed&quot;</span>:<span class="s-kw">true</span>,<span class="s-key">&quot;controls&quot;</span>:<span class="s-num">1</span>,<span class="s-key">&quot;outcome&quot;</span>:<span class="s-str">&quot;Yes&quot;</span>}]}</code></pre></figure></div><p class="tour-takeaway"><strong>Why it matters:</strong> A PR branch cannot weaken its own gates, delete past Plane-A history, or smuggle unpinned files into a gate closure.</p></article></div><div class="tour-controls" hidden><button type="button" class="tour-btn" data-tour-prev>← Previous</button><span class="tour-counter" data-tour-counter>Step 1 of 6</span><button type="button" class="tour-btn" data-tour-next>Next →</button></div></div>
+    </section>
+
+    <section class="band" aria-labelledby="why-title">
+      <div class="band-head">
+        <p class="band-kicker">Why We Split</p>
+        <h2 id="why-title">Smaller kernels, cleaner trust, real composition</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card accent-tally">
+          <p class="card-num">01 · Trust boundary</p>
+          <h3>The judge never speaks to an LLM</h3>
+          <p>Keeping <code>tally</code> 100% network-free and model-free means your merge gate and epistemic ledger share zero credentials, sockets, or provider code with the agent.</p>
+        </div>
+        <div class="card accent-haft">
+          <p class="card-num">02 · Right-sized verification</p>
+          <h3>A tenth of the monolith’s footprint</h3>
+          <p>Splitting out the 273k-LOC harness lets each Ring-0 kernel stay at ~3k–5k SLOC so Lean 4 proofs, Alloy models, and TLA+ protocols remain fast and auditable.</p>
+        </div>
+        <div class="card">
+          <p class="card-num">03 · Use either half alone</p>
+          <h3>No all-or-nothing adoption</h3>
+          <p>Pair <code>tally</code> with Claude Code, Agy, or Pi. Run <code>haft</code> in any repository without <code>.tally/</code>. Compose both with <code>collet</code>, <code>strop</code>, <code>kerf</code>, and <code>duckdb</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="name-title">
+      <div class="callout">
+        <h3 id="name-title">About the name &amp; domain (<code>writfold.dev</code>)</h3>
+        <p><strong>Writfold</strong> was the name of the 1.x monolith. As the project evolved into two focused tools — <strong><code>tally</code></strong> and <strong><code>haft</code></strong> — we kept <code>writfold.dev</code> as the umbrella home for <strong>Writfold Toolchain 2.0</strong> while each tool builds under its own standalone name and repository. <a href="/how-it-works.html">Read the full split rationale &amp; seam ledger →</a></p>
+      </div>
     </section>
   </main>
-  <footer class="site-footer wrap">
+  <footer class="site-footer">
     <div class="footer-about">
-      <p>Writfold is a pre-release. The newest is <a class="version" href="https://github.com/writfold-dev/writfold/releases/tag/v0.7.0-dev.14">v0.7.0-dev.14</a>, of 31 December 2026.</p>
-      <p>© 2026 <a href="https://tknawara.dev">Tarek Nawara</a>. <a href="/LICENSE.txt">MIT license</a>. This site uses no analytics.</p>
+      <p><strong>Writfold Toolchain 2.0</strong> houses <code>tally</code> and <code>haft</code> — currently in design, RFC, and world-charter specification (built right after tauten 3.0).</p>
+      <p>© 2027 <a href="https://tknawara.dev">Tarek Nawara</a> · <a href="/LICENSE.txt">MIT license</a> · No analytics, no third-party requests.</p>
     </div>
-    <div><h2>Writfold</h2><ul><li><a href="/quickstart.html">Get started</a></li><li><a href="/how-it-works.html">How it works</a></li><li><a href="https://github.com/writfold-dev/writfold/blob/main/docs/guide/README.md">Guides</a></li><li><a href="https://github.com/writfold-dev/writfold/releases/">Releases</a></li></ul></div>
-    <div><h2>Project</h2><ul><li><a href="https://github.com/writfold-dev/writfold">GitHub</a></li><li><a href="https://github.com/writfold-dev/writfold/blob/main/docs/news/README.md">News</a></li><li><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a></li></ul></div>
-    <div><h2>Fonts</h2><ul><li><a href="/Inter-OFL.txt">Inter</a></li><li><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a></li></ul></div>
+    <div><h2>Toolchain 2.0</h2><ul><li><a href="/">Overview</a></li><li><a href="/tally.html">Tally</a></li><li><a href="/haft.html">Haft</a></li><li><a href="/how-it-works.html">How they compose</a></li></ul></div>
+    <div><h2>Repositories</h2><ul><li><a href="https://github.com/writfold-dev/tally">tally on GitHub</a></li><li><a href="https://github.com/writfold-dev/haft">haft on GitHub</a></li><li><a href="https://github.com/writfold-dev/writfold">Legacy 1.x archive</a></li><li><a href="https://github.com/writfold-dev/writfold-dev.github.io">Website source</a></li></ul></div>
+    <div><h2>Fonts & Legacy</h2><ul><li><a href="/Newsreader-OFL.txt">Newsreader</a></li><li><a href="/Inter-OFL.txt">Inter</a></li><li><a href="/JetBrainsMono-OFL.txt">JetBrains Mono</a></li><li><a href="/install.sh">Legacy 1.x install.sh</a></li></ul></div>
   </footer>
 </body>
 </html>

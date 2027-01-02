@@ -1,36 +1,9 @@
-(() => {
-  const key = "writfold-theme";
-  const root = document.documentElement;
-  const valid = value => value === "light" || value === "paper-dark";
-  let theme = "system";
+(function () {
   try {
-    const saved = localStorage.getItem(key);
-    if (valid(saved)) theme = saved;
-  } catch { /* System remains usable when storage is unavailable. */ }
-  if (valid(theme)) root.dataset.theme = theme;
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const select = document.getElementById("theme");
-    const source = document.querySelector(".wordmark picture source");
-    const metas = document.querySelectorAll('meta[name="theme-color"]');
-    function apply() {
-      if (valid(theme)) root.dataset.theme = theme;
-      else delete root.dataset.theme;
-      source.media = theme === "system" ? "(prefers-color-scheme: light)" : theme === "light" ? "all" : "not all";
-      for (const meta of metas) {
-        meta.content = theme === "light" || (theme === "system" && meta.media.includes("light")) ? "#F7F4ED" : "#201E1C";
-      }
-      select.value = theme;
+    var saved = localStorage.getItem("writfold-theme");
+    if (saved === "paper-dark") saved = "dark";
+    if (saved === "light" || saved === "dark") {
+      document.documentElement.setAttribute("data-theme", saved);
     }
-    apply();
-    select.addEventListener("change", () => {
-      theme = valid(select.value) ? select.value : "system";
-      apply();
-      try {
-        if (theme === "system") localStorage.removeItem(key);
-        else localStorage.setItem(key, theme);
-      } catch { /* The current page still honors the selected theme. */ }
-    });
-    select.closest("label").hidden = false;
-  });
+  } catch (_) {}
 })();

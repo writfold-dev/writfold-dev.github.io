@@ -8,15 +8,13 @@ import shutil
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = (
-    ".nojekyll", "404.html", "CNAME", "LICENSE.txt", "index.html", "quickstart.html", "how-it-works.html",
-    # The installer, served as https://writfold.dev/install.sh. GitHub Pages picks the
-    # content type from the extension (application/x-sh); `curl … | sh` ignores it.
+    ".nojekyll", "404.html", "CNAME", "LICENSE.txt",
+    "index.html", "tally.html", "haft.html", "how-it-works.html", "quickstart.html",
+    # Legacy 1.x installer, kept intact for existing 1.x users and install_tests.
     "install.sh",
-    "assets/copy.js", "assets/favicon.svg", "assets/og-image.png", "assets/site.css", "assets/theme.js",
-    "assets/writfold-icon-dark.svg", "assets/writfold-icon.svg",
-    "assets/valley.avif",
-    "assets/inter.woff2", "assets/mono.woff2", "assets/signs.woff2",
-    "Inter-OFL.txt", "JetBrainsMono-OFL.txt",
+    "assets/favicon.svg", "assets/og-image.png", "assets/site.css", "assets/site.js", "assets/theme.js",
+    "assets/newsreader.woff2", "assets/newsreader-italic.woff2", "assets/inter.woff2", "assets/mono.woff2",
+    "Newsreader-OFL.txt", "Inter-OFL.txt", "JetBrainsMono-OFL.txt",
 )
 MANIFEST = ROOT / "content-manifest.json"
 
@@ -34,8 +32,6 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "_site",
                         help="New artifact directory; existing destinations are never replaced")
     args = parser.parse_args()
-    # The size budgets, links and anchors (scripts/check_site.py), before anything
-    # is copied: the same refusal runs in `scripts/release site` and in pages.yml.
     import check_site
     report = check_site.measure()
     refused = check_site.over(report, check_site.budgets()) + check_site.problems(report)
@@ -46,8 +42,7 @@ def main():
         manifest = {
             "schema_version": 1,
             "canonical_origin": "https://writfold.dev",
-            "product_release": "v0.7.0-dev.14",
-            "product_source_commit": "37d3a5cf53f606677391f59e440093529d55d11c",
+            "product_release": "toolchain-2.0-spec",
             "product_source_visibility": "public",
             "files": actual,
         }

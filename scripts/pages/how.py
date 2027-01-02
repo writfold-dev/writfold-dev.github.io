@@ -1,48 +1,164 @@
-"""How it works: rules in files, a refusal that says what to do, results that go stale, and what is proved."""
-from build_pages import GUIDE, SITE, chapter, guide, page
-from diagrams import route
-from term import rows
+"""How they compose: monolith-to-split rationale, seam ledger, workshop ecosystem, and honest status."""
+from build_pages import HAFT_REPO, LEGACY_VERSION, TALLY_REPO, WRITFOLD_REPO, page
 
-MAIN = 'https://github.com/writfold-dev/writfold/blob/main/'
-TREE = 'https://github.com/writfold-dev/writfold/tree/main/'
-ASSURANCE = GUIDE + 'assurance.md'
-LAWS = MAIN + 'docs/writfold/laws.md'
-TAUTEN = MAIN + 'docs/writfold/tauten-adoption.md'
-REFUSAL = (SITE / 'scripts/pages/refusal.ansi').read_text(encoding='utf-8')
-
-how = f'''  <main id="main" class="wrap" tabindex="-1">
+main = f'''  <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="how-title">
-      <h1 id="how-title">“Tests passed.”<br><span>On which patch?</span></h1>
-      <p class="lede">You changed one line after the tests passed. Does the old result still count? Writfold keeps the answer in Git, where you and your agent can both check it.</p>
+      <p class="eyebrow is-dual"><span class="dot dot-tally" aria-hidden="true"></span><span class="dot dot-haft" aria-hidden="true"></span>Architecture, Seam &amp; Status</p>
+      <h1 id="how-title">Why we split the monolith — and how <em>both halves meet.</em></h1>
+      <p class="lede">Writfold 1.x proved two ideas worth keeping — Git-anchored checks and a calm terminal harness — while revealing why bundling both in one giant codebase slowed every change down.</p>
     </section>
-    {route(('rules', 'Rules', 'guard'), ('refusal', 'Refusal', 'run'), ('receipts', 'Receipts', 'resume'), ('proof', 'Proof', 'proof'))}
-{chapter('rules', 'Rules', 'Your project writes them down.', f'''<p>A <strong>plan</strong> lists the steps of a change. A <strong>gate</strong> is a check a step needs, such as “the unit tests pass”. A <strong>rule</strong> says what must be true before the agent may do something, such as “read the style guide before editing Rust”. A {guide('vocabulary', 'vocabulary')} declares your own kinds, relations and lifecycles in TOML, and <code>writfold kb vocab fmt --stdout</code> {guide('vocabulary-language', 'prints it on one page')}.</p>
-        <p>All of it is plain files under <code>.writfold/</code>, committed with your code. The CLI, the Claude Code hooks and the terminal agent read the same files, so they agree.</p>''')}
-{chapter('refusal', 'Refusal', 'A refusal that says what to do.', f'''<p>In the terminal agent, every call is checked before it runs. A pass prints nothing. A refusal prints the rule, what it wants and one line to run. If a check can’t answer, that counts as a no.</p>
-        <figure class="shot inline-shot">
-          <div class="window compact">
-            <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>writfold-agent --demo · pre-tool &amp; stop guards</span></div>
-            <pre class="t" tabindex="0" role="region" aria-label="The agent tries to edit src/config.rs, is refused by guidelines-first until it reads docs/rust.md, applies the diff, and is refused at stop until kb gate run unit passes.">{rows(REFUSAL)}</pre>
-          </div>
-          <figcaption>A pre-tool rule blocks an edit until the guide is read; a stop rule blocks finishing until the unit gate runs.</figcaption>
-        </figure>
-        <p>Every tool answer also ends with a line saying how much it covered, such as “partial · L90-L95 · 178 lines left”, so you and the agent both know what it saw. Approval modes, goals, background tasks and subagents in isolated Git worktrees all run under the same {guide('policy', 'policy')} and authority checks, and <code>WRITFOLD_RECORD</code> records a session’s screen events for deterministic replay.</p>''')}
-{chapter('receipts', 'Receipts', 'What still counts?', f'''<p>When you run a gate through Core, the {guide('gates', 'receipt')} records which files it covered and which version of the check ran. A test run by hand leaves no such record.</p>
-        <details class="sample" open>
-          <summary>Change one input</summary>
-          <pre>Original clone        design  <em class="st ok">satisfied</em>
-Edit src/app.txt      design  <em class="st warn">stale</em>
-Damage the receipt    design  <em class="st err">open · invalid record</em></pre>
-          <p>Edit a covered file and the result goes stale. Damage the receipt and Core has no valid result to rely on. Either way, the earlier history stays. {guide('execution-replay', 'Try it yourself')}.</p>
-        </details>
-        <p>If Core can’t read a file it needs, the answer is <a href="{LAWS}#calculusunknown_never_passes">unknown</a>, never a pass. Teams sharing a knowledge base can sync with <code>writfold kb sync</code> (which refuses secrets before writing or pushing) and pin who may accept a decision or waive a gate in <code>.writfold/kb.toml</code>.</p>
-        <p>You can also check a push at the other end. A {guide('receiver', 'pre-receive hook')} judges it by the protected branch’s policy, so a patch can’t pick its own rules.</p>''')}
-{chapter('proof', 'Proof', 'How it’s checked.', f'''<p><strong>Proved in Lean.</strong> The <a href="{ASSURANCE}#proved">decision functions</a> in <code>writfold-core</code> are extracted with Charon and Aeneas and proved in Lean 4 (724 calibrated claims, 8,348 audited theorems, zero extra axioms), beside standalone Lean proofs for <a href="{TREE}proofs/cells">terminal cell arithmetic</a> (15 claims, 59 theorems) and the <a href="{TREE}proofs/owner">screen-owner loop</a> (152 theorems, 34 mutants), with pure domain types emitted to Lean. See the <a href="{LAWS}">laws</a>.</p>
-        <p><strong>Checked at compile time.</strong> <a href="{TAUTEN}">tauten 2.0.3</a> enforces zero-effect pure crates, narrow startup capabilities (origin-pinned HTTP redirect policies, clocks and directories), linear atomic-publish handles, zero detached thread handles and a transitive persisted-record lock.</p>
-        <p><strong>Model-checked and replayed.</strong> 448 bounded runs (429 TLC, 17 Kani, 2 loom) explore crashes, competing writers, goals, background tasks, screen ownership and sync races in the <a href="{MAIN}spec/KbWrite.tla">write protocol</a>, <a href="{MAIN}spec/RunGraph.tla">run graph</a> and <a href="{MAIN}spec/KbSync.tla">sync protocol</a>, and every release replays 1,500 generated knowledge bases against <code>proofs/Calculus</code>.</p>
-        <p><strong>Tested and trusted.</strong> <a href="{ASSURANCE}#tested">Reader and interruption tests</a> cover IO and recovery; an unwitnessed <code>--by</code> name is not authentication, and a receipt doesn’t prove the model’s answer is right. The {guide('assurance', 'assurance page')} lists what is assumed.</p>''')}
+
+    <section id="split" class="band" aria-labelledby="split-title">
+      <div class="band-head">
+        <p class="band-kicker">01 · Monolith → Toolchain 2.0</p>
+        <h2 id="split-title">What changed from Writfold 1.x to 2.0</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="spec">
+          <thead>
+            <tr><th scope="col">Dimension</th><th scope="col">Writfold 1.x (Monolith)</th><th scope="col">Writfold Toolchain 2.0 (<code>tally</code> + <code>haft</code>)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Codebase shape</th>
+              <td>Single repository bundling core KB, gate engine, crawler, and a <code>273,306</code>-LOC terminal harness.</td>
+              <td><strong>Two clean workspaces:</strong> <code>tally</code> (~15k–25k SLOC target) and <code>haft</code> (~20k–30k SLOC target), each with a ~3k–5k SLOC Ring-0 kernel.</td>
+            </tr>
+            <tr>
+              <th>Network &amp; model authority</th>
+              <td>Ledger and agent lived side by side; crawler and model wires expanded the trusted surface.</td>
+              <td><strong>Hard physical cut:</strong> <code>tally</code> has zero <code>"net"</code> authority and zero LLM APIs; only <code>haft</code> speaks to the 4 frontier model wires.</td>
+            </tr>
+            <tr>
+              <th>Adoption</th>
+              <td>Coupled <code>.writfold/</code> conventions and one installer for everything.</td>
+              <td><strong>Independent by default:</strong> pair <code>tally</code> with Claude Code, Agy, Pi, or human commits; run <code>haft</code> standalone in any repo without <code>.tally/</code>.</td>
+            </tr>
+            <tr>
+              <th>Signing &amp; daily friction</th>
+              <td>Unsigned local receipts resisted mistakes, not PR-level adversaries or policy weakening.</td>
+              <td><strong>Two clean tiers:</strong> zero signing prompts locally + keyless hermetic <code>tally verify --exec</code> in CI; detached operator keys only for Plane-B policy/trust or explicit attestations.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="seam" class="band" aria-labelledby="seam-title">
+      <div class="band-head">
+        <p class="band-kicker">02 · The Seam Ledger</p>
+        <h2 id="seam-title">Exact boundaries between <code>haft</code>, <code>tally</code>, and <code>kerf</code></h2>
+        <p>Before writing M1 code, every cross-tool call was audited in a shared seam ledger (<code>tally/docs/family/seam-ledger.md</code>) and both world charters. Open design questions are tracked explicitly rather than glossed over.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="spec">
+          <thead>
+            <tr><th scope="col">Seam</th><th scope="col">Contract across tools</th><th scope="col">Open charter decisions before M1</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Handover packet</th>
+              <td><code>haft</code> invokes <code>tally packet --jsonl --budget 8192</code> at session start and before <code>/compact</code>.</td>
+              <td>Finalize partial-packet handling and explicit <code>tally witness cut</code> handoff on compaction.</td>
+            </tr>
+            <tr>
+              <th>Pre/post-tool hook</th>
+              <td><code>&lt; 15 ms</code> external <code>tally hook</code> check returning structured allow or four-part denial (rule, owed, source, next step).</td>
+              <td><span class="pill warn">Provisional</span> Neutral request/reply schema; late or broken hook fails closed and reports “did not run”.</td>
+            </tr>
+            <tr>
+              <th>OS containment</th>
+              <td><code>tally box</code> provides <code>bwrap</code> + seccomp with read-only <code>.git</code> and <code>.tally</code>.</td>
+              <td><span class="pill warn">Contested D2/D6</span> Whether <code>tally box</code> wraps all of <code>haft</code> or wraps each command so <code>haft</code> keeps <code>/dev/tty</code>, journal, and OAuth outside.</td>
+            </tr>
+            <tr>
+              <th>Structured edits &amp; citations</th>
+              <td><code>kerf</code> handles concrete-syntax edits and supplies neutral citation records (path, SHA-256, byte span, text).</td>
+              <td><span class="pill warn">Provisional</span> Unify <code>kerf</code> span records and rank-checked repin suggestions without tool-specific flags.</td>
+            </tr>
+            <tr>
+              <th>Editor &amp; diff handoffs</th>
+              <td><code>collet.loc.v1</code> (<code>--locs</code>) and <code>LendTty</code> hand off <code>/dev/tty</code> cleanly to <code>strop</code> and <code>seam</code>.</td>
+              <td><span class="pill ok">Agreed</span> Shared Collet CLI grammar, exit statuses, and <code>path:line:col</code> locations.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ecosystem" class="band" aria-labelledby="eco-title">
+      <div class="band-head">
+        <p class="band-kicker">03 · Workshop Ecosystem</p>
+        <h2 id="eco-title">Each tool owns one slot</h2>
+        <p>Neither <code>tally</code> nor <code>haft</code> reimplements an editor, diff pager, query engine, or compiler verifier. Each delegates cleanly to its sibling in the personal workshop.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <p class="card-num">Verification</p>
+          <h3><a href="https://tauten.dev">tauten</a></h3>
+          <p>Enforces effect purity (<code>effects = []</code>), inward crate DAGs, linear handles, and proof calibration across both <code>tally</code> and <code>haft</code>.</p>
+        </div>
+        <div class="card">
+          <p class="card-num">Terminal instruments</p>
+          <h3><a href="https://collet.dev">collet</a> &amp; <a href="https://strop.dev">strop</a></h3>
+          <p><code>seam</code> renders diffs, <code>stride</code> picks runs/branches, <code>reel</code> recalls terminal output, <code>gauge</code> watches processes, and <code>strop</code> edits files.</p>
+        </div>
+        <div class="card">
+          <p class="card-num">Syntax &amp; environments</p>
+          <h3><code>kerf</code> &amp; <code>gripsack</code></h3>
+          <p><code>kerf</code> performs concrete-syntax refactors and span scans; <code>gripsack</code> pins hermetic toolchains and local environments.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="status" class="band" aria-labelledby="status-title">
+      <div class="band-head">
+        <p class="band-kicker">04 · Honest Status &amp; Roadmap</p>
+        <h2 id="status-title">Where Toolchain 2.0 stands today</h2>
+        <p>Both projects follow a strict world-first sequence: decision brief → world charter → objective checks → implementation. <strong>Implementation of <code>tally</code> and <code>haft</code> begins right after tauten 3.0.</strong></p>
+      </div>
+      <div class="table-wrap mb-lg">
+        <table class="spec">
+          <thead>
+            <tr><th scope="col">Workstream</th><th scope="col">Status</th><th scope="col">What exists right now</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th><code>tally</code> specs &amp; charter</th>
+              <td><span class="pill ok">Accepted</span></td>
+              <td>5 clean-slate RFCs, living model, <code>T01–T33</code> completeness basis, executable Alloy 6 adversary model, owner-accepted world charter (1 Jan 2027; contested rows D2–D7 provisional). <a href="{TALLY_REPO}">Repo →</a></td>
+            </tr>
+            <tr>
+              <th><code>haft</code> specs &amp; charter</th>
+              <td><span class="pill ok">Accepted</span></td>
+              <td>4 foundational RFCs, <code>26/26</code> completeness basis, curated Swiss Grid design plates, owner-accepted world charter (1 Jan 2027; contested rows D1–D7 provisional). <a href="{HAFT_REPO}">Repo →</a></td>
+            </tr>
+            <tr>
+              <th>Seam ledger</th>
+              <td><span class="pill ok">Audited</span></td>
+              <td>38 cross-tool contracts mapped across <code>tally</code>, <code>haft</code>, and <code>kerf</code> (12 agreed, 15 silent, 8 contradictions surfaced early for resolution before code).</td>
+            </tr>
+            <tr>
+              <th>Rust crates, proofs &amp; binaries</th>
+              <td><span class="pill info">Upcoming</span></td>
+              <td>No 2.0 binaries yet. Sequenced after <strong>tauten 3.0</strong> across Milestones <code>1.0-M1</code> through <code>1.0-M5</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <h3>Looking for Legacy Writfold 1.x ({LEGACY_VERSION})?</h3>
+        <p>The monolithic 1.x codebase stays archived on GitHub at <a href="{WRITFOLD_REPO}">writfold-dev/writfold</a>, and the legacy <a href="/install.sh"><code>install.sh</code></a> script remains intact at <code>https://writfold.dev/install.sh</code> for existing 1.x checkouts. All new design and upcoming 2.0 work lives in <a href="{TALLY_REPO}"><code>tally</code></a> and <a href="{HAFT_REPO}"><code>haft</code></a>.</p>
+      </div>
+    </section>
   </main>
 '''
-page('how-it-works.html', 'How it works — Writfold',
-     'Rules in files, refusals that say what to do, receipts that go stale when the code changes, and what is proved, checked at compile time, model-checked and tested.',
-     '/how-it-works.html', how)
+
+page(
+    "how-it-works.html",
+    "How Tally & Haft Compose — Writfold Toolchain 2.0",
+    "Why Writfold split its 1.x monolith into tally and haft, how the seam ledger connects them, and where 2.0 implementation stands.",
+    "/how-it-works.html",
+    main,
+)
